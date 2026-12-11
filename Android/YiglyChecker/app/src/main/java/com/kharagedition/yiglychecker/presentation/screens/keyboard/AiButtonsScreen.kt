@@ -227,7 +227,7 @@ private fun ActionRow(action: AiAction, leading: (@Composable () -> Unit)? = nul
             Modifier.weight(1f).semantics(mergeDescendants = true) { contentDescription = spoken },
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Text(name, style = MaterialTheme.typography.bodyLarge)
+            Text(name, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f, fill = false))
             if (action.isBeta) BetaBadge(color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(start = 6.dp))
         }
         trailing()

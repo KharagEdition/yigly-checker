@@ -11,8 +11,11 @@ import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -20,7 +23,6 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
@@ -440,13 +442,13 @@ private fun FinishSetupCard(onClick: () -> Unit) {
 @Composable
 private fun QuickActions(extrasLocked: Boolean, onToolClick: (QuickTool) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            QuickTile(Icons.Filled.Check, stringResource(R.string.s_qa_check), Modifier.weight(1f), beta = QuickTool.CHECK.isBeta) { onToolClick(QuickTool.CHECK) }
-            QuickTile(Icons.Filled.Work, stringResource(R.string.s_qa_tone), Modifier.weight(1f), locked = extrasLocked, beta = QuickTool.TONE.isBeta) { onToolClick(QuickTool.TONE) }
+        Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            QuickTile(Icons.Filled.Check, stringResource(R.string.s_qa_check), Modifier.weight(1f).fillMaxHeight(), beta = QuickTool.CHECK.isBeta) { onToolClick(QuickTool.CHECK) }
+            QuickTile(Icons.Filled.Work, stringResource(R.string.s_qa_tone), Modifier.weight(1f).fillMaxHeight(), locked = extrasLocked, beta = QuickTool.TONE.isBeta) { onToolClick(QuickTool.TONE) }
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            QuickTile(Icons.Filled.Translate, stringResource(R.string.s_qa_translate), Modifier.weight(1f), locked = extrasLocked, beta = QuickTool.TRANSLATE.isBeta) { onToolClick(QuickTool.TRANSLATE) }
-            QuickTile(Icons.Filled.AutoAwesome, stringResource(R.string.s_qa_humanize), Modifier.weight(1f), beta = QuickTool.HUMANIZE.isBeta) { onToolClick(QuickTool.HUMANIZE) }
+        Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            QuickTile(Icons.Filled.Translate, stringResource(R.string.s_qa_translate), Modifier.weight(1f).fillMaxHeight(), locked = extrasLocked, beta = QuickTool.TRANSLATE.isBeta) { onToolClick(QuickTool.TRANSLATE) }
+            QuickTile(Icons.Filled.AutoAwesome, stringResource(R.string.s_qa_humanize), Modifier.weight(1f).fillMaxHeight(), beta = QuickTool.HUMANIZE.isBeta) { onToolClick(QuickTool.HUMANIZE) }
         }
     }
 }
@@ -477,12 +479,14 @@ private fun QuickTile(icon: ImageVector, label: String, modifier: Modifier, lock
                 )
             }
         }
-        Row(verticalAlignment = Alignment.CenterVertically) {
+        // The pill sits after the name, or under it when the tile is too narrow for both (Tibetan).
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp),
+            itemVerticalAlignment = Alignment.CenterVertically
+        ) {
             Text(label, style = MaterialTheme.typography.titleSmall)
-            if (beta) {
-                Spacer(Modifier.width(6.dp))
-                BetaBadge(color = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
+            if (beta) BetaBadge(color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }

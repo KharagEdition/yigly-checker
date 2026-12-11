@@ -16,6 +16,8 @@ import com.kharagedition.yiglychecker.R
 import com.kharagedition.yiglychecker.assistant.AssistantTab
 import com.kharagedition.yiglychecker.keyboard.core.AiAction
 import com.kharagedition.yiglychecker.presentation.screens.home.QuickTool
+import com.kharagedition.yiglychecker.ui.theme.TibetanFontFamily
+import com.kharagedition.yiglychecker.ui.theme.hasTibetan
 
 /*
  * "Beta" marks the AI features that are still being improved: Rewrite / tone (with Honorific),
@@ -39,16 +41,26 @@ val QuickTool.isBeta: Boolean get() = this != QuickTool.CHECK
  *
  * Hidden from screen readers: the feature's own description says it instead ([betaDescription]),
  * so TalkBack reads "Translate, beta" once.
+ *
+ * The pill never shrinks or wraps: where room is short the name beside it gives way instead
+ * (callers put `weight(1f, fill = false)` on the name, or let the pill drop to its own line).
+ *
+ * Tibetan: one step larger with a line twice the font size (docs/design/MOBILE-DESIGN.md), or the
+ * vowel signs and stacked letters of "ཚོད་ལྟའི་པར་གཞི།" cross the pill's border.
  */
 @Composable
 fun BetaBadge(color: Color, modifier: Modifier = Modifier) {
+    val label = stringResource(R.string.beta_label)
+    val tibetan = label.hasTibetan()
     Text(
-        text = stringResource(R.string.beta_label),
-        fontSize = 10.sp,
-        lineHeight = 12.sp,
+        text = label,
+        fontSize = if (tibetan) 11.sp else 10.sp,
+        lineHeight = if (tibetan) 22.sp else 12.sp,
+        fontFamily = if (tibetan) TibetanFontFamily else null,
         fontWeight = FontWeight.Medium,
         color = color,
         maxLines = 1,
+        softWrap = false,
         modifier = modifier
             .clearAndSetSemantics { }
             .border(1.dp, color, RoundedCornerShape(50))

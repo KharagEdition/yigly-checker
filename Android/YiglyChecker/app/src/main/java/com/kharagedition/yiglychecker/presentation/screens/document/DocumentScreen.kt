@@ -311,26 +311,27 @@ private fun ToolBar(count: Int, onCheck: () -> Unit, onTone: () -> Unit, onTrans
     Surface(color = MaterialTheme.extra.card, contentColor = MaterialTheme.colorScheme.onSurface, tonalElevation = 2.dp) {
         Row(
             modifier = Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 8.dp, vertical = 6.dp),
-            horizontalArrangement = Arrangement.SpaceEvenly
+            // Four equal shares: a long name (or the Tibetan Beta pill) in one tool cannot squeeze the next.
+            verticalAlignment = Alignment.Top
         ) {
-            Tool(Icons.Filled.CheckCircle, stringResource(R.string.s_tool_check), onCheck, badge = count, beta = AssistantTab.REVIEW.isBeta)
-            Tool(Icons.Filled.Tune, stringResource(R.string.s_tool_tone), onTone, beta = AssistantTab.REWRITE.isBeta)
-            Tool(Icons.Filled.Translate, stringResource(R.string.s_tool_translate), onTranslate, beta = AssistantTab.TRANSLATE.isBeta)
-            Tool(Icons.Filled.AutoFixHigh, stringResource(R.string.s_tool_humanize), onHumanize, beta = AssistantTab.HUMANIZE.isBeta)
+            Tool(Icons.Filled.CheckCircle, stringResource(R.string.s_tool_check), onCheck, Modifier.weight(1f), badge = count, beta = AssistantTab.REVIEW.isBeta)
+            Tool(Icons.Filled.Tune, stringResource(R.string.s_tool_tone), onTone, Modifier.weight(1f), beta = AssistantTab.REWRITE.isBeta)
+            Tool(Icons.Filled.Translate, stringResource(R.string.s_tool_translate), onTranslate, Modifier.weight(1f), beta = AssistantTab.TRANSLATE.isBeta)
+            Tool(Icons.Filled.AutoFixHigh, stringResource(R.string.s_tool_humanize), onHumanize, Modifier.weight(1f), beta = AssistantTab.HUMANIZE.isBeta)
         }
     }
 }
 
 @Composable
-private fun Tool(icon: ImageVector, label: String, onClick: () -> Unit, badge: Int = 0, beta: Boolean = false) {
+private fun Tool(icon: ImageVector, label: String, onClick: () -> Unit, modifier: Modifier = Modifier, badge: Int = 0, beta: Boolean = false) {
     // "Translate, beta" for TalkBack; the pill itself is hidden from it.
     val spoken = if (beta) betaDescription(label) else null
     Column(
-        modifier = Modifier
+        modifier = modifier
             .clip(RoundedCornerShape(12.dp))
             .clickable(onClick = onClick)
             .then(if (spoken != null) Modifier.semantics { contentDescription = spoken } else Modifier)
-            .padding(horizontal = 16.dp, vertical = 8.dp),
+            .padding(horizontal = 2.dp, vertical = 8.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Box {
@@ -345,7 +346,7 @@ private fun Tool(icon: ImageVector, label: String, onClick: () -> Unit, badge: I
                 )
             }
         }
-        Text(label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
         // Under the name: the four tools share one row, there is no room beside it.
         if (beta) BetaBadge(color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 2.dp))
     }

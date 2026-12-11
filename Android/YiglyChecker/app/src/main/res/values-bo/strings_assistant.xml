@@ -17,8 +17,8 @@
     <string name="a_tab_translate">ཡིག་སྒྱུར།</string>
     <!-- Added 2026-12-11 (Beta labels). AI draft. TODO(bo, native review). -->
     <string name="beta_label">ཚོད་ལྟའི་པར་གཞི།</string>
-    <string name="beta_cd">%1$s། ཚོད་ལྟའི་པར་གཞི།</string>
-    <string name="a_translate_languages">སྐད་རིགས་ ༩༥ · ཚོད་ལྟའི་པར་གཞི།</string>
+    <string name="beta_cd">%1$s ཚོད་ལྟའི་པར་གཞི།</string>
+    <string name="a_translate_languages">སྐད་རིགས་ %1$s · ཚོད་ལྟའི་པར་གཞི།</string>
     <string name="a_use">བེད་སྤྱོད།</string>
     <string name="a_close">ཁ་རྒྱག</string>
     <string name="a_accept">དང་ལེན།</string>

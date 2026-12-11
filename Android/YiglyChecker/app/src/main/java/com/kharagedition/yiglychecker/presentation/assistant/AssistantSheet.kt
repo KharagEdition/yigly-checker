@@ -44,6 +44,8 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -267,8 +269,13 @@ private fun TabButton(label: String, selected: Boolean, crown: Boolean, beta: Bo
     val premium = stringResource(R.string.a_premium)
     // "Translate, beta" (and ", Premium" after it when locked).
     val spoken = if (beta) betaDescription(label) else label
+    // The tab row scrolls: a tab the sheet opened on (Translate, Humanize) may start off screen
+    // now that the tabs carry Beta pills, so bring the chosen one into view.
+    val intoView = remember { BringIntoViewRequester() }
+    LaunchedEffect(selected) { if (selected) intoView.bringIntoView() }
     Column(
         modifier = Modifier
+            .bringIntoViewRequester(intoView)
             // The underline spans the tab's own width.
             .width(IntrinsicSize.Max)
             .clickable(onClick = onClick)

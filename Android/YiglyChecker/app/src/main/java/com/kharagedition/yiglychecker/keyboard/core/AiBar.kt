@@ -57,6 +57,19 @@ object AiBar {
     /** Names next to the icons only when the bar has no words to show. */
     fun showsLabels(suggestionCount: Int): Boolean = suggestionCount == 0
 
+    /** Width in dp one Beta pill (with its gap) adds to a named button: the English "Beta". */
+    const val BETA_PILL_DP = 36
+    /** The Tibetan pill, "ཚོད་ལྟའི་པར་གཞི།", is more than twice as wide. */
+    const val BETA_PILL_DP_TIBETAN = 84
+
+    /**
+     * Whether the names fit next to the bar's own buttons on a screen [screenWidthDp] wide:
+     * about 70 dp a named button, plus [pillDp] for each of the [betaButtons] that carry a Beta pill.
+     * When they do not fit the bar shows icons only, so a pill is never cut off.
+     */
+    fun labelsFit(screenWidthDp: Int, buttons: Int, betaButtons: Int, pillDp: Int): Boolean =
+        screenWidthDp >= 330 + buttons * 70 + betaButtons * pillDp
+
     // MARK: - Choose your AI buttons (A3)
 
     /** The actions not in the bar, in the panel's usual order, for the chooser's "More" list. */

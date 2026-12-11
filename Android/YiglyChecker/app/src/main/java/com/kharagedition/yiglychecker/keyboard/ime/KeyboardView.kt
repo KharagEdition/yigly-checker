@@ -6,6 +6,8 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.Arrangement
@@ -45,6 +47,7 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
@@ -102,6 +105,7 @@ import com.kharagedition.yiglychecker.presentation.components.isBeta
 import com.kharagedition.yiglychecker.ui.theme.BwDark
 import com.kharagedition.yiglychecker.ui.theme.BwLight
 import com.kharagedition.yiglychecker.ui.theme.YiglyTheme
+import com.kharagedition.yiglychecker.ui.theme.hasTibetan
 import com.kharagedition.yiglychecker.ui.theme.bw
 
 // Port of iOS/Keyboard/Views/KeyboardRootView.swift and the drawing half of KeyPopup.swift.
@@ -355,9 +359,10 @@ private fun TopBar(model: KeyboardModel, assistant: KeyboardAssistant, modifier:
 private fun AiButtons(buttons: List<AiAction>, showLabels: Boolean, onTap: (AiAction) -> Unit) {
     val colors = kb
     val configuration = androidx.compose.ui.platform.LocalConfiguration.current
-    // Names only when there is room for them next to the bar's own buttons.
-    // Names only when there is room for them next to the bar's own buttons (and their Beta pills).
-    val labels = showLabels && configuration.screenWidthDp >= 330 + buttons.size * 70 + buttons.count { it.isBeta } * 36
+    // Names only when there is room for them next to the bar's own buttons (and their Beta pills;
+    // the Tibetan pill is far wider than "Beta").
+    val pillDp = if (stringResource(R.string.beta_label).hasTibetan()) AiBar.BETA_PILL_DP_TIBETAN else AiBar.BETA_PILL_DP
+    val labels = showLabels && AiBar.labelsFit(configuration.screenWidthDp, buttons.size, buttons.count { it.isBeta }, pillDp)
     Row(verticalAlignment = Alignment.CenterVertically) {
         for (action in buttons) {
             val label = stringResource(action.tab.labelRes())
@@ -535,8 +540,13 @@ private fun FeatureTabs(assistant: KeyboardAssistant, compact: Boolean, order: L
                 val name = stringResource(t.labelRes())
                 // "Translate, beta" for TalkBack; the pill itself is hidden from it.
                 val spoken = if (t.isBeta) betaDescription(name) else name
+                // The row scrolls, so the chosen tab may start off screen (a bar button opened the
+                // panel on it, or the Tibetan pills pushed it out): bring it into view.
+                val intoView = remember { BringIntoViewRequester() }
+                LaunchedEffect(selected) { if (selected) intoView.bringIntoView() }
                 Column(
                     Modifier
+                        .bringIntoViewRequester(intoView)
                         // The underline spans the tab's own width.
                         .width(IntrinsicSize.Max)
                         .clickable { assistant.select(t) }

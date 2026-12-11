@@ -106,7 +106,7 @@ fun SectionCard(
                     },
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text(text = title, style = HeadingStyle, color = bw.ink)
+                Text(text = title, style = HeadingStyle, color = bw.ink, modifier = Modifier.weight(1f, fill = false))
                 if (beta) BetaBadge(color = bw.ink3, modifier = Modifier.padding(start = 8.dp))
             }
             if (status != null) {

@@ -8,7 +8,7 @@
     <!-- Beta labels: the AI features still being improved. Grammar and spelling checking is not beta. -->
     <string name="beta_label">Beta</string>
     <string name="beta_cd">%1$s, beta</string>
-    <string name="a_translate_languages">95 languages · Beta</string>
+    <string name="a_translate_languages">%1$s languages · Beta</string>
     <string name="a_use">Use</string>
     <string name="a_close">Close</string>
     <string name="a_accept">Accept</string>
