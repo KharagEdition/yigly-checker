@@ -110,6 +110,44 @@ Monthly: Search Console queries and pages, Bing data, Play Console search terms.
 Add or improve pages where impressions already exist. Never add pages without demand
 or without real content.
 
+## What was learned from the reference sites (2026-12-11)
+
+Checked: kurationai.com (live site), the `kuration-v3`, `kuration-crunch` and
+`Kuration-AI-platform` repositories, and the Dr Khedup site.
+
+- **kurationai.com** has about 1,560 addresses in its main sitemap. Most are the same pages in
+  15 languages (`/zh/...`, `/vi/...`), plus page families built from data: `/solutions/*` (119),
+  `/trade-shows/*` (108), `/akademy/*` (94), `/help/*`, `/blog/*`, `/compare/*`, `/alternatives/*`,
+  `/best/*`, `/glossary`. It has a sitemap index, a long `llms.txt`, and a robots.txt that names
+  each AI crawler as allowed. Its code is not in the three repositories (they are the signed-in
+  app, an internal dashboard and a Python backend).
+- **Dr Khedup** is the cleanest model for our size: typed data files → one template per page
+  family → own title, description, intro, FAQ and related links per page, with the sitemap built
+  from the same data, and a written rule against thin city pages.
+- **kuration-v3** keeps the visit's source (utm labels) across the hop from the marketing site
+  to sign-up, and sends conversion events.
+
+What we took: data-driven page families (translator pages), FAQ and breadcrumb schema from the
+same data as the visible page, a sitemap built from the data, a generated `llms.txt`, and the
+visit source on `app_opened`. What we did not copy: 15 translated copies of every page (we have
+two interface languages) and page families with no working tool behind them.
+
+## Next steps, in order
+
+| # | Step | Who | Why |
+|---|---|---|---|
+| 1 | Merge and deploy the address fix, then the pages | Tashi | Nothing ranks until the sitemap names yigly.app |
+| 2 | Search Console: add `yigly.app` (Domain property, DNS record in Cloudflare), submit `https://yigly.app/sitemap.xml`, run "Change of address" from the old property | Tashi | Tells Google about the move and starts the data we steer by |
+| 3 | Bing Webmaster Tools: import from Search Console | Tashi | Bing also feeds ChatGPT search and Copilot |
+| 4 | Play Store listing: website field → `https://yigly.app`; link back from kharagedition.com | Tashi | First real links to the new domain |
+| 5 | Tibetan pages (`/bo/...`) with `hreflang`, rendered on the server | Build after native review | Searches typed in Tibetan script cannot find us today: Tibetan text is added in the browser after load |
+| 6 | `/tibetan-keyboard` and `/download` pages (Android keyboard, Windows app, later iOS and the browser extension) | Build once Tashi confirms what is live in the stores | Each product needs an address of its own to rank |
+| 7 | Guides under `/learn/` (phase 4) | Build with native review | Guides earn links and are what AI assistants quote |
+| 8 | Dashboard: visits by channel and landing page, free try → sign-up rate | Build | The site now records the source; the dashboard does not show it yet |
+| 9 | Store links carry `utm_source` (Android, Windows app, extension → website) | Build | Tells app-driven visits apart from search |
+| 10 | Per-page share images, Windows app in structured data, home page H1 with "Tibetan grammar checker" | Build | Smaller gains |
+| 11 | Each month: read Search Console, add languages and pages where searches already exist | Tashi + build | Phase 7 |
+
 ## Rejected on purpose
 - Per-country / per-city pages (doorway pages).
 - Hundreds of near-identical keyword pages (scaled content abuse).
