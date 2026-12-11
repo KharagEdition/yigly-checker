@@ -2,7 +2,7 @@
 
 import React from "react";
 import { SITE_URL, SITE_NAME, SITE_DESCRIPTION, PUBLISHER, SUPPORT_EMAIL, ANDROID_PACKAGE, absoluteUrl } from "@/lib/site";
-import { APP_STORE_URL, PLAY_STORE_URL } from "@/lib/config";
+import { APP_STORE_URL, PLAY_STORE_URL, type InstallerInfo } from "@/lib/config";
 import type { FaqItem } from "@/data/faq";
 
 /** Renders one JSON-LD block. "<" is escaped so text can never close the script tag. */
@@ -89,6 +89,31 @@ export function SiteStructuredData() {
   }
 
   return <JsonLd data={{ "@context": "https://schema.org", "@graph": graph }} />;
+}
+
+/**
+ * The Windows desktop app as a SoftwareApplication, or null while it has no download (the site then
+ * says "coming soon" and claims nothing). Version and size only when the deploy set them.
+ * Unpublished apps (iPhone, Mac, the browser extension) get no entry.
+ */
+export function windowsAppSchema(href: string, installer: InstallerInfo | null): Record<string, unknown> | null {
+  if (!href) return null;
+  return {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    name: `${SITE_NAME} for Windows`,
+    operatingSystem: "Windows 10, Windows 11",
+    applicationCategory: "BusinessApplication",
+    downloadUrl: href.startsWith("/") ? absoluteUrl(href) : href,
+    ...(installer ? { softwareVersion: installer.version, fileSize: `${Math.max(1, Math.round(installer.size / (1024 * 1024)))}MB` } : {}),
+    offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+    publisher: { "@id": ORG_ID },
+  };
+}
+
+export function WindowsAppStructuredData({ href, installer }: { href: string; installer: InstallerInfo | null }) {
+  const data = windowsAppSchema(href, installer);
+  return data ? <JsonLd data={data} /> : null;
 }
 
 /** BreadcrumbList for a page's visible breadcrumb trail. */

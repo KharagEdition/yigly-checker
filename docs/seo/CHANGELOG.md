@@ -1,5 +1,32 @@
 # SEO changelog
 
+## 2026-12-11 — Keyboard, Wylie and download pages, and a Wylie to Tibetan converter
+
+**Added** (data in `src/data/keyboard-pages.ts`, layout `src/components/keyboard/InfoPageView.tsx`)
+- `/tibetan-keyboard`: the Yigly keyboard: Tibetan layout, Wylie, English, suggestions, themes,
+  writing help (Beta), privacy. "Android: on Google Play", "iPhone: coming soon".
+- `/tibetan-keyboard-android`: setup steps (from the app's own strings), Android-only extras (number
+  pad, landscape split, key sounds, voice key), Android 8.0+.
+- `/tibetan-keyboard-iphone`: what the built iPhone keyboard has, Allow Full Access, setup steps for
+  when it is listed. Says "coming soon" and links to the web editor meanwhile.
+- `/wylie-keyboard`: what Wylie and EWTS are, how typing Wylie gives Tibetan, an examples table.
+- `/wylie-to-tibetan`: a free converter that runs in the browser (no API call, no text sent). The
+  converter (`src/lib/wylie/`) is a TypeScript port of the Android keyboard's `WylieConverter.kt`
+  (BDRC ewts-converter, Apache-2.0, credited in `public/THIRD-PARTY-NOTICES.txt`). It passes all 210
+  vectors of `shared/keyboard-fixtures/ewts-test.txt` and every case in `wylie-extra.json`, and a test
+  checks its tables against the Kotlin ones. Every Wylie example on the pages is converted in a test.
+- `/download`: every version with its status: website and Android live; Windows live once the deploy
+  sets the installer; iPhone, Mac and the Chrome extension "coming soon". iPhone turns live when
+  `NEXT_PUBLIC_APP_STORE_URL` is an https link, the extension when the new
+  `NEXT_PUBLIC_CHROME_EXTENSION_URL` is set (`src/data/apps.ts`).
+- SoftwareApplication structured data for the Windows app on `/download`, only when it can be
+  downloaded (version and size from the deploy). No store entries for unpublished apps.
+- FAQ and breadcrumb structured data on all six pages; sitemap and `/llms.txt` list them.
+
+**Claims left out on purpose (not built):** swipe/glide typing, one-handed mode, emoji search, Tibetan
+voice typing, an App Store date. The iPhone page lists only what exists in the iOS code; number pad,
+landscape split and the three key sounds are Android only.
+
 ## 2026-12-11 — Translator pages for all 93 languages, and Beta labels
 
 **Decision (Tashi):** translate all 95 languages the translator supports, not 20, and label

@@ -4,6 +4,7 @@
 
 import { TOOLS } from "@/data/tools";
 import { PAIR_LANGUAGES, pairPath } from "@/data/translate-pairs";
+import { INFO_PAGES } from "@/data/keyboard-pages";
 import { PLAY_STORE_URL } from "@/lib/config";
 import { PRIVACY_URL, PUBLISHER, SITE_NAME, SUPPORT_EMAIL, TERMS_URL, absoluteUrl } from "@/lib/site";
 
@@ -21,6 +22,9 @@ export function llmsText(): string {
     "",
     "## Tools",
     ...tools,
+    "",
+    "## Keyboard and apps",
+    ...INFO_PAGES.map((p) => `- [${p.name}](${absoluteUrl(`/${p.slug}`)}): ${p.metaDescription}`),
     "",
     "## Translators",
     `- [All translator pages](${absoluteUrl("/translate")}): Tibetan to and from ${PAIR_LANGUAGES.length} languages besides English (beta)`,
