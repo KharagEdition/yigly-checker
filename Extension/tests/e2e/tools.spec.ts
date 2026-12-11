@@ -105,7 +105,14 @@ test.describe("Humanize (as Desktop's card)", () => {
     const page = await context.newPage();
     const t = await checkedTextarea(page);
     await expect(panel(page).getByRole("tab")).toHaveText(["Review", "Rewrite", "Humanize", "Translate"]);
+    // "Beta" (overlay/Beta.tsx): the grammar check (Review) has no label; an AI tool is named
+    // "…, beta" and shows the pill before its intro.
+    await expect(panel(page).locator(".beta")).toHaveCount(0);
+    await expect(tab(page, "Review")).toHaveAccessibleName("Review");
+    await expect(tab(page, "Humanize")).toHaveAccessibleName("Humanize, beta");
     await tab(page, "Humanize").click();
+    await expect(panel(page).locator(".beta")).toHaveText(["Beta"]);
+    await expect(panel(page).locator(".beta")).toBeVisible();
     await expect(panel(page)).toContainText("Make AI-sounding text read like a person wrote it.");
     await panel(page).getByRole("button", { name: "Scholar" }).click();
     await expect(panel(page).locator(".version")).toHaveText(`Human (scholar): ${TEXT}`);

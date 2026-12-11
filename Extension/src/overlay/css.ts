@@ -102,6 +102,9 @@ a.link { cursor: pointer; }
 .tabs { display: flex; gap: 2px; margin-left: 8px; font-weight: 400; }
 .tab { border: none; background: none; padding: 4px 8px; border-radius: 6px; color: var(--muted); font-size: 13px; }
 .tab[aria-selected="true"] { background: var(--soft); color: var(--fg); font-weight: 600; }
+/* "Beta" before an AI tool's intro (overlay/Beta.tsx): small, quiet, existing tokens only. */
+.beta { display: inline-block; margin-right: 4px; padding: 0 5px; border: 1px solid var(--line); border-radius: 999px; color: var(--muted); font-size: 10px; font-weight: 600; line-height: 14px; vertical-align: 1px; }
+.root:lang(bo) .beta { font-size: 14px; line-height: 1.45; vertical-align: baseline; }
 .stack { display: flex; flex-direction: column; gap: 8px; }
 .stack > p { margin: 0; }
 .opts { display: flex; flex-wrap: wrap; gap: 6px; }
