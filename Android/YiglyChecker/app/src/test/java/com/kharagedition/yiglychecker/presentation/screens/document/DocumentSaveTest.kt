@@ -101,6 +101,32 @@ class DocumentSaveTest {
     }
 
     @Test
+    fun `moving the cursor in an opened document does not mark it unsaved`() {
+        // The editor reports every TextFieldValue change, and a tap or a selection changes only the
+        // cursor: the same text arrives again and must not flip the document to "Unsaved".
+        coEvery { docs.getDocument("doc-1") } returns Document(id = "doc-1", title = "T", content = "saved text")
+        val handle = SavedStateHandle(mapOf("documentId" to "doc-1"))
+        val vm = vm(handle)
+        assertFalse(vm.state.value.hasUnsavedChanges)
+
+        vm.updateContent("saved text")
+
+        assertFalse(vm.state.value.hasUnsavedChanges)
+        // No draft was kept either: recreated, the document is still the saved one.
+        assertFalse(vm(handle).state.value.hasUnsavedChanges)
+    }
+
+    @Test
+    fun `a real edit after the cursor moved still marks the document unsaved`() {
+        coEvery { docs.getDocument("doc-1") } returns Document(id = "doc-1", title = "T", content = "saved text")
+        val vm = vm(SavedStateHandle(mapOf("documentId" to "doc-1")))
+        vm.updateContent("saved text")
+        vm.updateContent("saved text!")
+        assertTrue(vm.state.value.hasUnsavedChanges)
+        assertEquals("saved text!", vm.state.value.document.content)
+    }
+
+    @Test
     fun `save failure shows a translated message, not the exception's`() {
         coEvery { docs.saveDocument(any()) } returns Result.failure(java.io.IOException("java.net.UnknownHostException: api"))
         val vm = vm()
