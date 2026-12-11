@@ -1,11 +1,9 @@
-# WAITS FOR PR #557 (keyboard, Wylie and download pages). Not in smoke: these pages are not on
-# develop yet. When #557 is merged: run it (`bash maestro/run-smoke.sh web --tags after-557`), fix
-# any text that changed in review, then replace the `after-557` tag with `smoke`.
-# Written from the PR's diff and NEVER RUN: treat the selectors as a first draft.
+# Keyboard, Wylie and download pages (PR #557): every page answers 200, the Wylie converter turns
+# typed Wylie into Tibetan script in the browser, and /download and /tibetan-keyboard render.
 url: ${BASE_URL}/wylie-to-tibetan
 tags:
   - web
-  - after-557
+  - smoke
 ---
 - runScript:
     file: ../scripts/web-pages-200.js

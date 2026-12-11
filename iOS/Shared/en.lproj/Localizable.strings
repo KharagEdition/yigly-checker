@@ -1747,3 +1747,9 @@
 
 /* New plans' meter: English words left, then Tibetan syllables left (one allowance for both languages) */
 "≈ %1$@ English words or %2$@ Tibetan syllables left" = "≈ %1$@ English words or %2$@ Tibetan syllables left";
+
+/* Beta pill next to AI features still being improved (Translate, Rewrite/Tone, Humanize, Reply, More, My tones, My assistants); never next to grammar checking. VoiceOver reads "Translate, beta". */
+"Beta" = "Beta";
+
+/* Translate language picker: the number of languages, then the Beta label */
+"%lld languages · Beta" = "%lld languages · Beta";

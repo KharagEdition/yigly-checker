@@ -7,7 +7,8 @@ the same commit. How to run: [README.md](README.md).
 ## Results: three runs in a row of the whole smoke set
 
 `bash maestro/run-smoke.sh`, three times. **45 of 45 flow runs passed.** Whole run (install the APK,
-9 Android flows, start the web server, 6 web flows): 422 s, 499 s, 356 s.
+9 Android flows, start the web server, 6 web flows): 422 s, 499 s, 356 s. (The web set is 9 flows
+since the update below.)
 
 | Flow | Tag | Passed | Seconds (run 1 / 2 / 3) |
 |---|---|---|---|
@@ -27,7 +28,7 @@ the same commit. How to run: [README.md](README.md).
 | web/05-language-tibetan | smoke | 3/3 | 15 / 15 / 13 |
 | web/06-sign-in | smoke | 3/3 | 2 / 3 / 2 |
 | web/20-try-box-without-backend | full | 1/1 | 10 |
-| web/50, 51, 52 (`after-557`, `after-554`, `after-551`) | after-… | never run | pages are not on `develop` |
+| web/07, 08, 09 (then `after-557`, `after-554`, `after-551`) | after-… | never run here | pages were not on `develop` then; now smoke, see the update below |
 
 Before these three runs the flows were corrected several times against what the screens really
 show; those earlier failures were wrong expectations in the flows, except finding 1 below.
@@ -36,6 +37,32 @@ The time is mostly waiting: Maestro's Java start (about 11 s per call), the driv
 emulator, and its "wait until the screen settles" after every step. On a machine that is busy with
 other builds a freshly started emulator was unusable for several minutes ("System UI isn't
 responding"); the runner now waits for it.
+
+## Update 2026-12-11: web flows after the site redesign (#551, #554, #557)
+
+On `develop` at `25d721df` the web set gave `web:4/6`: 02 looked for the old footer heading
+"Free tools" and 04 for the old hub's "Tibetan to Hindi Translation" card. The site was right, the
+flows were stale. 02 now checks the new footer columns, 04 the regrouped hub and its filter box.
+The three drafts written before those PRs (then `50-after-557`, `51-after-554`, `52-after-551`)
+passed on their first run and became smoke flows 07, 08 and 09 (09 now also follows the Keyboard
+link). Then `bash maestro/run-smoke.sh web`, three times on commit `a74ecf4c` (the flows have not
+changed since): **27 of 27 flow runs passed**, `web:9` each time.
+
+| Flow | Passed | Seconds (run 1 / 2 / 3) |
+|---|---|---|
+| web/01-home | 3/3 | 7 / 8 / 7 |
+| web/02-links-and-seo-files | 3/3 | 29 / 28 / 28 |
+| web/03-tool-page | 3/3 | 9 / 9 / 9 |
+| web/04-translate | 3/3 | 15 / 14 / 14 |
+| web/05-language-tibetan | 3/3 | 11 / 11 / 11 |
+| web/06-sign-in | 3/3 | 2 / 2 / 2 |
+| web/07-keyboard-and-download | 3/3 | 8 / 8 / 8 |
+| web/08-translate-93-languages | 3/3 | 3 / 3 / 4 |
+| web/09-home-and-nav | 3/3 | 7 / 7 / 15 |
+
+Learned on the way: Maestro web's `pressKey: Escape` fails (so 09 does not use it), and text that is
+both an input's placeholder and a screen-reader-only label matches the 1-pixel label first, so
+tapping it misses the box (04 uses `index: 1`).
 
 ## What the flows found
 
@@ -156,7 +183,7 @@ Starts and answers over stdio; tools listed in the README. It also opens a local
 > When a PR changes `Android/YiglyChecker/` or `Web/landing/`, run
 > `bash maestro/run-smoke.sh` (or `android` / `web` for one side) with the emulator running and a
 > debug APK built, and paste its last line under **Testing**:
-> `Maestro smoke: PASS — <commit> — android:9 web:6`.
+> `Maestro smoke: PASS — <commit> — android:9 web:9`.
 > It needs no sign-in and no network: the emulator is in airplane mode for the run and the website
 > is a local build that cannot reach the API. About 6 to 8 minutes. A `NOT run (reason)` part is
 > allowed when the PR does not touch that side; a `FAIL` is not. Setup, how to write a flow and what
