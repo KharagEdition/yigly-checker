@@ -3,6 +3,7 @@
 // tool page is listed without editing a second file.
 
 import { TOOLS } from "@/data/tools";
+import { TRANSLATE_PAIRS } from "@/data/translate-pairs";
 import { PLAY_STORE_URL } from "@/lib/config";
 import { PRIVACY_URL, PUBLISHER, SITE_NAME, SUPPORT_EMAIL, TERMS_URL, absoluteUrl } from "@/lib/site";
 
@@ -20,6 +21,10 @@ export function llmsText(): string {
     "",
     "## Tools",
     ...tools,
+    "",
+    "## Translators",
+    `- [All translator pages](${absoluteUrl("/translate")}): Tibetan to and from ${TRANSLATE_PAIRS.length / 2} languages besides English`,
+    ...TRANSLATE_PAIRS.map((p) => `- [${p.page.name}](${absoluteUrl(`/translate/${p.slug}`)})`),
     "",
     "## Facts",
     "- Languages: Tibetan and English for checking and rewriting; translation covers Tibetan, English and many other languages",

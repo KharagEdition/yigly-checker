@@ -67,6 +67,11 @@ const Footer = ({ buildDate = BUILD_DATE }: { buildDate?: string }) => {
                   </Link>
                 </li>
               ))}
+              <li>
+                <Link href="/translate" className={linkClass}>
+                  {t("tool.translate.title")}
+                </Link>
+              </li>
             </ul>
           </div>
 

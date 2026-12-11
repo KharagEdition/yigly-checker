@@ -35,7 +35,7 @@ Files in this folder:
 |---|---|---|---|
 | 1 | Technical foundation | — | **Done** (see CHANGELOG) — needs launch steps below |
 | 2 | Core tool pages + free try | 10 | **Done** (see CHANGELOG) |
-| 3 | Language-pair translation pages | ≤ 20 | After phase 2 |
+| 3 | Language-pair translation pages | 40 (20 languages × 2) + hub + 4 English tools | **Done** 2026-12-11 (see CHANGELOG) |
 | 4 | "Learn Tibetan writing" guides | ~16 | Ongoing |
 | 5 | Tibetan-language (`/bo/`) versions + hreflang | ~8 | When a native reviewer is available |
 | 6 | Off-site (stores, directories, community, video) | — | Start now, ongoing |
