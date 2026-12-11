@@ -63,6 +63,15 @@ function fallbackOf(body: unknown): string | null {
   return str((body as { data?: { fallback?: unknown } } | undefined)?.data?.fallback);
 }
 
+/**
+ * True when the rules answered because the person is over the fair-use limit (grammar-v2.controller.ts
+ * answerFairUseWithRules): `fallback` is 'rules' then too, but no model was tried, so the speed and
+ * after-slow aggregates must not count it as an AI failure.
+ */
+function fairUseOf(body: unknown): boolean {
+  return (body as { data?: { fairUse?: { limited?: unknown } } } | undefined)?.data?.fairUse?.limited === true;
+}
+
 interface ResultBody {
   data?: { corrections?: unknown; engine?: unknown; meta?: { cached?: unknown; provider?: unknown } };
 }
@@ -163,6 +172,7 @@ export function apiRequestEvents(req: Request, res: Response, next: NextFunction
           // The app's own silent repeat of an action (same Idempotency-Key): analytics/repeat-keys.ts.
           auto_retry: autoRetry,
           fallback,
+          fair_use: fairUseOf(responseBody),
           latency_ms: finishedAt - started,
           // Where that time went (numbers only): analytics/request-timings.ts.
           quota_ms: timings?.quota_ms ?? null,
