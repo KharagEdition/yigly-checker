@@ -154,8 +154,9 @@ out=$(cd "$WORK/docs" && GITHUB_ACTIONS=false PR_BODY="$(body_with 'Docs only.')
 result "an unreadable diff fails instead of passing as docs-only" "Could not list the changed files" "$out"
 absent "an unreadable diff does not complete the check" "PR description present" "$out"
 
-# Without BASE/HEAD (someone running `pr-gate.sh body` by hand) the receipt is not checked.
-out=$(cd "$WORK/app" && GITHUB_ACTIONS=false PR_BODY="$(body_with 'Ran it.')" bash "$GATE" body 2>&1)
+# Without BASE/HEAD (someone running `pr-gate.sh body` by hand) the receipt is not checked. CI sets BASE and HEAD
+# for every job, so clear them here or this case is never really tested there.
+out=$(cd "$WORK/app" && env -u BASE -u HEAD GITHUB_ACTIONS=false PR_BODY="$(body_with 'Ran it.')" bash "$GATE" body 2>&1)
 result "without BASE and HEAD the receipt is not checked" "PR description present" "$out"
 
 # The release note must exist: an empty description fails, whatever the diff is.
