@@ -1,0 +1,23 @@
+# Home page: the main heading, the call to action, the navigation bar with its language switch and
+# Sign In button. (The footer is checked in 02 on a short page: scrolling the whole home page takes
+# Maestro about a minute.)
+url: ${BASE_URL}
+tags:
+  - web
+  - smoke
+---
+- launchApp
+# Heading before and after PR #551 (new home page): keep both until #551 is merged, then drop the first.
+- extendedWaitUntil:
+    visible: "Perfect Tibetan Writing with.*|Tibetan grammar checker, translator and keyboard"
+    timeout: 30000
+- assertVisible: "Start Writing Free"
+- assertVisible: "Sign In"
+- assertVisible: "Pricing"
+- assertVisible: "EN"
+- takeScreenshot: web-home-top
+# The call to action opens the web editor, which asks a signed-out visitor to sign in.
+- tapOn: "Start Writing Free"
+- extendedWaitUntil:
+    visible: "Continue with Google"
+    timeout: 30000

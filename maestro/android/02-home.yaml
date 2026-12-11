@@ -1,0 +1,40 @@
+# Home renders: greeting, the write box, the four AI tool cards and the empty drafts list; the
+# write box opens the editor with its four tools.
+appId: com.kharagedition.yiglychecker
+tags:
+  - android
+  - smoke
+---
+- runFlow:
+    file: ../shared/android-open.yaml
+    env:
+      ROUTE: home
+- extendedWaitUntil:
+    visible: "Ready to write\\?"
+    timeout: 60000
+- assertVisible: "Upgrade"
+- takeScreenshot: android-home
+- scrollUntilVisible:
+    element: "Write or paste something.*"
+    direction: DOWN
+- scrollUntilVisible:
+    element: "Check grammar"
+    direction: DOWN
+- assertVisible: "Change tone"
+- assertVisible: "Translate"
+- assertVisible: "Humanize"
+- scrollUntilVisible:
+    element: "No drafts yet"
+    direction: DOWN
+- scrollUntilVisible:
+    element: "Write or paste something.*"
+    direction: UP
+- tapOn: "Write or paste something.*"
+- extendedWaitUntil:
+    visible: "New draft"
+    timeout: 20000
+- assertVisible: "Start writing.*"
+- assertVisible: "Check"
+- assertVisible: "Tone"
+- assertVisible: "Translate"
+- assertVisible: "Humanize"

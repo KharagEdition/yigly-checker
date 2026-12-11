@@ -1,0 +1,31 @@
+# WAITS FOR PR #554 (translator pages for all 93 languages, Beta labels). Not in smoke: on develop
+# the hub has 20 languages. When #554 is merged: run it
+# (`bash maestro/run-smoke.sh web --tags after-554`), fix what changed, then make the tag `smoke`.
+# Written from the PR's diff and NEVER RUN: treat the selectors as a first draft.
+url: ${BASE_URL}/translate
+tags:
+  - web
+  - after-554
+---
+- runScript:
+    file: ../scripts/web-pages-200.js
+    env:
+      BASE_URL: ${BASE_URL}
+      PATHS: "/translate/tibetan-to-bengali,/translate/bengali-to-tibetan,/translate/tibetan-to-turkish,/translate/tibetan-to-arabic,/translate/tibetan-to-tamil"
+- launchApp
+- extendedWaitUntil:
+    visible: "Tibetan Translator for 90\\+ Languages"
+    timeout: 30000
+- assertVisible: "Beta"
+- openLink: ${BASE_URL}/translate/tibetan-to-bengali
+- extendedWaitUntil:
+    visible: "Insert example"
+    timeout: 30000
+- assertVisible: "Translate"
+- takeScreenshot: web-translate-bengali
+# A right-to-left language page renders too.
+- openLink: ${BASE_URL}/translate/tibetan-to-arabic
+- extendedWaitUntil:
+    visible: "Insert example"
+    timeout: 30000
+- takeScreenshot: web-translate-arabic
