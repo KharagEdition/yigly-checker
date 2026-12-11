@@ -35,7 +35,7 @@ Files in this folder:
 |---|---|---|---|
 | 1 | Technical foundation | — | **Done** (see CHANGELOG) — needs launch steps below |
 | 2 | Core tool pages + free try | 10 | **Done** (see CHANGELOG) |
-| 3 | Language-pair translation pages | 40 (20 languages × 2) + hub + 4 English tools | **Done** 2026-12-11 (see CHANGELOG) |
+| 3 | Language-pair translation pages | 186 (all 93 languages × 2, owner decision 2026-12-11) + hub + 4 English tools | **Done** 2026-12-11 (see CHANGELOG) |
 | 4 | "Learn Tibetan writing" guides | ~16 | Ongoing |
 | 5 | Tibetan-language (`/bo/`) versions + hreflang | ~8 | When a native reviewer is available |
 | 6 | Off-site (stores, directories, community, video) | — | Start now, ongoing |
@@ -79,10 +79,22 @@ Each page, built from one data file + one template (like the Dr Khedup site):
 checks without sign-in (e.g. ≤ 300 characters, a few checks per visitor per day,
 IP rate limit, cached), then "sign in for more". Needed before phase 2 ships.
 
-### Phase 3 — language-pair pages (≤ 20)
-Tibetan ↔ Hindi, Nepali, Chinese, Dzongkha, French, German, Japanese, Korean,
-Spanish, Italian. Only with a working translator for the pair and native-checked
-examples; start with the pairs Search Console shows demand for.
+### Phase 3 — language-pair pages (all 93 languages)
+Tibetan to and from every language the translator accepts (`src/lib/languages.ts`) except English,
+which has its own pages. Each page has the working translator for its pair, a true line about its
+language, its script, and "hello" and "thank you" checked against Wiktionary.
+
+**Decision 2026-12-11 (Tashi):** translate all 95 languages, not 20. The AI translator supports them
+all, so every page has a working tool behind it. This overrules the earlier "≤ 20, add more when
+Search Console shows demand" limit. What keeps it from being scaled content: a true, specific line
+per language, checked phrases, several natural wordings per field (tests keep titles, descriptions,
+H1s and intros unique), and an honest **Beta** label and FAQ on every page. Watch Search Console
+for pages Google marks "Crawled – currently not indexed"; if many are, improve those pages before
+adding more.
+
+**Beta labels (decision 2026-12-11):** Translate, Rewrite and Tone (honorific included), Humanize,
+Write and Reply/More are Beta. On the website today: tool pages, translator pages, the free try and the editor
+tabs (the web editor has no Reply/More yet). Grammar and spelling checking has no label.
 
 ### Phase 4 — "Learn Tibetan writing" guides (`/learn/...`)
 Alphabet, tsheg and shad, grammar rules, ergative particles, honorific word list,
@@ -141,7 +153,7 @@ two interface languages) and page families with no working tool behind them.
 | 3 | Bing Webmaster Tools: import from Search Console | Tashi | Bing also feeds ChatGPT search and Copilot |
 | 4 | Play Store listing: website field → `https://yigly.app`; link back from kharagedition.com | Tashi | First real links to the new domain |
 | 5 | Tibetan pages (`/bo/...`) with `hreflang`, rendered on the server | Build after native review | Searches typed in Tibetan script cannot find us today: Tibetan text is added in the browser after load |
-| 6 | `/tibetan-keyboard` and `/download` pages (Android keyboard, Windows app, later iOS and the browser extension) | Build once Tashi confirms what is live in the stores | Each product needs an address of its own to rank |
+| 6 | `/tibetan-keyboard`, `/wylie-keyboard` and `/download` pages (Android keyboard, Windows app, later iOS and the browser extension) | Building (2026-12-11): Tashi confirmed what is live | Each product needs an address of its own to rank |
 | 7 | Guides under `/learn/` (phase 4) | Build with native review | Guides earn links and are what AI assistants quote |
 | 8 | Dashboard: visits by channel and landing page, free try → sign-up rate | Build | The site now records the source; the dashboard does not show it yet |
 | 9 | Store links carry `utm_source` (Android, Windows app, extension → website) | Build | Tells app-driven visits apart from search |

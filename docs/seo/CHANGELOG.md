@@ -1,5 +1,44 @@
 # SEO changelog
 
+## 2026-12-11 — Translator pages for all 93 languages, and Beta labels
+
+**Decision (Tashi):** translate all 95 languages the translator supports, not 20, and label
+translation Beta. This overrules the 20-language limit recorded below.
+
+**Added**
+- 146 translator pages: 73 more languages, both directions, so every language in
+  `src/lib/languages.ts` except English and Tibetan now has `/translate/tibetan-to-<language>` and
+  `/translate/<language>-to-tibetan` (186 in all). Language facts moved to
+  `src/data/translate-languages.ts`: a true sentence about each language, its script, its region, and
+  "hello" and "thank you" checked against Wiktionary. Where the usual greeting is not a plain hello
+  (Czech "Dobrý den", Javanese "Sugeng enjing"), the page says what it literally means.
+- Chinese (Traditional) uses the address `/translate/tibetan-to-chinese-traditional` (the API value
+  stays `chinese (traditional)`).
+- `/translate` groups the 93 languages by region (Himalaya and South Asia, East Asia, Southeast Asia,
+  West and Central Asia, Europe, Africa) with a filter box. Every link is in the server HTML; the
+  filter only hides cards.
+- Every translator page says **Beta** next to its heading and answers "Is translation finished?" in
+  its FAQ (and FAQPage schema).
+- Beta pill (`src/components/BetaBadge.tsx`, existing colour tokens) on the tool pages for
+  translation, rewrite, tone, honorific, humanize and write; on the free try for translate and tone;
+  and on the editor's Rewrite, Humanize, Translate and Write tabs. Grammar and spelling have no label.
+- `/llms.txt` lists the translators one line per language and says which features are in beta.
+
+**Changed**
+- Translator page copy comes in several wordings per field (title, description, heading, intro),
+  picked per language, so the pages do not read as one template with the name swapped. Tests check
+  that titles, descriptions, headings and intros are unique, that titles fit 60 characters with
+  " | Yigly Checker", that descriptions are 110–160 characters, and that there are several wordings.
+- "More tools" links on a translator page go to two languages of the same region.
+- Sitemap: 58 → 204 URLs (built from the same data; no change to `sitemap.ts`).
+
+**Not checked**
+- Translation quality for the new languages was not tested against the live API from this PR (rule:
+  no production calls from tests). Try a few pairs by hand after deploy; the FAQ already says that
+  Tibetan with languages other than English is less tested.
+- Tibetan strings added (`tool.beta`, `tool.betaHint`, `tool.translate.filter`, `noMatch`, region
+  names) are drafts for the native review.
+
 ## 2026-12-11 — Phase 3: translator pages for 20 languages, and English writing tool pages
 
 **Added**
