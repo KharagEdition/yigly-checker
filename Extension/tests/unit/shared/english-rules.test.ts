@@ -1,6 +1,6 @@
-import { readdirSync, readFileSync, statSync } from "node:fs";
+import { type Dirent, readdirSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
-import { describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it } from "vitest";
 import { articleSound, englishRules } from "../../../../shared/basic-check/english-rules";
 
 // The iOS keyboard's own English rules (layer 2 of its English checking). Every fix is a sure fix that
@@ -89,34 +89,52 @@ describe("articleSound", () => {
 
 // englishRules is for the iOS keyboard only: the web app, extension, desktop app, backend and Android keep
 // Harper. Their source must not import the rules or call the bundle's englishRules.
+//
+// This reads about a thousand source files. It used to walk the tree twice (once per test), stat every
+// entry, and go into resource folders, so on a busy disk (the gate building Android or Desktop at the
+// same time) it ran past vitest's 5 s timeout. Now it walks once, uses the directory entries' own
+// types (no stat per file), skips folders that hold no source, and reads each file once.
+const SKIP_DIRS = new Set(["node_modules", "build", "dist", "out", "target", "coverage", ".next", ".wxt", ".output", "generated", "res", "assets", "fonts", "public"]);
+const SOURCE = /\.(ts|tsx|js|mjs|svelte|vue|kt|java|rs)$/;
+
+function sourceFiles(dir: string): string[] {
+  let entries: Dirent[];
+  try {
+    entries = readdirSync(dir, { withFileTypes: true });
+  } catch {
+    return [];
+  }
+  const out: string[] = [];
+  for (const e of entries) {
+    if (e.isDirectory()) {
+      if (!SKIP_DIRS.has(e.name)) out.push(...sourceFiles(join(dir, e.name)));
+    } else if (e.isFile() && SOURCE.test(e.name)) out.push(join(dir, e.name));
+  }
+  return out;
+}
+
 describe("englishRules stays iOS only", () => {
   const dirs = ["Extension/src", "Web/landing/src", "Desktop/src", "Desktop/src-tauri/src", "backend/src", "Android/YiglyChecker/app/src", "shared/basic-check"];
-  const files = (dir: string): string[] => {
-    let out: string[] = [];
-    let names: string[];
-    try {
-      names = readdirSync(dir);
-    } catch {
-      return out;
-    }
-    for (const name of names) {
-      if (name === "node_modules" || name === "build" || name === "dist") continue;
-      const path = join(dir, name);
-      if (statSync(path).isDirectory()) out = out.concat(files(path));
-      else if (/\.(ts|tsx|js|mjs|svelte|vue|kt|java|rs)$/.test(name)) out.push(path);
-    }
-    return out;
-  };
+  /** Every source file, walked once for all three tests. */
+  let scanned: string[] = [];
+  // The walk and the reads are disk-bound: allow for a disk shared with a Gradle or Cargo build.
+  beforeAll(() => {
+    scanned = dirs.flatMap((d) => sourceFiles(join(ROOT, d)));
+  }, 20_000);
 
-  it("no other app's source uses it", () => {
-    const users = dirs
-      .flatMap((d) => files(join(ROOT, d)))
+  it("no other app's source uses it", { timeout: 20_000 }, () => {
+    const users = scanned
       .filter((path) => !path.replace(/\\/g, "/").endsWith("shared/basic-check/english-rules.ts"))
       .filter((path) => /english-rules|englishRules/.test(readFileSync(path, "utf8")));
     expect(users).toEqual([]);
   });
 
   it("scans real source (the check is not empty)", () => {
-    expect(dirs.flatMap((d) => files(join(ROOT, d))).length).toBeGreaterThan(100);
+    expect(scanned.length).toBeGreaterThan(100);
+  });
+
+  it("every app's source folder is in the scan (skipping output and resource folders hides no app)", () => {
+    const rel = scanned.map((p) => p.replace(/\\/g, "/"));
+    for (const d of dirs) expect(rel.some((p) => p.includes(`/${d}/`)), d).toBe(true);
   });
 });
