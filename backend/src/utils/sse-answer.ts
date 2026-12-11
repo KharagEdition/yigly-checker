@@ -10,8 +10,14 @@
  *   reset  {}                                 clear everything shown: another model starts the answer again
  *   done   { data }                           the final answer: `data` is exactly the `data` of the JSON response.
  *                                             Show this, not the deltas (it is cleaned and checked)
- *   error  { code, message }                  the request failed; the words are refunded (markAiFailed), except
- *                                             when the client left after text was already sent to it
+ *   error  { code, message }                  the request failed. The words are refunded (markAiFailed) only when
+ *                                             no text of an answer was sent: text the client has read is charged,
+ *                                             even if a later check refused it (or a reply made to fail its check
+ *                                             would be read for free). A client that hangs up is charged, as for
+ *                                             JSON requests (word-quota's close handler settles first).
+ *
+ * The safety store and analytics learn the outcome from res.locals (there is no res.json): `safetyOutput` and
+ * `aiMeta` on done, the AI error code on error.
  */
 
 import type { Request, Response } from 'express';
@@ -19,6 +25,7 @@ import { env } from '../config/env';
 import { AppError } from '../middleware/error.middleware';
 import { markAiFailed } from '../middleware/word-quota.middleware';
 import { requestTimings } from '../analytics/request-timings';
+import { AI_ERROR_CODE_LOCAL } from '../middleware/server-events.middleware';
 import { customerMessage } from './ai.error';
 import logger from './logger';
 
@@ -70,15 +77,20 @@ export async function answerAsStream(req: Request, res: Response, run: (out: Ans
       reset: () => send(res, 'reset', {}),
       signal: abort.signal,
     });
+    // What the JSON path's res.json would have shown the safety store and analytics.
+    res.locals.safetyOutput = JSON.stringify(data ?? null);
+    const meta = (data as { meta?: unknown } | null | undefined)?.meta;
+    if (meta && typeof meta === 'object') res.locals.aiMeta = meta;
     send(res, 'done', { data });
   } catch (err) {
     // AppError messages are written for users; anything else may carry internal detail.
     const code = err instanceof AppError ? err.code : 'AI_PROVIDER_ERROR';
     const message = err instanceof AppError ? err.message : customerMessage('AI_PROVIDER_ERROR');
     logger.warn('Streamed answer failed', { request_id: req.id, code });
-    // A client that read the text and then hung up before `done` got the answer: no refund, or closing the
-    // connection at the last delta would make every streamed answer free.
-    if (!(abort.signal.aborted && sentText)) markAiFailed(res);
+    res.locals[AI_ERROR_CODE_LOCAL] = code;
+    // Text the client already read is charged: a reply made to fail its final check (too long, a bad item)
+    // would otherwise be read in full and refunded, and hanging up at the last delta would make it free.
+    if (!sentText) markAiFailed(res);
     send(res, 'error', { code, message });
   } finally {
     res.end();

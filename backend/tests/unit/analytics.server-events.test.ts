@@ -127,7 +127,13 @@ describe('api_request: words charged, fix count, engine, cache hit', () => {
 });
 
 describe('server events', () => {
-  it('classify: one event per kind, codes only', () => {
+  it('classify: a failed streamed answer (200, no JSON body) is an ai_failed from its noted code', () => {
+    expect(classify(200, undefined, '/v1/reply', 'AI_TIMEOUT')).toMatchObject({ event: 'ai_failed', props: { area: 'reply', error_code: 'AI_TIMEOUT', answered_by_rules: false } });
+    expect(classify(200, undefined, '/v1/reply', null)).toBeNull();
+    expect(classify(200, undefined, '/v1/reply', 'VALIDATION_ERROR')).toBeNull();
+  });
+
+    it('classify: one event per kind, codes only', () => {
     expect(classify(429, { error: { code: 'WORD_LIMIT_REACHED', details: { plan: 'free', limit: 2000 } } }, '/v1/grammar/check', null))
       .toMatchObject({ event: 'word_limit_reached', props: { area: 'grammar', scope: 'words', plan: 'free' } });
     expect(classify(429, { error: { code: 'WORD_LIMIT_REACHED', details: { plan: 'free', scope: 'extras' } } }, '/v1/tone/adjust', null)!.props.scope).toBe('extras');

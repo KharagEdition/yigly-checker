@@ -154,6 +154,18 @@ describe('streamed Reply', () => {
     expect(mockRelease).toHaveBeenCalled();
   });
 
+  it('keeps the words when the replies were streamed and then refused by the check (regression: free answers)', async () => {
+    // Every model writes the three replies and then an empty one, which fails the reply schema: the client has
+    // read every reply, so a refund would make "reply, then add an invalid item" free.
+    const bad = JSON.stringify({ variations: [...REPLIES, ''] });
+    mockStream.mockImplementation(() => streamOf(bad.slice(0, 40), bad.slice(40)));
+    const res = await asText(request(app()).post('/v1/reply').set('Accept', 'text/event-stream').send({ text: MESSAGE }));
+    const ev = events(res.body as string);
+    expect(ev.some((e) => e.event === 'delta')).toBe(true);
+    expect(ev[ev.length - 1].event).toBe('error');
+    expect(mockRelease).not.toHaveBeenCalled();
+  });
+
   it('answers JSON as before without the Accept header', async () => {
     const res = await request(app()).post('/v1/reply').send({ text: MESSAGE });
     expect(res.status).toBe(200);

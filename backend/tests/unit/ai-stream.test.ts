@@ -45,6 +45,7 @@ import { streamAiCall } from '../../src/utils/ai-stream';
 import { answerAsStream, partialVariations, VariationDeltas, wantsStream } from '../../src/utils/sse-answer';
 import { AppError } from '../../src/middleware/error.middleware';
 import { ENGLISH_MODEL_CHAIN } from '../../src/config/models';
+import { requestTimings } from '../../src/analytics/request-timings';
 
 function words(...pieces: string[]): () => AsyncIterable<string> {
   return () => (async function* () {
@@ -101,7 +102,25 @@ describe('streamAiCall', () => {
     expect(mockModels).toHaveLength(3);
   });
 
-  it('fails with an AI error when every planned call fails, within the per-request call cap', async () => {
+  it('reports the chain call to the request analytics: first model, who answered, no hedge', async () => {
+    requestTimings.begin('rt-1');
+    mockStreams.push(failing([], '503 Service Unavailable'), words('Fine.'));
+    await streamAiCall({ ...base, requestId: 'rt-1', onText: jest.fn(), onReset: jest.fn() });
+    expect(requestTimings.take('rt-1')).toMatchObject({
+      first_model: ENGLISH_MODEL_CHAIN[0].model,
+      first_attempt_ms: expect.any(Number),
+      hedge_fired: false,
+      hedge_won: false,
+      answered_model: ENGLISH_MODEL_CHAIN[1].model,
+    });
+
+    requestTimings.begin('rt-2');
+    for (let i = 0; i < 6; i++) mockStreams.push(failing([], '503 Service Unavailable'));
+    await expect(streamAiCall({ ...base, requestId: 'rt-2', onText: jest.fn(), onReset: jest.fn() })).rejects.toBeDefined();
+    expect(requestTimings.take('rt-2')).toMatchObject({ first_model: ENGLISH_MODEL_CHAIN[0].model, answered_model: null });
+  });
+
+    it('fails with an AI error when every planned call fails, within the per-request call cap', async () => {
     for (let i = 0; i < 6; i++) mockStreams.push(failing([], '503 Service Unavailable'));
     await expect(streamAiCall({ ...base, onText: jest.fn(), onReset: jest.fn() })).rejects.toMatchObject({ code: expect.stringMatching(/^AI_/) });
     expect(mockModels.length).toBeLessThanOrEqual(3);
@@ -168,7 +187,7 @@ describe('answerAsStream refunds', () => {
     const res = new EventEmitter() as EventEmitter & Record<string, unknown>;
     const written: string[] = [];
     Object.assign(res, {
-      writableEnded: false, writableFinished: false,
+      writableEnded: false, writableFinished: false, locals: {} as Record<string, unknown>,
       setHeader: jest.fn(), status: jest.fn(), flushHeaders: jest.fn(),
       write: (t: string) => { written.push(t); return true; },
       end: () => { res.writableEnded = true; },
@@ -196,12 +215,26 @@ describe('answerAsStream refunds', () => {
     expect(mockMarkAiFailed).not.toHaveBeenCalled();
   });
 
-  it('refunds a client that hung up before any text', async () => {
-    const { res, emitter } = fakeRes();
-    await answerAsStream(req, res, async () => {
-      emitter.emit('close');
-      throw new AppError('AI_TIMEOUT', 'Took too long.', 504);
+  it('keeps the words when text was sent and the answer then failed, without a hang-up (regression: free answers)', async () => {
+    const { res } = fakeRes();
+    await answerAsStream(req, res, async (out) => {
+      out.delta(0, 'A whole reply the client has read');
+      throw new AppError('AI_PROVIDER_ERROR', 'Try again.', 502);
     });
-    expect(mockMarkAiFailed).toHaveBeenCalledTimes(1);
+    expect(mockMarkAiFailed).not.toHaveBeenCalled();
+  });
+
+  it('notes the AI error code for analytics on error, and the output and model for the safety store on done', async () => {
+    const failed = fakeRes();
+    await answerAsStream(req, failed.res, async () => { throw new AppError('AI_TIMEOUT', 'Took too long.', 504); });
+    expect(failed.res.locals.aiErrorCode).toBe('AI_TIMEOUT');
+    expect(failed.res.locals.safetyOutput).toBeUndefined();
+
+    const ok = fakeRes();
+    const data = { replies: ['Yes'], meta: { model: 'm1', provider: 'openrouter' } };
+    await answerAsStream(req, ok.res, async () => data);
+    expect(ok.res.locals.safetyOutput).toBe(JSON.stringify(data));
+    expect(ok.res.locals.aiMeta).toEqual({ model: 'm1', provider: 'openrouter' });
+    expect(ok.res.locals.aiErrorCode).toBeUndefined();
   });
 });

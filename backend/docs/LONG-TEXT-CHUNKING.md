@@ -349,7 +349,8 @@ breaks stay paragraph breaks); notes de-duplicated; the Tibetan-script retry run
 Opt-in per request: `AI_STREAMING_ENABLED=true` **and** `Accept: text/event-stream`. Same route, same body, same
 validation, same charging. Events: `start`, `delta {index, text}` (version `index`), `reset` (another model starts
 over: clear what was shown), `done {data}` (exactly the JSON response's `data`, cleaned and checked: show this),
-`error {code, message}` (words refunded). Streams walk the same model chain with the same per-request call cap; a
+`error {code, message}` (words refunded only when no answer text was sent; text the client has read stays charged,
+even if the final check then refused it, and a client that hangs up is charged as for JSON). Streams walk the same model chain with the same per-request call cap; a
 model that fails before its first text is replaced silently, one that fails mid-answer sends `reset`. No hedging for
 streams (a second parallel stream would double the output tokens for little gain once text is flowing). A client
 that goes away stops the model call. Everyone who does not opt in gets the JSON answer exactly as before.
