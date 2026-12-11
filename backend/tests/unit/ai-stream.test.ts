@@ -232,6 +232,22 @@ describe('answerAsStream refunds', () => {
     expect(mockMarkAiFailed).not.toHaveBeenCalled();
   });
 
+  it('refunds a "whole answer" the client saw no text of, and one completed only before a reset', async () => {
+    for (const steps of [['complete'], ['delta', 'reset', 'complete']]) {
+      mockMarkAiFailed.mockReset();
+      const { res } = fakeRes();
+      await answerAsStream(req, res, async (out) => {
+        for (const step of steps) {
+          if (step === 'delta') out.delta(0, 'Half');
+          if (step === 'reset') out.reset();
+          if (step === 'complete') out.complete();
+        }
+        throw new AppError('AI_PROVIDER_ERROR', 'Try again.', 502);
+      });
+      expect(mockMarkAiFailed).toHaveBeenCalledTimes(1);
+    }
+  });
+
   it('refunds a half answer cut off by a failing model when no whole answer followed', async () => {
     const { res } = fakeRes();
     await answerAsStream(req, res, async (out) => {

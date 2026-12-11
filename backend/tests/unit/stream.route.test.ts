@@ -175,7 +175,7 @@ describe('streamed Reply', () => {
     expect(mockRelease).toHaveBeenCalled();
   });
 
-    it('refunds when models fail mid-answer and no whole answer is ever shown', async () => {
+  it('refunds when models fail mid-answer and no whole answer is ever shown', async () => {
     mockStream.mockImplementation(() => (async function* () {
       yield '{"variations": ["Yes, I wou';
       throw new Error('socket hang up');

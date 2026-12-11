@@ -11,7 +11,7 @@
  *   done   { data }                           the final answer: `data` is exactly the `data` of the JSON response.
  *                                             Show this, not the deltas (it is cleaned and checked)
  *   error  { code, message }                  the request failed. The words are refunded (markAiFailed) unless a
- *                                             model's whole answer was streamed: that is charged even if its final
+ *                                             model's whole answer was shown (streamed with text): that is charged even if its final
  *                                             check refused it (or a reply made to fail the check would be read for
  *                                             free). A client that hangs up is charged, as for JSON requests
  *                                             (word-quota's close handler settles first).
