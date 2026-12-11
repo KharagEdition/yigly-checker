@@ -6,6 +6,7 @@ import { useState } from "react";
 import { errorText, ipc } from "../lib/ipc";
 import type { Versions } from "../lib/types";
 import { InFooter } from "./FooterSlot";
+import { BetaBadge } from "./Beta";
 import { LanguagePicker } from "./LanguagePicker";
 import { type MessageKey, useT } from "../lib/i18n";
 
@@ -166,7 +167,9 @@ export function RewritePanel() {
   };
   return (
     <div className="stack">
-      <p className="muted">{t("tools.rewriteIntro")}</p>
+      <p className="muted">
+        <BetaBadge /> {t("tools.rewriteIntro")}
+      </p>
       <Chips items={TONES} value={tone} onPick={(id) => pick(id)} disabled={v.loading} />
       <Results v={v} onMore={tone ? () => pick(tone, true) : undefined} />
     </div>
@@ -179,7 +182,9 @@ export function HumanizePanel() {
   const v = useVersions();
   return (
     <div className="stack">
-      <p className="muted">{t("tools.humanizeIntro")}</p>
+      <p className="muted">
+        <BetaBadge /> {t("tools.humanizeIntro")}
+      </p>
       <Chips items={VOICES} value={voice} onPick={setVoice} disabled={v.loading} />
       <div className="row">
         <button type="button" className="btn pri" disabled={v.loading} onClick={() => void v.run(() => ipc.humanize(voice))}>
@@ -201,7 +206,9 @@ export function TranslatePanel({ text }: { text: string }) {
   };
   return (
     <div className="stack">
-      <p className="muted">{t("tools.translateIntro")}</p>
+      <p className="muted">
+        <BetaBadge /> {t("tools.translateIntro")}
+      </p>
       <LanguagePicker picked={target} onPick={go} disabled={v.loading} onKeyboard={(on) => ipc.setKeyboard("card", on)} />
       {!v.result && !v.loading && !v.error && (
         <div className="row">

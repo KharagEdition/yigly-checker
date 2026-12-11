@@ -81,7 +81,7 @@ describe("SelectionPopup → Fix", () => {
 describe("SelectionPopup → tab rules", () => {
   it("switching tabs asks the core (which keeps every result)", () => {
     render(<SelectionPopup view={view()} />);
-    fireEvent.click(screen.getByRole("tab", { name: "Translate" }));
+    fireEvent.click(screen.getByRole("tab", { name: "Translate, beta" }));
     expect(invoke).toHaveBeenCalledWith("selection_tab", { tab: "translate" });
   });
 
@@ -275,7 +275,7 @@ describe("SelectionPopup → footer and window fit", () => {
 describe("SelectionPopup → Free and Starter", () => {
   it("shows the four tabs disabled, one message and See plans; sends nothing", () => {
     render(<SelectionPopup view={view({ upgrade: true, premium: false, fix: { state: "empty" } })} />);
-    for (const name of ["Fix", "Rewrite", "Translate", "Humanize"]) {
+    for (const name of ["Fix", "Rewrite, beta", "Translate, beta", "Humanize, beta"]) {
       const tab = screen.getByRole("tab", { name }) as HTMLButtonElement;
       expect(tab.disabled).toBe(true);
       fireEvent.click(tab);
