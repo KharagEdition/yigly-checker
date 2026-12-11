@@ -10,11 +10,11 @@
  *   reset  {}                                 clear everything shown: another model starts the answer again
  *   done   { data }                           the final answer: `data` is exactly the `data` of the JSON response.
  *                                             Show this, not the deltas (it is cleaned and checked)
- *   error  { code, message }                  the request failed. The words are refunded (markAiFailed) only when
- *                                             no text of an answer was sent: text the client has read is charged,
- *                                             even if a later check refused it (or a reply made to fail its check
- *                                             would be read for free). A client that hangs up is charged, as for
- *                                             JSON requests (word-quota's close handler settles first).
+ *   error  { code, message }                  the request failed. The words are refunded (markAiFailed) unless a
+ *                                             model's whole answer was streamed: that is charged even if its final
+ *                                             check refused it (or a reply made to fail the check would be read for
+ *                                             free). A client that hangs up is charged, as for JSON requests
+ *                                             (word-quota's close handler settles first).
  *
  * The safety store and analytics learn the outcome from res.locals (there is no res.json): `safetyOutput` and
  * `aiMeta` on done, the AI error code on error.
@@ -39,6 +39,8 @@ export function wantsStream(req: Request): boolean {
 export interface AnswerStream {
   delta(index: number, text: string): void;
   reset(): void;
+  /** A whole answer has been streamed to the client (whether or not its final check then passes). */
+  complete(): void;
   /** Aborted when the client closes the connection. */
   signal: AbortSignal;
 }
@@ -66,15 +68,18 @@ export async function answerAsStream(req: Request, res: Response, run: (out: Ans
     if (!res.writableFinished) abort.abort();
   });
   send(res, 'start', {});
-  let sentText = false;
+  // Set when a model's whole answer reached the client; a half answer cut off by a failing model is not.
+  let answerShown = false;
   try {
     const data = await run({
       delta: (index, text) => {
         if (!text) return;
-        sentText = true;
         send(res, 'delta', { index, text });
       },
       reset: () => send(res, 'reset', {}),
+      complete: () => {
+        answerShown = true;
+      },
       signal: abort.signal,
     });
     // What the JSON path's res.json would have shown the safety store and analytics.
@@ -87,10 +92,12 @@ export async function answerAsStream(req: Request, res: Response, run: (out: Ans
     const code = err instanceof AppError ? err.code : 'AI_PROVIDER_ERROR';
     const message = err instanceof AppError ? err.message : customerMessage('AI_PROVIDER_ERROR');
     logger.warn('Streamed answer failed', { request_id: req.id, code });
-    res.locals[AI_ERROR_CODE_LOCAL] = code;
-    // Text the client already read is charged: a reply made to fail its final check (too long, a bad item)
-    // would otherwise be read in full and refunded, and hanging up at the last delta would make it free.
-    if (!sentText) markAiFailed(res);
+    // A hang-up is not an AI failure (and is charged by word-quota's close handler, as for JSON).
+    if (!abort.signal.aborted) res.locals[AI_ERROR_CODE_LOCAL] = code;
+    // A whole answer the client has read is charged even when its final check refused it: otherwise a reply made
+    // to fail the check (too long, a bad item) would be read in full and refunded. A half answer cut off by a
+    // failing model, with no whole answer after it, is refunded as on the JSON path.
+    if (!answerShown) markAiFailed(res);
     send(res, 'error', { code, message });
   } finally {
     res.end();

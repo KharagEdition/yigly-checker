@@ -52,6 +52,8 @@ export interface StreamCallOptions {
   onText: (text: string) => void;
   /** The text sent so far is void: a later model starts the answer again. */
   onReset: () => void;
+  /** A model's whole answer has been shown (before the final check): from here the client has read an answer. */
+  onComplete?: () => void;
   /** Aborted when the client goes away: the model call stops too (and stops being billed). */
   signal?: AbortSignal;
 }
@@ -150,6 +152,7 @@ export async function streamAiCall(options: StreamCallOptions): Promise<{ raw: s
           requestTimings.aiCall(requestId, callStart);
           if (calls === 1) firstAttemptMs = Date.now() - callStart;
         });
+        if (shown) options.onComplete?.();
         if (validate) {
           try {
             await validate(raw);

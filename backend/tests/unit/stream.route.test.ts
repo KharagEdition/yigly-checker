@@ -166,6 +166,18 @@ describe('streamed Reply', () => {
     expect(mockRelease).not.toHaveBeenCalled();
   });
 
+  it('refunds when models fail mid-answer and no whole answer is ever shown', async () => {
+    mockStream.mockImplementation(() => (async function* () {
+      yield '{"variations": ["Yes, I wou';
+      throw new Error('socket hang up');
+    })());
+    const res = await asText(request(app()).post('/v1/reply').set('Accept', 'text/event-stream').send({ text: MESSAGE }));
+    const ev = events(res.body as string);
+    expect(ev.some((e) => e.event === 'delta')).toBe(true);
+    expect(ev[ev.length - 1].event).toBe('error');
+    expect(mockRelease).toHaveBeenCalled();
+  });
+
   it('answers JSON as before without the Accept header', async () => {
     const res = await request(app()).post('/v1/reply').send({ text: MESSAGE });
     expect(res.status).toBe(200);

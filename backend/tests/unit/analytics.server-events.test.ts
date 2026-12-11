@@ -133,7 +133,7 @@ describe('server events', () => {
     expect(classify(200, undefined, '/v1/reply', 'VALIDATION_ERROR')).toBeNull();
   });
 
-    it('classify: one event per kind, codes only', () => {
+  it('classify: one event per kind, codes only', () => {
     expect(classify(429, { error: { code: 'WORD_LIMIT_REACHED', details: { plan: 'free', limit: 2000 } } }, '/v1/grammar/check', null))
       .toMatchObject({ event: 'word_limit_reached', props: { area: 'grammar', scope: 'words', plan: 'free' } });
     expect(classify(429, { error: { code: 'WORD_LIMIT_REACHED', details: { plan: 'free', scope: 'extras' } } }, '/v1/tone/adjust', null)!.props.scope).toBe('extras');

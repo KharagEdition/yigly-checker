@@ -90,15 +90,19 @@ describe('streamAiCall', () => {
   it('tells the client to clear what it showed when a model fails mid-answer or its answer is refused', async () => {
     mockStreams.push(failing(['Half an ans'], 'socket hang up'), words('A bad one'), words('Good answer.'));
     const onReset = jest.fn();
+    const onComplete = jest.fn();
     const shown: string[] = [];
     const { raw } = await streamAiCall({
       ...base,
       validate: (r) => { if (r === 'A bad one') throw new Error('refused'); },
       onText: (t) => shown.push(t),
       onReset,
+      onComplete,
     });
     expect(raw).toBe('Good answer.');
     expect(onReset).toHaveBeenCalledTimes(2);
+    // Whole answers shown: the refused one and the good one, not the half answer.
+    expect(onComplete).toHaveBeenCalledTimes(2);
     expect(mockModels).toHaveLength(3);
   });
 
@@ -120,7 +124,7 @@ describe('streamAiCall', () => {
     expect(requestTimings.take('rt-2')).toMatchObject({ first_model: ENGLISH_MODEL_CHAIN[0].model, answered_model: null });
   });
 
-    it('fails with an AI error when every planned call fails, within the per-request call cap', async () => {
+  it('fails with an AI error when every planned call fails, within the per-request call cap', async () => {
     for (let i = 0; i < 6; i++) mockStreams.push(failing([], '503 Service Unavailable'));
     await expect(streamAiCall({ ...base, onText: jest.fn(), onReset: jest.fn() })).rejects.toMatchObject({ code: expect.stringMatching(/^AI_/) });
     expect(mockModels.length).toBeLessThanOrEqual(3);
@@ -207,21 +211,44 @@ describe('answerAsStream refunds', () => {
 
   it('does not refund a client that read the text and hung up before the end (regression: free answers)', async () => {
     const { res, emitter } = fakeRes();
+    // (A hang-up mid-answer is charged by word-quota's close handler, which settles before this one runs.)
     await answerAsStream(req, res, async (out) => {
-      out.delta(0, 'Almost the whole answer');
+      out.delta(0, 'The whole answer');
+      out.complete();
       emitter.emit('close');
       throw new AppError('AI_TIMEOUT', 'Took too long.', 504);
     });
     expect(mockMarkAiFailed).not.toHaveBeenCalled();
   });
 
-  it('keeps the words when text was sent and the answer then failed, without a hang-up (regression: free answers)', async () => {
+  it('keeps the words when a whole answer was streamed and then refused, without a hang-up (regression: free answers)', async () => {
     const { res } = fakeRes();
     await answerAsStream(req, res, async (out) => {
       out.delta(0, 'A whole reply the client has read');
+      out.complete();
+      out.reset(); // its final check refused it
       throw new AppError('AI_PROVIDER_ERROR', 'Try again.', 502);
     });
     expect(mockMarkAiFailed).not.toHaveBeenCalled();
+  });
+
+  it('refunds a half answer cut off by a failing model when no whole answer followed', async () => {
+    const { res } = fakeRes();
+    await answerAsStream(req, res, async (out) => {
+      out.delta(0, 'Half an ans');
+      out.reset();
+      throw new AppError('AI_PROVIDER_ERROR', 'Try again.', 502);
+    });
+    expect(mockMarkAiFailed).toHaveBeenCalledTimes(1);
+  });
+
+  it('does not note a hang-up as an AI failure', async () => {
+    const { res, emitter } = fakeRes();
+    await answerAsStream(req, res, async () => {
+      emitter.emit('close');
+      throw new AppError('AI_TIMEOUT', 'Took too long.', 504);
+    });
+    expect(res.locals.aiErrorCode).toBeUndefined();
   });
 
   it('notes the AI error code for analytics on error, and the output and model for the safety store on done', async () => {

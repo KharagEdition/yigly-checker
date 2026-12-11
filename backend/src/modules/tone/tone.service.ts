@@ -214,6 +214,7 @@ export const toneService = {
         usageOptions: usageFor(tokenTracking),
         onText: (t) => deltas.push(t),
         onReset: () => { deltas.reset(); out.reset(); },
+        onComplete: () => out.complete(),
         signal: out.signal,
       });
       const parsed = await parseAiJson(parser, cleanAiJsonResponse(raw), 'tone', requestId, outputSchema);

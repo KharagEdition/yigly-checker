@@ -232,6 +232,7 @@ export const humanizeService = {
         usageOptions: usageFor(tokenTracking),
         onText: (t) => out.delta(0, t),
         onReset: () => out.reset(),
+        onComplete: () => out.complete(),
         signal: out.signal,
       });
       return {
