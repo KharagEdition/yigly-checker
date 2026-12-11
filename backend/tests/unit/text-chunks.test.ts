@@ -111,6 +111,47 @@ describe('splitIntoChunks', () => {
   });
 });
 
+describe('splitIntoChunks edge cases', () => {
+  it('treats "I." and lower-case letters before a full stop as sentence ends, capital initials not', () => {
+    const text = 'I saw it, and so did I. Then we ran home fast.';
+    const chunks = splitIntoChunks(text, { maxUnits: 6 });
+    expectCovers(text, chunks);
+    expect(chunks.map((c) => c.text)).toEqual(['I saw it, and so did I. ', 'Then we ran home fast.']);
+  });
+
+  it('covers CRLF, whitespace-only and emoji texts exactly', () => {
+    for (const text of ['One two.\r\n\r\nThree four five.\r\nSix seven.', ' \n\t  \r\n ', 'Hi 👋🏽 there. 🇧🇹 flag 👨‍👩‍👧 family. End.']) {
+      expectCovers(text, splitIntoChunks(text, { maxUnits: 2 }));
+    }
+  });
+
+  // Regression: several regexes and look-backs took time proportional to the square of the input, so a
+  // crafted 5,000-character grammar check blocked the event loop for seconds. Each case is about 30k
+  // characters; linear code does each in a few ms.
+  it('runs in linear time on crafted inputs', () => {
+    const letters = 'x'.repeat(3500);
+    const cases = [
+      `a b c ${'.'.repeat(30000)}`,
+      `${'word '.repeat(400)}${' '.repeat(30000)}b`,
+      `${'a '.repeat(500)}${'- '.repeat(15000)}`,
+      `${'ཀ་'.repeat(500)}${'་'.repeat(30000)}`,
+      `${letters}_ ${'b. '.repeat(9000)}`,
+      'The cat sat on the mat. '.repeat(1300),
+    ];
+    for (const text of cases) {
+      const t0 = Date.now();
+      const chunks = splitIntoChunks(text, { maxUnits: 150 });
+      for (const c of chunks) chunkEdges(c.text);
+      const ms = Date.now() - t0;
+      expect(join(chunks)).toBe(text);
+      expect(ms).toBeLessThan(500);
+    }
+    const t0 = Date.now();
+    chunkEdges(`x${' '.repeat(30000)}x`);
+    expect(Date.now() - t0).toBeLessThan(100);
+  });
+});
+
 describe('chunkEdges', () => {
   it('splits off leading and trailing whitespace', () => {
     expect(chunkEdges('\n  Hello there.  \n\n')).toEqual({ lead: '\n  ', core: 'Hello there.', trail: '  \n\n' });
@@ -132,6 +173,22 @@ describe('mapWithLimit', () => {
     });
     expect(out).toEqual(['0:5', '1:1', '2:4', '3:2', '4:3', '5:0', '6:6']);
     expect(peak).toBe(3);
+  });
+
+  it('runs every item one at a time when the limit is not a positive number', async () => {
+    for (const limit of [NaN, 0, -3]) {
+      let running = 0;
+      let peak = 0;
+      const out = await mapWithLimit([1, 2, 3], limit, async (n) => {
+        running++;
+        peak = Math.max(peak, running);
+        await new Promise((r) => setTimeout(r, 1));
+        running--;
+        return n * 2;
+      });
+      expect(out).toEqual([2, 4, 6]);
+      expect(peak).toBe(1);
+    }
   });
 
   it('rejects on the first failure and starts no new items after it', async () => {
