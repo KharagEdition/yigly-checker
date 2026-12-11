@@ -1,0 +1,35 @@
+# The editor checks English on the phone itself (Harper), with no account and no network: a wrong
+# article gets a suggestion, and Accept changes the text.
+appId: com.kharagedition.yiglychecker
+tags:
+  - android
+  - smoke
+---
+- runFlow:
+    file: ../shared/android-open.yaml
+    env:
+      ROUTE: "document?documentId=&tool="
+- extendedWaitUntil:
+    visible: "Start writing.*"
+    timeout: 60000
+- tapOn: "Start writing.*"
+- inputText: "This is a apple."
+- extendedWaitUntil:
+    visible: "1 suggestion"
+    timeout: 60000
+- tapOn: "1 suggestion"
+- extendedWaitUntil:
+    visible: "Incorrect indefinite article."
+    timeout: 20000
+- assertVisible: "Review suggestions"
+- takeScreenshot: android-english-suggestion
+- tapOn: "Accept"
+# The text under the open sheet is hidden from Maestro (and from TalkBack): close the sheet to read it.
+- tapOn: "Close"
+# ".*" in front: about one run in three the editor doubles the first letter typed by inputText
+# ("TThis is …"). That is the editor, not this check: see maestro/EVALUATION.md, finding 1.
+- extendedWaitUntil:
+    visible: ".*This is an apple\\."
+    timeout: 20000
+- assertNotVisible: ".*is a apple.*"
+- takeScreenshot: android-english-accepted

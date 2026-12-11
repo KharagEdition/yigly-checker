@@ -1,0 +1,39 @@
+# No broken links: every same-site link on the home page, every page in the sitemap, robots.txt and
+# llms.txt answer 200, and a page that does not exist answers 404 (scripts/web-links.js). Then links
+# are followed in the browser: one from the footer and one from the navigation bar.
+url: ${BASE_URL}/delete-account
+tags:
+  - web
+  - smoke
+---
+- runScript:
+    file: ../scripts/web-links.js
+    env:
+      BASE_URL: ${BASE_URL}
+# The script really ran and saw the page (it also fails by itself on any broken link).
+- assertTrue: ${output.linksChecked >= 15 && output.sitemapPages >= 20}
+- launchApp
+- extendedWaitUntil:
+    visible: "How to delete your account"
+    timeout: 30000
+# Footer (this page is short, so the footer is a few scrolls away).
+- scrollUntilVisible:
+    element: "Tibetan Spell Checker"
+    direction: DOWN
+    timeout: 60000
+- assertVisible: "Free tools"
+- takeScreenshot: web-footer
+- tapOn: "Tibetan Spell Checker"
+- extendedWaitUntil:
+    visible: "Insert example"
+    timeout: 30000
+- assertNotVisible: "This page could not be found.*"
+# Navigation bar → the web editor's sign-in prompt, and back.
+- tapOn: "Writing"
+- extendedWaitUntil:
+    visible: "Continue with Google"
+    timeout: 30000
+- back
+- extendedWaitUntil:
+    visible: "Insert example"
+    timeout: 30000

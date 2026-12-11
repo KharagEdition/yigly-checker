@@ -1,0 +1,16 @@
+# The sign-in form renders for a signed-out visitor (web editor and "Sign In" button). Nothing is
+# typed or submitted: sign-in itself needs Firebase, which a smoke run never calls.
+url: ${BASE_URL}/writing
+tags:
+  - web
+  - smoke
+---
+- launchApp
+- extendedWaitUntil:
+    visible: "Sign in to Yigly Checker"
+    timeout: 30000
+- assertVisible: "Continue with Google"
+- assertVisible: "Email"
+- assertVisible: "Password"
+- assertVisible: "Create an account"
+- takeScreenshot: web-sign-in

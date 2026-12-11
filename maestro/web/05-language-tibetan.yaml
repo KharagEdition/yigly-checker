@@ -1,0 +1,21 @@
+# The language switch in the navigation bar turns the page Tibetan, and back to English.
+url: ${BASE_URL}
+tags:
+  - web
+  - smoke
+---
+- launchApp
+- extendedWaitUntil:
+    visible: "Start Writing Free"
+    timeout: 30000
+- tapOn: "བོད"
+- extendedWaitUntil:
+    visible: "རིན་མེད་དུ་འབྲི་འགོ་ཚུགས།"
+    timeout: 15000
+- assertVisible: "རིན་གོང་།"
+- assertNotVisible: "Start Writing Free"
+- takeScreenshot: web-home-tibetan
+- tapOn: "EN"
+- extendedWaitUntil:
+    visible: "Start Writing Free"
+    timeout: 15000
