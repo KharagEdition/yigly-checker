@@ -93,8 +93,10 @@ describe("articleSound", () => {
 // This reads about a thousand source files. It used to walk the tree twice (once per test), stat every
 // entry, and go into resource folders, so on a busy disk (the gate building Android or Desktop at the
 // same time) it ran past vitest's 5 s timeout. Now it walks once, uses the directory entries' own
-// types (no stat per file), skips folders that hold no source, and reads each file once.
-const SKIP_DIRS = new Set(["node_modules", "build", "dist", "out", "target", "coverage", ".next", ".wxt", ".output", "generated", "res", "assets", "fonts", "public"]);
+// types (no stat per file), skips build output, and reads each file once. Resource-sounding names
+// (res, assets, generated, public, fonts) are walked: skipping them saved under 100 entries, and a
+// folder of that name holding real source (a Kotlin package, a Next route) would be missed silently.
+const SKIP_DIRS = new Set(["node_modules", "build", "dist", "out", "target", "coverage", ".next", ".wxt", ".output"]);
 const SOURCE = /\.(ts|tsx|js|mjs|svelte|vue|kt|java|rs)$/;
 
 function sourceFiles(dir: string): string[] {
