@@ -44,8 +44,21 @@ const en = {
   // Translator pages (/translate, /translate/<pair>)
   "tool.phrases": "Common phrases",
   "tool.translate": "Translate",
-  "tool.translate.title": "Tibetan translator for 20+ languages",
-  "tool.translate.intro": "Translate Tibetan to and from English, Hindi, Nepali, Chinese and more. Pick a language pair to try it free, without signing in.",
+  "tool.translate.title": "Tibetan translator for 90+ languages",
+  "tool.translate.intro":
+    "Translate Tibetan to and from more than 90 languages, from Hindi and Chinese to French and Swahili. Pick a language to try it free, without signing in. Translation is in beta.",
+  "tool.translate.filter": "Find a language",
+  "tool.translate.noMatch": "No language matches “{q}”.",
+  "tool.translate.region.south-asia": "Himalaya and South Asia",
+  "tool.translate.region.east-asia": "East Asia",
+  "tool.translate.region.southeast-asia": "Southeast Asia",
+  "tool.translate.region.west-central-asia": "West and Central Asia",
+  "tool.translate.region.europe": "Europe",
+  "tool.translate.region.africa": "Africa",
+
+  // Beta label: Translate, Rewrite and Tone, Humanize and Write (owner decision 2026-12-11)
+  "tool.beta": "Beta",
+  "tool.betaHint": "This feature is in beta. It works, and we are still improving it.",
   "tool.translate.fromTibetan": "From Tibetan",
   "tool.translate.toTibetan": "To Tibetan",
 
@@ -106,8 +119,20 @@ const bo: Record<keyof typeof en, string> = {
 
   "tool.phrases": "རྒྱུན་སྤྱོད་ཚིག་གྲུབ།",
   "tool.translate": "ཡིག་སྒྱུར།",
-  "tool.translate.title": "སྐད་ཡིག་ ༢༠ ལྷག་གི་བོད་ཡིག་ཡིག་སྒྱུར།",
-  "tool.translate.intro": "བོད་ཡིག་དང་དབྱིན་ཡིག ཧིན་དི། བལ་ཡིག རྒྱ་ཡིག་སོགས་ཕན་ཚུན་ཡིག་སྒྱུར་གནང་། ནང་འཛུལ་མི་དགོས་པར་རིན་མེད་ཚོད་ལྟ་བྱེད་པར་སྐད་ཡིག་ཟུང་ཞིག་འདེམས།",
+  "tool.translate.title": "སྐད་ཡིག་ ༩༠ ལྷག་གི་བོད་ཡིག་ཡིག་སྒྱུར།",
+  "tool.translate.intro":
+    "བོད་ཡིག་དང་སྐད་ཡིག་ ༩༠ ལྷག་ཕན་ཚུན་ཡིག་སྒྱུར་གནང་། ནང་འཛུལ་མི་དགོས་པར་རིན་མེད་ཚོད་ལྟ་བྱེད་པར་སྐད་ཡིག་ཞིག་འདེམས། ཡིག་སྒྱུར་ད་ལྟ་ཚོད་ལྟའི་གནས་སྐབས་སུ་ཡོད།",
+  "tool.translate.filter": "སྐད་ཡིག་འཚོལ།",
+  "tool.translate.noMatch": "“{q}” དང་མཐུན་པའི་སྐད་ཡིག་མི་འདུག",
+  "tool.translate.region.south-asia": "ཧི་མ་ལ་ཡ་དང་ལྷོ་ཨེ་ཤ་ཡ།",
+  "tool.translate.region.east-asia": "ཤར་ཨེ་ཤ་ཡ།",
+  "tool.translate.region.southeast-asia": "ཤར་ལྷོ་ཨེ་ཤ་ཡ།",
+  "tool.translate.region.west-central-asia": "ནུབ་ཨེ་ཤ་ཡ་དང་དབུས་ཨེ་ཤ་ཡ།",
+  "tool.translate.region.europe": "ཡུ་རོབ།",
+  "tool.translate.region.africa": "ཨ་ཧྥི་རི་ཀ།",
+
+  "tool.beta": "ཚོད་ལྟ།",
+  "tool.betaHint": "ནུས་པ་འདི་ཚོད་ལྟའི་གནས་སྐབས་སུ་ཡོད། བེད་སྤྱོད་ཐུབ། ད་དུང་ལེགས་བཅོས་བྱེད་བཞིན་ཡོད།",
   "tool.translate.fromTibetan": "བོད་ཡིག་ནས།",
   "tool.translate.toTibetan": "བོད་ཡིག་ཏུ།",
 

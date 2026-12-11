@@ -20,6 +20,7 @@ import type { AiCall, FeedbackFeature } from "@/lib/api-types";
 import { track } from "@/lib/analytics";
 import type { FeedbackTarget } from "@/lib/feedback";
 import { FeedbackThumbs } from "@/components/feedback/FeedbackThumbs";
+import BetaBadge from "@/components/BetaBadge";
 import { useLocale, useT, type MessageKey } from "@/lib/i18n";
 import { localNumber } from "@/lib/numbers";
 import { failureMessageKey } from "@/lib/ai-retry";
@@ -182,6 +183,8 @@ export default function FreeTryWidget({ widget, slug }: { widget: Exclude<ToolWi
               {t("try.insertExample")}
             </button>
           </div>
+          <div className="flex items-center gap-3">
+          {widget.kind !== "grammar" && <BetaBadge />}
           <button
             type="button"
             onClick={run}
@@ -195,6 +198,7 @@ export default function FreeTryWidget({ widget, slug }: { widget: Exclude<ToolWi
             )}
             {busy ? t("try.working") : actionLabel}
           </button>
+          </div>
         </div>
       </div>
 

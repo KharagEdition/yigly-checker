@@ -35,6 +35,26 @@ describe("tool pages", () => {
     }
   });
 
+  it("label translate, rewrite, tone, humanize and write Beta, and grammar and spelling not", () => {
+    // Owner decision 2026-12-11.
+    const beta = TOOLS.filter((t) => t.beta).map((t) => t.slug).sort();
+    expect(beta).toEqual(
+      [
+        "ai-humanizer",
+        "ai-rewriter",
+        "ai-tone-changer",
+        "english-to-tibetan-translation",
+        "tibetan-ai-writer",
+        "tibetan-honorific-converter",
+        "tibetan-humanizer",
+        "tibetan-paraphrasing-tool",
+        "tibetan-to-english-translation",
+      ].sort(),
+    );
+    for (const t of TOOLS) if (t.widget.kind === "grammar") expect(t.beta, t.slug).toBeFalsy();
+    for (const t of TOOLS) if (t.widget.kind === "translate" || t.widget.kind === "tone") expect(t.beta, t.slug).toBe(true);
+  });
+
   it("include the English writing tools", () => {
     expect(getTool("english-grammar-checker")?.widget).toMatchObject({ kind: "grammar" });
     expect(getTool("ai-rewriter")?.widget).toMatchObject({ kind: "tone", tone: "standard" });
