@@ -117,6 +117,8 @@ describe('splitIntoChunks edge cases', () => {
     const chunks = splitIntoChunks(text, { maxUnits: 6 });
     expectCovers(text, chunks);
     expect(chunks.map((c) => c.text)).toEqual(['I saw it, and so did I. ', 'Then we ran home fast.']);
+    const plan = 'Take plan b. Then we ran home fast.';
+    expect(splitIntoChunks(plan, { maxUnits: 6 }).map((c) => c.text)).toEqual(['Take plan b. ', 'Then we ran home fast.']);
   });
 
   it('covers CRLF, whitespace-only and emoji texts exactly', () => {
@@ -131,8 +133,8 @@ describe('splitIntoChunks edge cases', () => {
   it('runs in linear time on crafted inputs', () => {
     const letters = 'x'.repeat(3500);
     const cases = [
-      `a b c ${'.'.repeat(30000)}`,
-      `${'word '.repeat(400)}${' '.repeat(30000)}b`,
+      `${'word '.repeat(400)}${'.'.repeat(30000)}x`,
+      `${'word '.repeat(400)}${' '.repeat(60000)}b`,
       `${'a '.repeat(500)}${'- '.repeat(15000)}`,
       `${'ཀ་'.repeat(500)}${'་'.repeat(30000)}`,
       `${letters}_ ${'b. '.repeat(9000)}`,
@@ -189,6 +191,18 @@ describe('mapWithLimit', () => {
       expect(out).toEqual([2, 4, 6]);
       expect(peak).toBe(1);
     }
+  });
+
+  it('runs every item at once with an infinite limit', async () => {
+    let running = 0;
+    let peak = 0;
+    await mapWithLimit([1, 2, 3, 4], Infinity, async () => {
+      running++;
+      peak = Math.max(peak, running);
+      await new Promise((r) => setTimeout(r, 2));
+      running--;
+    });
+    expect(peak).toBe(4);
   });
 
   it('rejects on the first failure and starts no new items after it', async () => {

@@ -236,14 +236,14 @@ export function chunkEdges(text: string): { lead: string; core: string; trail: s
 /**
  * Run `fn` on every item with at most `limit` running at once; results keep the items' order. The first
  * failure rejects (items not started yet are not started; calls already running are not cancelled, the
- * caller must stop them, e.g. with an AbortSignal, and their results are dropped). A limit that is not a
- * positive number runs one at a time.
+ * caller must stop them, e.g. with an AbortSignal, and their results are dropped). A limit below 1 (or NaN)
+ * runs one at a time.
  */
 export async function mapWithLimit<T, R>(items: readonly T[], limit: number, fn: (item: T, index: number) => Promise<R>): Promise<R[]> {
   const results = new Array<R>(items.length);
   let next = 0;
   let failed = false;
-  const width = Number.isFinite(limit) && limit >= 1 ? Math.floor(limit) : 1;
+  const width = limit >= 1 ? Math.floor(limit) : 1; // NaN, 0 and negatives: one at a time; Infinity: all
   const workers = Array.from({ length: Math.max(1, Math.min(width, items.length)) }, async () => {
     while (!failed && next < items.length) {
       const index = next++;
