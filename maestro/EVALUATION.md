@@ -49,6 +49,9 @@ responding"); the runner now waits for it.
    The same reset moves the cursor to the end. A person typing fast, or a keyboard that sends text
    in bursts, can hit it. Worth a regression test and a fix in its own PR. The flow accepts both
    texts so that it stays a check of the rules.
+   In the independent review run (2026-12-11) the same step left "ThiThis is an apple.": more than
+   the first letter can be repeated. The flow's leading `.*` (marked TODO) accepts that too, so the
+   smoke set does not catch this bug until it is fixed and the `.*` removed.
 2. **Website: a local build talks to production unless told not to.** `Web/landing/src/lib/config.ts`
    falls back to the production API when `NEXT_PUBLIC_API_BASE_URL` is not set, so the try boxes of
    any local `next build` send what is typed to the live server. Not a bug for visitors; a trap for
