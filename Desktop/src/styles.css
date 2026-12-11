@@ -394,6 +394,25 @@ button:disabled {
   letter-spacing: 0;
 }
 
+/* "Beta" before an AI tool's intro (components/Beta.tsx): quiet, like the Basic check chip. */
+.beta-pill {
+  display: inline-block;
+  margin-right: 4px;
+  padding: 0 6px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--muted);
+  font-size: var(--fs-11);
+  font-weight: 600;
+  vertical-align: 1px;
+}
+
+/* "95 languages · Beta" under the language chips. */
+.lang-count {
+  margin: 0;
+  font-size: var(--fs-11);
+}
+
 .diff {
   margin: 2px 0 4px;
   font-size: 15px;
