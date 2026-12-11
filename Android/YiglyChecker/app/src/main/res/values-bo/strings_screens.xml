@@ -59,7 +59,7 @@
     <string name="s_err_invalid_email">གློག་འཕྲིན་ཁ་བྱང་ལ་བལྟ་རོགས།</string>
     <string name="s_err_too_many_requests">ཚོད་ལྟ་མང་དྲགས། ཅུང་ཙམ་སྒུག་ནས་ཡང་བསྐྱར་ཚོད་ལྟ་གནང་།</string>
     <string name="s_err_network">དྲ་རྒྱ་མི་འདུག དྲ་བ་ལ་བལྟ་ནས་ཡང་བསྐྱར་ཚོད་ལྟ་གནང་།</string>
-    <string name="s_err_user_disabled">ཐོ་ཁོངས་འདི་བཀག་ཡོད། support@yiglychecker.com ལ་འབྲེལ་བ་གནང་།</string>
+    <string name="s_err_user_disabled">ཐོ་ཁོངས་འདི་བཀག་ཡོད། support@kharagedition.com ལ་འབྲེལ་བ་གནང་།</string>
     <string name="s_err_name_required">ཁྱེད་ཀྱི་མིང་འབྲིས།</string>
     <string name="s_err_password_required">ཁྱེད་ཀྱི་གསང་ཚིག་འབྲིས།</string>
     <string name="s_err_google_no_account">ཁ་པར་འདིར་ Google ཐོ་ཁོངས་སྣོན། ཡང་ན་གློག་འཕྲིན་གྱིས་ནང་འཛུལ་གནང་།</string>
