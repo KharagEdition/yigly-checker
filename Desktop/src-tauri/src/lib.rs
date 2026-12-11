@@ -1244,4 +1244,13 @@ mod tests {
         assert_eq!(link_url("https://evil.example"), None);
         assert_eq!(link_url(""), None);
     }
+
+    #[test]
+    fn no_link_mails_the_unregistered_yiglychecker_domain() {
+        // yiglychecker.com is not registered: mail to support@yiglychecker.com bounced.
+        for which in ["website", "account", "privacy", "terms", "support", "pricing"] {
+            let url = link_url(which).unwrap();
+            assert!(!url.contains("@yiglychecker.com"), "{which}: {url}");
+        }
+    }
 }
