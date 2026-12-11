@@ -54,6 +54,9 @@ export const en = {
   "tab.rewrite": "Rewrite",
   "tab.translate": "Translate",
   "tab.aria": "What to do with your text",
+  // AI features still being improved (overlay/Beta.tsx); the grammar check has no label
+  "beta": "Beta",
+  "beta.aria": "{name}, beta",
   "tools.rewriteIntro": "Rewrite the whole text in a style:",
   "tools.translateIntro": "Translate the whole text to:",
   "tools.humanizeIntro": "Make AI-sounding text read like a person wrote it. Voice:",
@@ -246,6 +249,7 @@ export const en = {
   "lang.suggested": "Suggested languages",
   "lang.listAria": "All languages",
   "lang.none": "No language found.",
+  "lang.countBeta": "{n} languages · Beta",
   "lang.dz": "Dzongkha",
 
   // welcome tab

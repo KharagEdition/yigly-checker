@@ -1,4 +1,5 @@
-// /translate: every translator page in one place (Tibetan to and from each language).
+// /translate: every translator page in one place (Tibetan to and from each language), grouped by
+// region with a filter box. The groups are built here, on the server, so every link is in the HTML.
 
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -6,12 +7,14 @@ import NavBar from "../component/NavBar";
 import Footer from "../component/Footer";
 import { BreadcrumbStructuredData } from "@/components/seo/StructuredData";
 import { BreadcrumbNav, T } from "@/components/T";
+import BetaBadge from "@/components/BetaBadge";
+import TranslateHubList from "@/components/tools/TranslateHubList";
 import { getTool, toolNameKey } from "@/data/tools";
-import { TRANSLATE_PAIRS, type PairDirection } from "@/data/translate-pairs";
+import { hubGroups } from "@/data/translate-pairs";
 
-const TITLE = "Tibetan Translator for 20+ Languages";
+const TITLE = "Tibetan Translator for 90+ Languages";
 const DESCRIPTION =
-  "Translate Tibetan to and from English, Hindi, Nepali, Chinese, Dzongkha, Japanese, French, German and more. Free AI translator, no sign-in for short text.";
+  "Translate Tibetan to and from more than 90 languages: English, Hindi, Nepali, Chinese, Dzongkha, Japanese, French and more. Free AI translator in beta.";
 
 export const metadata: Metadata = {
   title: TITLE,
@@ -21,35 +24,11 @@ export const metadata: Metadata = {
   twitter: { title: TITLE, description: DESCRIPTION },
 };
 
-const ENGLISH_SLUG: Record<PairDirection, string> = {
-  "from-tibetan": "tibetan-to-english-translation",
-  "to-tibetan": "english-to-tibetan-translation",
-};
-
-const cardClass = "border border-border rounded-xl p-4 bg-surface-elevated hover:border-primary transition-colors";
-
-function PairList({ direction }: { direction: PairDirection }) {
-  const english = getTool(ENGLISH_SLUG[direction])!;
-  return (
-    <ul className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-      <li>
-        <Link href={`/${english.slug}`} className={`block ${cardClass}`}>
-          <span className="font-semibold text-foreground"><T k={toolNameKey(english.slug)} /></span>
-        </Link>
-      </li>
-      {TRANSLATE_PAIRS.filter((p) => p.direction === direction).map((p) => (
-        <li key={p.slug}>
-          <Link href={`/translate/${p.slug}`} className={`block ${cardClass}`}>
-            <span className="font-semibold text-foreground">{p.page.name}</span>
-            <span dir="auto" className="block text-sm text-foreground-secondary mt-1">{p.language.nativeName}</span>
-          </Link>
-        </li>
-      ))}
-    </ul>
-  );
-}
+const cardClass = "block border border-border rounded-xl p-4 bg-surface-elevated hover:border-primary transition-colors font-semibold text-foreground";
 
 export default function TranslateHubPage() {
+  const toTibetan = getTool("english-to-tibetan-translation")!;
+  const fromTibetan = getTool("tibetan-to-english-translation")!;
   return (
     <div className="min-h-screen bg-background">
       <BreadcrumbStructuredData
@@ -68,14 +47,23 @@ export default function TranslateHubPage() {
             <span className="mx-2">/</span>
             <span className="text-foreground-secondary"><T k="tool.translate" /></span>
           </BreadcrumbNav>
-          <h1 className="text-4xl md:text-5xl font-bold text-foreground tracking-tight mb-5"><T k="tool.translate.title" /></h1>
-          <p className="text-lg md:text-xl text-foreground-secondary leading-relaxed mb-12 max-w-3xl"><T k="tool.translate.intro" /></p>
+          <h1 className="text-4xl md:text-5xl font-bold text-foreground tracking-tight mb-5">
+            <T k="tool.translate.title" />
+            <BetaBadge className="ml-3 relative -top-1" />
+          </h1>
+          <p className="text-lg md:text-xl text-foreground-secondary leading-relaxed mb-10 max-w-3xl"><T k="tool.translate.intro" /></p>
 
-          <h2 className="text-2xl md:text-3xl font-bold text-foreground tracking-tight mb-6"><T k="tool.translate.fromTibetan" /></h2>
-          <PairList direction="from-tibetan" />
+          <ul className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-12">
+            {[toTibetan, fromTibetan].map((tool) => (
+              <li key={tool.slug}>
+                <Link href={`/${tool.slug}`} className={cardClass}>
+                  <T k={toolNameKey(tool.slug)} />
+                </Link>
+              </li>
+            ))}
+          </ul>
 
-          <h2 className="text-2xl md:text-3xl font-bold text-foreground tracking-tight mt-14 mb-6"><T k="tool.translate.toTibetan" /></h2>
-          <PairList direction="to-tibetan" />
+          <TranslateHubList groups={hubGroups()} />
         </section>
       </main>
       <Footer />

@@ -136,6 +136,7 @@
 .yg-tab { border: 0; background: transparent; padding: 8px var(--ui-tab-pad-x) 10px; font-size: var(--ui-fs-md); font-weight: 500; color: var(--yg-ink-3); border-bottom: 2px solid transparent; margin-bottom: -1px; display: flex; align-items: center; gap: 6px; white-space: nowrap; }
 .yg-tab:hover { color: var(--yg-ink); }
 .yg-tab[aria-selected="true"] { color: var(--yg-ink); border-color: var(--yg-ink); }
+.yg-beta { font-size: var(--ui-fs-xs); background: var(--yg-blue-soft); color: var(--yg-blue); border-radius: 10px; padding: 0 6px; font-weight: 600; }
 .yg-badge { font-size: var(--ui-fs-xs); background: var(--yg-red-soft); color: var(--yg-red); border-radius: 10px; padding: 0 6px; font-weight: 600; }
 .yg-crown { color: var(--yg-gold); }
 .yg-body { overflow: auto; padding: 16px; flex: 1; }

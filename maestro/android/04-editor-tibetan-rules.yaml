@@ -1,0 +1,35 @@
+# The editor checks Tibetan on the phone itself (the rules bundle), with no account and no network:
+# a wrong genitive particle (གི after a final ད) gets a suggestion, and Accept writes ཀྱི.
+# The sentence is the first case of shared/rule-fixtures/tibetan-quick-check.json.
+# inputText with Tibetan goes through Maestro's own input method, not our keyboard: fine here, the
+# keyboard has its own flows (20, 21, 22).
+appId: com.kharagedition.yiglychecker
+tags:
+  - android
+  - smoke
+---
+- runFlow:
+    file: ../shared/android-open.yaml
+    env:
+      ROUTE: "document?documentId=&tool="
+- extendedWaitUntil:
+    visible: "Start writing.*"
+    timeout: 60000
+- tapOn: "Start writing.*"
+- inputText: "དཔེ་མཛོད་གི་ནང་ལ་དཔེ་ཆ་མང་པོ་ཡོད།"
+- extendedWaitUntil:
+    visible: "1 suggestion"
+    timeout: 60000
+- tapOn: "1 suggestion"
+- extendedWaitUntil:
+    visible: "Accept"
+    timeout: 20000
+- assertVisible: ".*ཀྱི.*"
+- takeScreenshot: android-tibetan-suggestion
+- tapOn: "Accept"
+# The text under the open sheet is hidden from Maestro (and from TalkBack): close the sheet to read it.
+- tapOn: "Close"
+- extendedWaitUntil:
+    visible: "དཔེ་མཛོད་ཀྱི་ནང་ལ་དཔེ་ཆ་མང་པོ་ཡོད།"
+    timeout: 20000
+- takeScreenshot: android-tibetan-accepted

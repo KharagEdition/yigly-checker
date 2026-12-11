@@ -130,7 +130,7 @@
     <string name="p_device_unknown">—</string>
     <string name="p_download_data">ངའི་གཞི་གྲངས་ཕབ་ལེན།</string>
     <string name="p_delete_account">ཐོ་ཁོངས་སུབ།</string>
-    <string name="p_data_hint">ངའི་གཞི་གྲངས་ཕབ་ལེན་གྱིས་ support@yiglychecker.com ལ་གློག་འཕྲིན་ཞིག་ཁ་ཕྱེ། ཐོ་ཁོངས་སུབ་ན་ཚང་མ་འཕྲལ་དུ་སུབ།</string>
+    <string name="p_data_hint">ངའི་གཞི་གྲངས་ཕབ་ལེན་གྱིས་ support@kharagedition.com ལ་གློག་འཕྲིན་ཞིག་ཁ་ཕྱེ། ཐོ་ཁོངས་སུབ་ན་ཚང་མ་འཕྲལ་དུ་སུབ།</string>
     <string name="p_delete_password">ཁྱེད་རང་ཡིན་པ་ངེས་གཏན་ཆེད་གསང་ཚིག་འབྲིས།</string>
     <string name="p_delete_password_label">གསང་ཚིག</string>
     <string name="p_delete_google">ཁྱེད་རང་ཡིན་པ་ངེས་གཏན་ཆེད་ཁྱེད་ཀྱི་ Google ཐོ་ཁོངས་ཡང་བསྐྱར་འདེམས་དགོས།</string>
@@ -138,8 +138,8 @@
     <string name="p_delete_err_reauth">ཁྱེད་རང་ཡིན་པ་ཡང་བསྐྱར་ངེས་གཏན་བྱས་ནས་ཐེངས་གཅིག་ཚོད་ལྟ་གནང་།</string>
     <string name="p_delete_err_password">གསང་ཚིག་ནོར་འདུག</string>
     <string name="p_delete_err_network">དྲ་རྒྱའི་འབྲེལ་མཐུད་མེད། ཅི་ཡང་མ་སུབ། ཡང་བསྐྱར་ཚོད་ལྟ་གནང་།</string>
-    <string name="p_delete_err_other">ཁྱེད་ཀྱི་ཐོ་ཁོངས་སུབ་མ་ཐུབ། ཡང་བསྐྱར་ཚོད་ལྟ་བའམ་ support@yiglychecker.com ལ་གློག་འཕྲིན་གཏོང་།</string>
+    <string name="p_delete_err_other">ཁྱེད་ཀྱི་ཐོ་ཁོངས་སུབ་མ་ཐུབ། ཡང་བསྐྱར་ཚོད་ལྟ་བའམ་ support@kharagedition.com ལ་གློག་འཕྲིན་གཏོང་།</string>
     <string name="p_delete_by_email">དེའི་ཚབ་ཏུ་རོགས་སྐྱོར་ལ་གློག་འཕྲིན་གཏོང་།</string>
-    <string name="p_no_email_app">གློག་འཕྲིན་ཉེར་སྤྱོད་མ་རྙེད། support@yiglychecker.com ལ་འབྲི་རོགས།</string>
+    <string name="p_no_email_app">གློག་འཕྲིན་ཉེར་སྤྱོད་མ་རྙེད། support@kharagedition.com ལ་འབྲི་རོགས།</string>
     <string name="p_more">སྒྲིག་འཇུག་གཞན།</string>
 </resources>

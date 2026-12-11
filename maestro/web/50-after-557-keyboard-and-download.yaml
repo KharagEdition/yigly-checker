@@ -1,0 +1,37 @@
+# WAITS FOR PR #557 (keyboard, Wylie and download pages). Not in smoke: these pages are not on
+# develop yet. When #557 is merged: run it (`bash maestro/run-smoke.sh web --tags after-557`), fix
+# any text that changed in review, then replace the `after-557` tag with `smoke`.
+# Written from the PR's diff and NEVER RUN: treat the selectors as a first draft.
+url: ${BASE_URL}/wylie-to-tibetan
+tags:
+  - web
+  - after-557
+---
+- runScript:
+    file: ../scripts/web-pages-200.js
+    env:
+      BASE_URL: ${BASE_URL}
+      PATHS: "/tibetan-keyboard,/tibetan-keyboard-android,/tibetan-keyboard-iphone,/wylie-keyboard,/wylie-to-tibetan,/download"
+- launchApp
+# The converter runs in the browser, so it works on the local server with no backend.
+- extendedWaitUntil:
+    visible: "Wylie \\(EWTS\\)"
+    timeout: 30000
+- assertVisible: "Tibetan script"
+- tapOn: "Type Wylie, for example.*"
+- inputText: "bkra shis bde legs/"
+- extendedWaitUntil:
+    visible: "བཀྲ་ཤིས་བདེ་ལེགས།"
+    timeout: 15000
+- takeScreenshot: web-wylie-converter
+- openLink: ${BASE_URL}/download
+- extendedWaitUntil:
+    visible: "Android app and Tibetan keyboard"
+    timeout: 30000
+- assertVisible: "Website"
+- takeScreenshot: web-download
+- openLink: ${BASE_URL}/tibetan-keyboard
+- extendedWaitUntil:
+    visible: "Three ways to type"
+    timeout: 30000
+- takeScreenshot: web-tibetan-keyboard

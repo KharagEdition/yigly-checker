@@ -69,6 +69,8 @@ export const ANALYTICS_PATHS = {
   usage: "/v1/admin/analytics/usage",
   errors: "/v1/admin/analytics/errors",
   payments: "/v1/admin/analytics/payments",
+  /** `?days=` and optional `?channel=` (VisitChannel): website visits by where they came from. */
+  visitSources: "/v1/admin/analytics/visit-sources",
 } as const;
 
 export type AnalyticsEndpoint = keyof typeof ANALYTICS_PATHS;
@@ -521,6 +523,51 @@ export interface Payments {
   clientEvents: { event: string; platform: Platform; count: number }[];
 }
 
+// ---------- where visitors come from ----------
+
+/** Where a website visit came from (Web/landing/src/lib/visit-source.ts). */
+export type VisitChannel = "search" | "ai" | "social" | "campaign" | "referral" | "direct";
+
+/**
+ * Visits (website sessions that said where they came from) and what those sessions did next.
+ * Every count is of visits: a visit that used the free try three times counts once.
+ */
+export interface VisitCounts {
+  visits: number;
+  /** Used a free try (`free_try_used`). */
+  freeTry: number;
+  /** Hit the free-try limit (`free_try_limit_hit`). */
+  freeTryLimit: number;
+  /** Opened sign-up (`signup_started`). */
+  signupStarted: number;
+  /** Chose a sign-in method (`sign_in_method_selected`): Google or email. */
+  signInChosen: number;
+  /**
+   * Started already signed in (returning users). Whether an anonymous visit later signed in is not
+   * known: the website starts new ids on sign-in, so the two are never linked (by design).
+   */
+  signedInAtStart: number;
+}
+
+export interface VisitSources {
+  /** The `channel` filter applied to `daily`, `sources`, `landings` and `campaigns`; null = all. */
+  channel: VisitChannel | null;
+  /** All channels, in the window (not filtered), most visits first. */
+  byChannel: (VisitCounts & { channel: VisitChannel })[];
+  /** Every day of the window, oldest first, zero-filled: visits per channel. */
+  daily: { day: string; visits: number; byChannel: Record<VisitChannel, number> }[];
+  /** Top referring hosts / utm sources, most visits first (at most VISIT_TOP). */
+  sources: (VisitCounts & { source: string; channel: VisitChannel })[];
+  /** Top first pages, most visits first (at most VISIT_TOP). */
+  landings: (VisitCounts & { landing: string })[];
+  /** Visits with a utm_source, per source / medium / campaign (at most VISIT_TOP). */
+  campaigns: (VisitCounts & { source: string; medium: string | null; campaign: string | null })[];
+  totals: VisitCounts;
+}
+
+/** Most rows in each top list of VisitSources. */
+export const VISIT_TOP = 50;
+
 /** Response data type of each endpoint. */
 export interface AnalyticsData {
   me: StaffMe;
@@ -538,4 +585,5 @@ export interface AnalyticsData {
   usage: Usage;
   errors: Errors;
   payments: Payments;
+  visitSources: VisitSources;
 }

@@ -82,6 +82,7 @@ export function LanguagePicker({
           </button>
         ))}
       </div>
+      <p className="muted lang-count">{t("lang.count", { n: t.num(ALL_LANGUAGES.length) })}</p>
       <input
         ref={input}
         type="search"

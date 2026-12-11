@@ -1,0 +1,35 @@
+# Yigly keyboard, English layout: every key is tapped on the real keyboard (never Maestro's
+# inputText, which would bypass it) and the field must hold what was typed.
+appId: com.kharagedition.yiglychecker
+tags:
+  - keyboard
+  - smoke
+---
+- runFlow: ../shared/keyboard-open-field.yaml
+# A fresh install opens on the Tibetan layout: its ABC key goes to English.
+- runFlow:
+    when:
+      visible: "ABC"
+    commands:
+      - tapOn: "ABC"
+- extendedWaitUntil:
+    visible: "q"
+    timeout: 10000
+- tapOn: "h"
+- tapOn: "e"
+- tapOn: "l"
+- tapOn: "l"
+- tapOn: "o"
+# The first letter of a sentence is capitalised by the keyboard.
+- assertVisible: "Hello"
+# The suggestion bar offers what was typed, and the AI buttons are on the keyboard.
+- assertVisible: "“Hello”"
+- assertVisible: "Yigly assistant"
+- tapOn: "space"
+- tapOn: "o"
+- tapOn: "k"
+- assertVisible: "Hello ok"
+# Delete removes one letter.
+- tapOn: "⌫"
+- assertVisible: "Hello o"
+- takeScreenshot: keyboard-english

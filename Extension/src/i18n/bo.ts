@@ -85,6 +85,8 @@ export const bo: Partial<Record<MessageKey, string>> = {
   "tab.rewrite": "བསྐྱར་འབྲི།", // web
   "tab.translate": "ཡིག་སྒྱུར།", // web
   "tab.aria": "ཡི་གེ་ལ་ཅི་བྱེད།",
+  "beta": "ཚོད་ལྟའི་པར་གཞི།", // new 2026-12-11, needs native review
+  "beta.aria": "{name} ཚོད་ལྟའི་པར་གཞི།", // new 2026-12-11, needs native review
   "tools.rewriteIntro": "ཡི་གེ་ཧྲིལ་པོ་བཟོ་ལྟ་འོག་གི་གང་རུང་དུ་བསྐྱར་འབྲི།",
   "tools.translateIntro": "ཡི་གེ་ཧྲིལ་པོ་འོག་གི་སྐད་ཡིག་ཏུ་སྒྱུར།",
   "tools.humanizeIntro": "AI ལྟ་བུའི་ཡི་གེ་མི་ཞིག་གིས་བྲིས་པ་ལྟར་བསྒྱུར། སྐད་ཚུགས།", // desktop
@@ -228,6 +230,7 @@ export const bo: Partial<Record<MessageKey, string>> = {
   "lang.suggested": "གྲོས་འཆར་གྱི་སྐད་ཡིག", // needs native review
   "lang.listAria": "སྐད་ཡིག་ཐམས་ཅད།", // needs native review
   "lang.none": "སྐད་ཡིག་མ་རྙེད།", // needs native review
+  "lang.countBeta": "སྐད་ཡིག་ {n} · ཚོད་ལྟའི་པར་གཞི།", // new 2026-12-11, needs native review
   "lang.dz": "རྫོང་ཁ", // web
 
   // welcome tab
