@@ -49,11 +49,12 @@ export const SESSION_GAP_S = 30 * 60;
 /** "Came back": any activity in the last this many days. */
 export const RETURN_DAYS = 7;
 /**
- * Events an app sends by itself about the answer it just showed (not something the person did), and
- * server events other than api_request (ai_failed, limits) that are written for the same request: a
- * failed answer followed only by these is "left", not "kept_using".
+ * App events sent by the app itself, not by something the person did: its report of the answer it
+ * just showed (fixes, an error, the feedback thumbs) and the Android pill appearing on focus. An
+ * answer followed only by these is "left", not "kept_using". Server events other than api_request
+ * (ai_failed, limits, analytics_selftest) are left out by their source = 'server' instead.
  */
-export const AUTO_EVENTS = ['suggestion_shown', 'error_shown', 'client_error'];
+export const AUTO_EVENTS = ['suggestion_shown', 'error_shown', 'client_error', 'feedback_prompt_shown', 'assistant_pill_shown'];
 /** Windows for the next-action counts, and (longer than RETURN_DAYS) for the come-back table. */
 export const AFTER_SLOW_WINDOWS = [7, 28, 90];
 export const COME_BACK_WINDOWS = [28, 90];

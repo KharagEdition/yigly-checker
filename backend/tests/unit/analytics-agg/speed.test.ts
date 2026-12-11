@@ -11,6 +11,8 @@ import { AFTER_SLOW, AUTO_EVENTS, RETRY_WINDOW_S, SESSION_GAP_S, SLOW_MS, VERY_S
 import { createScreensRouter, SCREEN_SQL } from '../../../src/modules/analytics-admin/screens.router';
 import { errorMiddleware } from '../../../src/middleware/error.middleware';
 import { Warehouse } from '../../../src/analytics/warehouse/warehouse';
+import { CLIENT_EVENTS } from '../../../src/analytics/event-names';
+import { ERROR_EVENTS } from '../../../src/analytics/agg/sql/common';
 import { CFG, fakePort } from '../analytics-jobs/fake-warehouse';
 
 const NOW = new Date('2026-12-10T06:00:00Z');
@@ -108,7 +110,9 @@ describe('after-slow SQL', () => {
   });
 
   it('kept_using needs something the person did: not the app\'s own report of the answer, not a server side event', () => {
-    expect(AUTO_EVENTS).toEqual(expect.arrayContaining(['suggestion_shown', 'error_shown', 'client_error']));
+    expect(AUTO_EVENTS).toEqual(expect.arrayContaining(['suggestion_shown', 'error_shown', 'client_error', 'feedback_prompt_shown', 'assistant_pill_shown']));
+    // Every listed event is a real client event name (or one of the error events the errors screen reads).
+    for (const e of AUTO_EVENTS) expect([...CLIENT_EVENTS, ...ERROR_EVENTS]).toContain(e);
     expect(AFTER_SLOW.params.auto_events).toBe(AUTO_EVENTS);
     expect(AFTER_SLOW.sql).toContain("event = 'api_request' OR (source = 'client' AND event NOT IN UNNEST(@auto_events)) AS is_activity");
     expect(AFTER_SLOW.sql).toContain('FIRST_VALUE(IF(is_activity, ts, NULL) IGNORE NULLS)');
