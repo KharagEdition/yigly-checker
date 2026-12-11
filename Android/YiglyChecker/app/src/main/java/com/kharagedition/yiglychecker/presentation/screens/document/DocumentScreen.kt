@@ -52,6 +52,8 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextRange
@@ -68,7 +70,10 @@ import com.kharagedition.yiglychecker.R
 import com.kharagedition.yiglychecker.assistant.AssistantTab
 import com.kharagedition.yiglychecker.domain.model.formatCount
 import com.kharagedition.yiglychecker.presentation.assistant.AssistantSheet
+import com.kharagedition.yiglychecker.presentation.components.BetaBadge
 import com.kharagedition.yiglychecker.presentation.components.YiglyTopBar
+import com.kharagedition.yiglychecker.presentation.components.betaDescription
+import com.kharagedition.yiglychecker.presentation.components.isBeta
 import com.kharagedition.yiglychecker.ui.theme.extra
 import com.kharagedition.yiglychecker.ui.theme.tibetanAware
 
@@ -311,23 +316,27 @@ private fun ToolBar(count: Int, onCheck: () -> Unit, onTone: () -> Unit, onTrans
     Surface(color = MaterialTheme.extra.card, contentColor = MaterialTheme.colorScheme.onSurface, tonalElevation = 2.dp) {
         Row(
             modifier = Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 8.dp, vertical = 6.dp),
-            horizontalArrangement = Arrangement.SpaceEvenly
+            // Four equal shares: a long name (or the Tibetan Beta pill) in one tool cannot squeeze the next.
+            verticalAlignment = Alignment.Top
         ) {
-            Tool(Icons.Filled.CheckCircle, stringResource(R.string.s_tool_check), onCheck, badge = count)
-            Tool(Icons.Filled.Tune, stringResource(R.string.s_tool_tone), onTone)
-            Tool(Icons.Filled.Translate, stringResource(R.string.s_tool_translate), onTranslate)
-            Tool(Icons.Filled.AutoFixHigh, stringResource(R.string.s_tool_humanize), onHumanize)
+            Tool(Icons.Filled.CheckCircle, stringResource(R.string.s_tool_check), onCheck, Modifier.weight(1f), badge = count, beta = AssistantTab.REVIEW.isBeta)
+            Tool(Icons.Filled.Tune, stringResource(R.string.s_tool_tone), onTone, Modifier.weight(1f), beta = AssistantTab.REWRITE.isBeta)
+            Tool(Icons.Filled.Translate, stringResource(R.string.s_tool_translate), onTranslate, Modifier.weight(1f), beta = AssistantTab.TRANSLATE.isBeta)
+            Tool(Icons.Filled.AutoFixHigh, stringResource(R.string.s_tool_humanize), onHumanize, Modifier.weight(1f), beta = AssistantTab.HUMANIZE.isBeta)
         }
     }
 }
 
 @Composable
-private fun Tool(icon: ImageVector, label: String, onClick: () -> Unit, badge: Int = 0) {
+private fun Tool(icon: ImageVector, label: String, onClick: () -> Unit, modifier: Modifier = Modifier, badge: Int = 0, beta: Boolean = false) {
+    // "Translate, beta" for TalkBack; the pill itself is hidden from it.
+    val spoken = if (beta) betaDescription(label) else null
     Column(
-        modifier = Modifier
+        modifier = modifier
             .clip(RoundedCornerShape(12.dp))
             .clickable(onClick = onClick)
-            .padding(horizontal = 16.dp, vertical = 8.dp),
+            .then(if (spoken != null) Modifier.semantics { contentDescription = spoken } else Modifier)
+            .padding(horizontal = 2.dp, vertical = 8.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Box {
@@ -342,7 +351,9 @@ private fun Tool(icon: ImageVector, label: String, onClick: () -> Unit, badge: I
                 )
             }
         }
-        Text(label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
+        // Under the name: the four tools share one row, there is no room beside it.
+        if (beta) BetaBadge(color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 2.dp))
     }
 }
 
