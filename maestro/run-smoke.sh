@@ -47,7 +47,7 @@ while [ $# -gt 0 ]; do
     android) want_android=1 ;;
     web) want_web=1 ;;
     prep-keyboard) prep_only=1 ;;
-    --tags) shift; TAGS="${1:-}"; [ -n "$TAGS" ] || { say "--tags needs a value (smoke, full, needs-backend, after-557 …)"; exit 2; } ;;
+    --tags) shift; TAGS="${1:-}"; [ -n "$TAGS" ] || { say "--tags needs a value (smoke, full, needs-backend, after-<PR> …)"; exit 2; } ;;
     -h|--help) awk 'NR > 1 && !/^#/ { exit } NR > 1' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; exit 0 ;;
     *) say "Unknown argument: $1 (use: android, web, prep-keyboard, --tags <tag>)"; exit 2 ;;
   esac

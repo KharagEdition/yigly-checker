@@ -1,5 +1,5 @@
-// Each path in PATHS (comma separated) must answer 200 on BASE_URL. Used by the flows that wait for a
-// pull request: they list the pages that PR adds.
+// Each path in PATHS (comma separated) must answer 200 on BASE_URL. Used by flows that check a set of
+// pages added together (07: keyboard and download pages, 08: translator pair pages).
 
 var base = BASE_URL.replace(/\/+$/, '');
 var broken = [];
