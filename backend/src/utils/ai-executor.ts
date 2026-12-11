@@ -236,12 +236,21 @@ async function executeAiChain(options: AiExecutionOptions, chain: ChainStep[]): 
     };
   };
 
-  /** One model call: provider, time limit, abort, validate. Rejects with RejectedReply on a refused reply. */
-  const attempt = async (model: string, timeoutMs: number, abort: AbortController, usage?: UsageTrackingOptions): Promise<string> => {
+  /**
+   * One model call: provider, time limit, abort, validate. Rejects with RejectedReply on a refused reply.
+   * `callMs` is the provider call alone (not `validate`), as the monitor has always measured it.
+   */
+  const attempt = async (
+    model: string,
+    timeoutMs: number,
+    abort: AbortController,
+    usage?: UsageTrackingOptions,
+  ): Promise<{ rawResponse: string; callMs: number }> => {
     const provider = getAiProviderForModel(model, usage);
     const callStart = Date.now();
     const rawResponse = await withAiTimeout(provider.invoke(messages, { signal: abort.signal }), timeoutMs, abort)
       .finally(() => requestTimings.aiCall(requestId, callStart));
+    const callMs = Date.now() - callStart;
     if (validate) {
       try {
         await validate(rawResponse);
@@ -249,7 +258,7 @@ async function executeAiChain(options: AiExecutionOptions, chain: ChainStep[]): 
         throw new RejectedReply(err);
       }
     }
-    return rawResponse;
+    return { rawResponse, callMs };
   };
 
   const succeed = (model: string, stepIndex: number, rawResponse: string, callMs: number, attemptStart: number, hedge?: { fired: boolean; won: boolean }): string => {
@@ -295,8 +304,18 @@ async function executeAiChain(options: AiExecutionOptions, chain: ChainStep[]): 
     return rawResponse;
   };
 
-  /** Logs and records one failed call. Throws when the chain must stop at once (our AI budget). */
-  const failed = (model: string, stepIndex: number, caught: unknown, attemptStart: number, willTryNext: () => boolean): void => {
+  /**
+   * Logs and records one failed call. Throws when the chain must stop at once (our AI budget), unless
+   * `answered`: the other call of a hedge race already has a valid reply, which the user gets.
+   */
+  const failed = (
+    model: string,
+    stepIndex: number,
+    caught: unknown,
+    attemptStart: number,
+    willTryNext: () => boolean,
+    answered = false,
+  ): void => {
     const providerName = getProviderForModel(model) ?? 'openrouter';
     const isRejected = caught instanceof RejectedReply;
     const err = isRejected ? caught.reason : caught;
@@ -320,8 +339,10 @@ async function executeAiChain(options: AiExecutionOptions, chain: ChainStep[]): 
       will_try_next: willTryNext(),
     });
 
-    // Our own budget limit is not the provider failing.
+    // Our own budget limit is not the provider failing. It stops the chain only when no reply exists:
+    // a hedge refused by its provider's budget must not throw away the first model's answer.
     if (isChainStopper(err)) {
+      if (answered) return;
       report();
       throw err;
     }
@@ -364,7 +385,7 @@ async function executeAiChain(options: AiExecutionOptions, chain: ChainStep[]): 
       const gate = decided<string | null>();
       let hedgeStart = 0;
 
-      const race = await raceHedged<string>({
+      const race = await raceHedged<{ rawResponse: string; callMs: number }>({
         first: ctl => attempt(model, attemptTimeoutMs, ctl, usageFor({ promise: gate.promise, me: 'first' })),
         second: ctl => attempt(
           hedgeStep.model,
@@ -392,7 +413,8 @@ async function executeAiChain(options: AiExecutionOptions, chain: ChainStep[]): 
 
       // The first call's time feeds its threshold. When the hedge won, the first call was still running:
       // its time so far is a lower bound, kept so slow spells stay in the window.
-      if (race.first.ok || (!race.first.ok && race.first.aborted)) latencyStats.record(latKey, race.first.ms);
+      if (race.first.ok) latencyStats.record(latKey, race.first.value.callMs);
+      else if (race.first.aborted) latencyStats.record(latKey, race.first.ms);
       if (note) {
         note.firstAttemptMs = race.first.ms;
         note.hedgeFired = race.hedgeFired;
@@ -402,18 +424,19 @@ async function executeAiChain(options: AiExecutionOptions, chain: ChainStep[]): 
       // A call that really failed while the other one answered is still a provider failure to record.
       const always = (): boolean => true;
       if (race.winner === 'first' && race.second && !race.second.ok && !race.second.aborted) {
-        failed(hedgeStep.model, hedgeStep.stepIndex, race.second.error, hedgeStart, always);
+        failed(hedgeStep.model, hedgeStep.stepIndex, race.second.error, hedgeStart, always, true);
       }
       if (race.winner === 'second' && !race.first.ok && !race.first.aborted) {
-        failed(model, stepIndex, race.first.error, attemptStart, always);
+        failed(model, stepIndex, race.first.error, attemptStart, always, true);
       }
 
-      if (race.winner === 'first') {
-        return succeed(model, stepIndex, race.value as string, race.first.ms, attemptStart, { fired: race.hedgeFired, won: false });
+      if (race.winner === 'first' && race.value) {
+        const { rawResponse, callMs } = race.value;
+        return succeed(model, stepIndex, rawResponse, callMs, attemptStart, { fired: race.hedgeFired, won: false });
       }
-      if (race.winner === 'second') {
-        const second = race.second as { ms: number };
-        return succeed(hedgeStep.model, hedgeStep.stepIndex, race.value as string, second.ms, hedgeStart, { fired: true, won: true });
+      if (race.winner === 'second' && race.value) {
+        const { rawResponse, callMs } = race.value;
+        return succeed(hedgeStep.model, hedgeStep.stepIndex, rawResponse, callMs, hedgeStart, { fired: true, won: true });
       }
 
       // Every call that started failed. The hedge used its planned call: take it off the plan.
@@ -431,8 +454,7 @@ async function executeAiChain(options: AiExecutionOptions, chain: ChainStep[]): 
     // ── One call at a time (hedging off, or a later call of the chain). ──
     try {
       const abort = new AbortController();
-      const rawResponse = await attempt(model, attemptTimeoutMs, abort, usageFor());
-      const callMs = Date.now() - attemptStart;
+      const { rawResponse, callMs } = await attempt(model, attemptTimeoutMs, abort, usageFor());
       if (i === 0) {
         // Kept warm even while hedging is off, so turning it on starts from real numbers.
         latencyStats.record(latKey, callMs);

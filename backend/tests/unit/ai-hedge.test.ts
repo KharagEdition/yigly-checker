@@ -294,4 +294,38 @@ describe('hedgedStream: decided before the first chunk, never two streams to the
     expect(await p).toEqual(['a1']);
     expect(b.started).toBe(false);
   });
+
+  it('a consumer that stops early aborts the chosen stream (no provider stream left running)', async () => {
+    const a = { started: false, aborted: false };
+    const b = { started: false, aborted: false };
+    const gen = hedgedStream({
+      first: fakeStream('a', 100, ['a1', 'a2', 'a3'], a),
+      second: fakeStream('b', 10, ['b1'], b),
+      thresholdMs: 2_500,
+      mayHedge: () => true,
+    });
+    const p = (async () => {
+      for await (const c of gen) {
+        expect(c).toBe('a1');
+        break;
+      }
+    })();
+    await jest.advanceTimersByTimeAsync(200);
+    await p;
+    expect(a.aborted).toBe(true);
+    expect(b.started).toBe(false);
+  });
+
+  it('a stream read to the end is not aborted', async () => {
+    const a = { started: false, aborted: false };
+    const p = collect(hedgedStream({
+      first: fakeStream('a', 100, ['a1', 'a2'], a),
+      second: fakeStream('b', 10, ['b1'], { started: false, aborted: false }),
+      thresholdMs: 2_500,
+      mayHedge: () => true,
+    }));
+    await jest.advanceTimersByTimeAsync(200);
+    expect(await p).toEqual(['a1', 'a2']);
+    expect(a.aborted).toBe(false);
+  });
 });

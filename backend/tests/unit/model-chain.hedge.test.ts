@@ -57,6 +57,7 @@ import { env } from '../../src/config/env';
 import { executeAiCall, hedgeIndex, type AiCallResult } from '../../src/utils/ai-executor';
 import { hedgeBudget, latencyKey, latencyStats } from '../../src/utils/ai-hedge';
 import { requestTimings } from '../../src/analytics/request-timings';
+import * as aiMonitor from '../../src/utils/ai-monitor';
 
 const LING = 'inclusionai/ling-3.0-flash';
 const DS_FLASH = 'deepseek/deepseek-v4-flash';
@@ -170,6 +171,19 @@ describe('model chain with hedging', () => {
     const onTokenUsage = jest.fn(async () => undefined);
     await run({ usageOptions: { uid: 'u1', onTokenUsage } });
     expect(factoryArgs[0].options?.onTokenUsage).toBe(onTokenUsage);
+  });
+
+  it('flag off: callMs is the provider call alone, not validate (as before hedging)', async () => {
+    env.AI_HEDGE_ENABLED = false;
+    plans[LING] = [{ ms: 1_000, reply: 'ling reply' }];
+    const answered = jest.spyOn(aiMonitor, 'recordAiAnswer');
+    // A slow validate (500 ms) must not count as model time.
+    const validate = () => new Promise<void>(resolve => setTimeout(resolve, 500));
+    const { out, timings } = await run({ validate });
+    expect(out).toBe('ling reply');
+    expect(answered).toHaveBeenCalledWith(expect.objectContaining({ model: LING, callMs: 1_000 }));
+    expect(timings?.first_attempt_ms).toBe(1_000);
+    answered.mockRestore();
   });
 
   // ── flag on ─────────────────────────────────────────────────────────────────
@@ -305,5 +319,28 @@ describe('model chain with hedging', () => {
     await Promise.all(factoryArgs.map(f => f.options?.onTokenUsage?.({ inputTokens: 1, outputTokens: 1, totalTokens: 2, systemTokens: 0 })));
     // The winner's real callback (from the fake) plus the winner's one above: never the loser's.
     expect(onTokenUsage).toHaveBeenCalledTimes(2);
+  });
+
+  it('a hedge refused by our own AI budget does not throw away the first model\'s answer', async () => {
+    // Regression: the losing hedge's AI_BUDGET_EXCEEDED used to stop the chain after the first call
+    // had answered, so the user got a 429 and was still charged for the first call's reply.
+    plans[LING] = [{ ms: 3_000, reply: 'ling reply' }];
+    plans[DS_FLASH] = [{ ms: 0, reply: new AppError('AI_BUDGET_EXCEEDED', 'budget', 429) }];
+    const onTokenUsage = jest.fn(async () => undefined);
+    const { out, result, timings } = await run({ usageOptions: { uid: 'u1', onTokenUsage } });
+    expect(out).toBe('ling reply');
+    expect(calls).toEqual([LING, DS_FLASH]);
+    expect(result).toMatchObject({ model: LING, fallbackUsed: false });
+    expect(timings).toMatchObject({ hedge_fired: true, hedge_won: false, answered_model: LING });
+    expect(onTokenUsage).toHaveBeenCalledTimes(1);
+  });
+
+  it('our AI budget still stops the chain when no call answered', async () => {
+    plans[LING] = [{ ms: 3_000, reply: new Error('provider 500') }];
+    plans[DS_FLASH] = [{ ms: 0, reply: new AppError('AI_BUDGET_EXCEEDED', 'budget', 429) }];
+    const { out } = await run();
+    expect(out).toBeInstanceOf(AppError);
+    expect((out as AppError).code).toBe('AI_BUDGET_EXCEEDED');
+    expect(calls).not.toContain(GEMINI);
   });
 });

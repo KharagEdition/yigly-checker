@@ -341,11 +341,24 @@ export async function* hedgedStream(opts: HedgedStreamOptions): AsyncGenerator<s
   opts.onDecided?.({ winner: chosen, hedgeFired, firstChunkMs: Date.now() - started });
 
   if (!firstChunk || firstChunk.done) return;
-  if (firstChunk.value) yield firstChunk.value;
   const it = its[chosen] as AsyncIterator<string>;
-  while (true) {
-    const next = await it.next();
-    if (next.done) return;
-    if (next.value) yield next.value;
+  let ended = false;
+  try {
+    if (firstChunk.value) yield firstChunk.value;
+    while (true) {
+      const next = await it.next();
+      if (next.done) {
+        ended = true;
+        return;
+      }
+      if (next.value) yield next.value;
+    }
+  } finally {
+    // The consumer stopped early (client gone, break) or the stream threw: stop the provider stream
+    // too, so it does not keep generating, and billing, until the provider ends it.
+    if (!ended) {
+      ctl[chosen].abort();
+      void Promise.resolve(it.return?.()).catch(() => undefined);
+    }
   }
 }
