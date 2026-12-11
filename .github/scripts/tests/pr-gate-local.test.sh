@@ -2,7 +2,8 @@
 # Tests for the local-only parts of pr-gate.sh (2026-12-11): the Semgrep scan (`sast`), the secret
 # scan failing when gitleaks is missing, the smoke-flow hook, the result line of `local`, and the
 # lists that must stay in step with CI. Fake `semgrep` and `gitleaks` programs stand in for the real
-# ones, and a throwaway repository with its own `origin` stands in for the branch. No network.
+# ones (through SEMGREP_BIN and GITLEAKS_BIN, so PATH is never edited), and a throwaway repository
+# with its own `origin` stands in for the branch. No network.
 # Run: bash .github/scripts/tests/pr-gate-local.test.sh [REPO_ROOT]
 set -uo pipefail
 HERE=$(cd "$(dirname "$0")" && pwd)
@@ -20,33 +21,32 @@ absent() { # NAME PATTERN OUTPUT — passes when no line of OUTPUT contains PATT
   if ! grep -qF -- "$2" <<<"$3"; then PASS=$((PASS+1)); echo "ok   - $1"
   else FAILN=$((FAILN+1)); echo "FAIL - $1"; printf '%s\n' "$3" | sed 's/^/       /'; fi
 }
+exits() { # NAME WANT GOT — passes when the exit code is exactly WANT
+  if [ "$2" = "$3" ]; then PASS=$((PASS+1)); echo "ok   - $1"
+  else FAILN=$((FAILN+1)); echo "FAIL - $1 (exit code $3, expected $2)"; fi
+}
 problems() { # NAME PROBLEMS — passes when PROBLEMS is empty
   if [ -z "$2" ]; then PASS=$((PASS+1)); echo "ok   - $1"
   else FAILN=$((FAILN+1)); echo "FAIL - $1"; printf '%s\n' "$2" | sed 's/^/       /'; fi
 }
 
-# Fake tools. semgrep: prints FAKE_SEMGREP_VERSION for --version, otherwise records its arguments
-# and exits with FAKE_SEMGREP_EXIT. gitleaks: exits with FAKE_GITLEAKS_EXIT.
+# Fake tools. semgrep: prints FAKE_SEMGREP_VERSION for --version, otherwise appends its arguments
+# to a file and exits with FAKE_SEMGREP_EXIT. gitleaks: exits with FAKE_GITLEAKS_EXIT.
 mkdir -p "$WORK/bin" "$WORK/empty"
 cat > "$WORK/bin/semgrep" <<'EOF'
 #!/usr/bin/env bash
 if [ "${1:-}" = --version ]; then echo "${FAKE_SEMGREP_VERSION:-1.183.0}"; exit 0; fi
-printf '%s\n' "$@" > "$FAKE_SEMGREP_ARGS"
+{ printf '%s ' "$@"; echo; } >> "$FAKE_SEMGREP_ARGS"
 exit "${FAKE_SEMGREP_EXIT:-0}"
 EOF
 printf '#!/usr/bin/env bash\nexit "${FAKE_GITLEAKS_EXIT:-0}"\n' > "$WORK/bin/gitleaks"
 chmod +x "$WORK/bin/semgrep" "$WORK/bin/gitleaks"
 export FAKE_SEMGREP_ARGS="$WORK/semgrep-args.txt"
-# PATH without a real copy of TOOL (this PC has gitleaks installed; a runner may have Semgrep).
-path_without() {
-  local out="" d IFS=:
-  for d in $PATH; do
-    [ -e "$d/$1" ] || [ -e "$d/$1.exe" ] || out="$out${out:+:}$d"
-  done
-  printf '%s' "$out"
-}
-NO_SEMGREP=$(path_without semgrep)
-NO_GITLEAKS=$(path_without gitleaks)
+FAKE_SEMGREP="$WORK/bin/semgrep" FAKE_GITLEAKS="$WORK/bin/gitleaks" MISSING="$WORK/bin/not-installed"
+gate_version=$(sed -n 's/^SEMGREP_VERSION=//p' "$GATE")
+export FAKE_SEMGREP_VERSION=$gate_version
+# HOME is an empty folder: without SEMGREP_BIN the gate looks in ~/.yigly-tools/semgrep first.
+export HOME="$WORK/empty"
 
 # A repository with an `origin` whose main is the base commit, on a feature branch with one commit.
 new_repo() { # DIR FILE
@@ -62,16 +62,14 @@ new_repo() { # DIR FILE
 new_repo "$WORK/docs" docs/notes.md
 base=$(git -C "$WORK/docs" rev-parse origin/main)
 head=$(git -C "$WORK/docs" rev-parse HEAD)
-# HOME is an empty folder: the gate also looks for Semgrep in ~/.yigly-tools/semgrep.
-export HOME="$WORK/empty"
 gate() { (cd "$WORK/docs" && GITHUB_ACTIONS=false bash "$GATE" "$@" 2>&1); }
+runs() { if [ -e "$FAKE_SEMGREP_ARGS" ]; then grep -c . "$FAKE_SEMGREP_ARGS"; else echo 0; fi; } # times the fake Semgrep scanned
 
 # ---------- sast ----------
-gate_version=$(sed -n 's/^SEMGREP_VERSION=//p' "$GATE")
-out=$(PATH="$WORK/bin:$NO_SEMGREP" FAKE_SEMGREP_VERSION=$gate_version gate sast "$base" HEAD); code=$?
-args=$(cat "$FAKE_SEMGREP_ARGS" 2>/dev/null | tr '\n' ' ')
+out=$(SEMGREP_BIN="$FAKE_SEMGREP" gate sast "$base" HEAD); code=$?
+args=$(cat "$FAKE_SEMGREP_ARGS" 2>/dev/null)
 result "sast: a clean scan passes" "Static security scan: no new high-severity findings" "$out"
-result "sast: a clean scan exits 0" "0" "$code"
+exits "sast: a clean scan exits 0" 0 "$code"
 absent "sast: the pinned version does not warn" "CI uses" "$out"
 result "sast: only findings new since the base (--baseline-commit BASE)" "--baseline-commit $base " "$args"
 result "sast: ERROR severity fails the scan" "--error --severity ERROR " "$args"
@@ -81,91 +79,93 @@ for c in p/default p/owasp-top-ten p/secrets p/typescript p/kotlin p/swift p/rus
 done
 result "sast: excludes are passed unexpanded" "--exclude node_modules --exclude *.min.js --exclude benchmark " "$args"
 
-out=$(PATH="$WORK/bin:$NO_SEMGREP" FAKE_SEMGREP_EXIT=1 gate sast "$base" HEAD); code=$?
-result "sast: findings fail the gate" "New static-analysis security findings" "$out"
-result "sast: findings exit 1" "1" "$code"
-
-out=$(PATH="$WORK/bin:$NO_SEMGREP" FAKE_SEMGREP_VERSION=1.100.0 gate sast "$base" HEAD)
-result "sast: another Semgrep version warns" "Semgrep 1.100.0, CI uses $gate_version" "$out"
-
-out=$(PATH="$NO_SEMGREP" gate sast "$base" HEAD); code=$?
-result "sast: Semgrep missing fails, it is not skipped" "Semgrep not installed" "$out"
-result "sast: Semgrep missing says how to install the pinned version" "-m pip install semgrep==$gate_version" "$out"
-result "sast: Semgrep missing exits 1" "1" "$code"
-
-out=$(PATH="$NO_SEMGREP" SEMGREP_BIN="$WORK/bin/semgrep" gate sast "$base" HEAD)
-result "sast: SEMGREP_BIN names a Semgrep that is not on PATH" "Static security scan: no new high-severity findings" "$out"
-mkdir -p "$WORK/home/.yigly-tools/semgrep/bin" && cp "$WORK/bin/semgrep" "$WORK/home/.yigly-tools/semgrep/bin/semgrep"
-out=$(PATH="$NO_SEMGREP" HOME="$WORK/home" gate sast "$base" HEAD)
-result "sast: Semgrep installed in ~/.yigly-tools/semgrep is found without PATH" "Static security scan: no new high-severity findings" "$out"
-
 rm -f "$FAKE_SEMGREP_ARGS"
-out=$(PATH="$WORK/bin:$NO_SEMGREP" GATE_SKIP_SEMGREP=1 gate sast "$base" HEAD); code=$?
-result "sast: GATE_SKIP_SEMGREP=1 skips loudly" "STATIC SECURITY SCAN SKIPPED (GATE_SKIP_SEMGREP=1)" "$out"
-result "sast: the opt-out is a warning, not a failure" "0" "$code"
-problems "sast: the opt-out really does not run Semgrep" "$([ -e "$FAKE_SEMGREP_ARGS" ] && echo "semgrep ran")"
-out=$(cd "$WORK/docs" && PATH="$NO_SEMGREP" GITHUB_ACTIONS=true GITHUB_STEP_SUMMARY= GATE_SKIP_SEMGREP=1 bash "$GATE" sast "$base" HEAD 2>&1)
-result "sast: the opt-out is ignored in CI" "Semgrep not installed" "$out"
+out=$(SEMGREP_BIN="$FAKE_SEMGREP" FAKE_SEMGREP_EXIT=1 gate sast "$base" HEAD); code=$?
+result "sast: findings fail the gate" "New static-analysis security findings" "$out"
+exits "sast: findings exit 1" 1 "$code"
+exits "sast: findings are not retried" 1 "$(runs)"
 
 # Exit 2 and above: Semgrep did not scan (rule packs not downloaded). Tried twice, then a failure
-# that does not claim findings.
-out=$(PATH="$WORK/bin:$NO_SEMGREP" FAKE_SEMGREP_EXIT=2 gate sast "$base" HEAD); code=$?
-result "sast: a scan that did not run is tried once more" "trying once more" "$out"
+# that does not claim findings and does not pass.
+rm -f "$FAKE_SEMGREP_ARGS"
+out=$(SEMGREP_BIN="$FAKE_SEMGREP" FAKE_SEMGREP_EXIT=2 gate sast "$base" HEAD); code=$?
+exits "sast: a scan that did not run is tried once more" 2 "$(runs)"
 result "sast: a scan that did not run twice fails" "Static security scan did not run" "$out"
 absent "sast: a scan that did not run is not reported as findings" "New static-analysis security findings" "$out"
 absent "sast: a scan that did not run is not reported as clean" "no new high-severity findings" "$out"
-result "sast: a scan that did not run exits 1" "1" "$code"
-out=$(PATH="$WORK/bin:$NO_SEMGREP" FAKE_SEMGREP_EXIT=1 gate sast "$base" HEAD)
-absent "sast: findings are not retried" "trying once more" "$out"
+exits "sast: a scan that did not run exits 1" 1 "$code"
+
+out=$(SEMGREP_BIN="$FAKE_SEMGREP" FAKE_SEMGREP_VERSION=1.100.0 gate sast "$base" HEAD)
+result "sast: another Semgrep version warns" "Semgrep 1.100.0, CI uses $gate_version" "$out"
+
+out=$(SEMGREP_BIN="$MISSING" gate sast "$base" HEAD); code=$?
+result "sast: Semgrep missing fails, it is not skipped" "Semgrep not installed" "$out"
+result "sast: Semgrep missing says how to install the pinned version" "-m pip install semgrep==$gate_version" "$out"
+exits "sast: Semgrep missing exits 1" 1 "$code"
+
+mkdir -p "$WORK/home/.yigly-tools/semgrep/bin" && cp "$FAKE_SEMGREP" "$WORK/home/.yigly-tools/semgrep/bin/semgrep"
+out=$(HOME="$WORK/home" gate sast "$base" HEAD)
+result "sast: Semgrep installed in ~/.yigly-tools/semgrep is found without PATH or SEMGREP_BIN" "Static security scan: no new high-severity findings" "$out"
+
+rm -f "$FAKE_SEMGREP_ARGS"
+out=$(SEMGREP_BIN="$FAKE_SEMGREP" GATE_SKIP_SEMGREP=1 gate sast "$base" HEAD); code=$?
+result "sast: GATE_SKIP_SEMGREP=1 skips loudly" "STATIC SECURITY SCAN SKIPPED (GATE_SKIP_SEMGREP=1)" "$out"
+exits "sast: the opt-out is a warning, not a failure" 0 "$code"
+exits "sast: the opt-out really does not run Semgrep" 0 "$(runs)"
+out=$(cd "$WORK/docs" && SEMGREP_BIN="$MISSING" GITHUB_ACTIONS=true GITHUB_STEP_SUMMARY= GATE_SKIP_SEMGREP=1 bash "$GATE" sast "$base" HEAD 2>&1)
+result "sast: the opt-out is ignored in CI" "Semgrep not installed" "$out"
 
 # ---------- secrets ----------
-out=$(PATH="$NO_GITLEAKS" gate secrets "$base" HEAD); code=$?
+out=$(GITLEAKS_BIN="$MISSING" gate secrets "$base" HEAD); code=$?
 result "secrets: gitleaks missing fails locally (it was a warning until 2026-12-11)" "gitleaks not installed" "$out"
-result "secrets: gitleaks missing exits 1" "1" "$code"
+exits "secrets: gitleaks missing exits 1" 1 "$code"
 absent "secrets: gitleaks missing is not reported as a pass" "No secrets in the new commits" "$out"
-out=$(PATH="$WORK/bin:$NO_GITLEAKS" gate secrets "$base" HEAD)
+out=$(GITLEAKS_BIN="$FAKE_GITLEAKS" gate secrets "$base" HEAD)
 result "secrets: a clean scan passes" "No secrets in the new commits" "$out"
-out=$(PATH="$WORK/bin:$NO_GITLEAKS" FAKE_GITLEAKS_EXIT=1 gate secrets "$base" HEAD)
+out=$(GITLEAKS_BIN="$FAKE_GITLEAKS" FAKE_GITLEAKS_EXIT=1 gate secrets "$base" HEAD); code=$?
 result "secrets: a finding fails" "Secret found in the commits of this PR" "$out"
+exits "secrets: a finding exits 1" 1 "$code"
 
 # ---------- local: the result line ----------
-FAKES="$WORK/bin:$NO_SEMGREP"
-out=$(PATH="$FAKES" FAKE_SEMGREP_VERSION=$gate_version gate local); code=$?
+local_gate() { SEMGREP_BIN="${SG-$FAKE_SEMGREP}" GITLEAKS_BIN="${GL-$FAKE_GITLEAKS}" gate local; }
+out=$(local_gate); code=$?
 result "local: a docs-only branch passes with the scans run" "Local gate: PASS — $head — areas: none — 0 warning(s)" "$out"
-result "local: a pass exits 0" "0" "$code"
+exits "local: a pass exits 0" 0 "$code"
 absent "local: nothing was skipped" "NOT run" "$out"
 result "local: points at the independent review" "Local review: PASS — <commit> — <n> finding(s) fixed, <m> open" "$out"
 result "local: points at merge-check" "pr-gate.sh merge-check <PR number>" "$out"
 absent "local: no smoke-flow warning when no app with a screen changed" "smoke flows" "$out"
 
-out=$(PATH="$FAKES" FAKE_SEMGREP_VERSION=$gate_version GATE_SKIP_SEMGREP=1 gate local)
+out=$(GATE_SKIP_SEMGREP=1 local_gate)
 result "local: the opt-out shows on the result line" "Local gate: PASS — $head — areas: none — 1 warning(s) — NOT run: semgrep" "$out"
 
-out=$(PATH="$FAKES" FAKE_SEMGREP_VERSION=$gate_version FAKE_SEMGREP_EXIT=1 gate local); code=$?
+out=$(FAKE_SEMGREP_EXIT=1 local_gate); code=$?
 absent "local: Semgrep findings print no result line" "Local gate: PASS" "$out"
-result "local: Semgrep findings exit 1" "1" "$code"
+exits "local: Semgrep findings exit 1" 1 "$code"
 
-out=$(PATH="$NO_SEMGREP" gate local)
+out=$(SG="$MISSING" local_gate); code=$?
 absent "local: without Semgrep there is no result line" "Local gate: PASS" "$out"
-# Neither tool on PATH; Semgrep is reached through SEMGREP_BIN, so only gitleaks is missing.
-out=$(PATH="$(PATH="$NO_GITLEAKS" path_without semgrep)" SEMGREP_BIN="$WORK/bin/semgrep" FAKE_SEMGREP_VERSION=$gate_version gate local)
+exits "local: without Semgrep the run exits 1" 1 "$code"
+out=$(GL="$MISSING" local_gate); code=$?
 absent "local: without gitleaks there is no result line" "Local gate: PASS" "$out"
 result "local: without gitleaks the run fails" "gitleaks not installed" "$out"
+exits "local: without gitleaks the run exits 1" 1 "$code"
 
 # ---------- smoke-flow hook (maestro/run-smoke.sh, built in another PR) ----------
 out=$(gate smoke); code=$?
 result "smoke: no script yet is a warning" "No smoke flows yet (maestro/run-smoke.sh)" "$out"
-result "smoke: no script yet does not fail" "0" "$code"
+exits "smoke: no script yet does not fail" 0 "$code"
 mkdir -p "$WORK/docs/maestro"
 smoke() { printf '#!/usr/bin/env bash\nexit %s\n' "$1" > "$WORK/docs/maestro/run-smoke.sh"; gate smoke; }
 out=$(smoke 0); code=$?
 result "smoke: the script passing passes" "✓ smoke flows" "$out"
+exits "smoke: the script passing exits 0" 0 "$code"
 out=$(smoke 77); code=$?
 result "smoke: exit 77 (no device or browser) is a warning" "Smoke flows NOT run: no emulator, device or browser" "$out"
-result "smoke: exit 77 does not fail" "0" "$code"
+exits "smoke: exit 77 does not fail" 0 "$code"
 out=$(smoke 1); code=$?
 result "smoke: any other exit code fails" "smoke flows failed" "$out"
-result "smoke: a failing flow exits 1" "1" "$code"
+exits "smoke: a failing flow exits 1" 1 "$code"
 rm -rf "$WORK/docs/maestro"
 
 # ---------- lists that must stay in step ----------
@@ -226,6 +226,11 @@ problems "review: the prompt, the skill and the gate agree on the comment headin
   grep -qF 'Local review: PASS — <full head sha> — <n> finding(s) fixed, <m> open' "$skill" || echo "the pr-check skill does not give the 'Local review: PASS' line"
   grep -qF 'never a fork' "$skill" || echo "the pr-check skill must forbid forked (context-sharing) reviewers"
   grep -qF 'merge-check' "$skill" || echo "the pr-check skill does not mention merge-check"
+  # A change to the skill needs a human line-by-line review, like the other rule files: the same
+  # path list in the deploy guard, PR Rules and the PR Gate's warning.
+  for f in scripts/deploy-guard.sh workflows/pr-rules.yml workflows/pr-gate.yml; do
+    grep -qF "'^(\.github/|\.claude/|" "$ROOT/.github/$f" || echo "$f: the gate-change path list does not start with .github/ and .claude/"
+  done
 )"
 
 echo "$PASS passed, $FAILN failed"

@@ -103,8 +103,9 @@ changes any code (anything but docs) also carries both result lines of §8, from
 `Local gate: PASS — <commit> …` (everything queued, tested together) and
 `Local review: PASS — <commit> — <n> finding(s) fixed, <m> open`. PR Rules fails it when the
 description is empty or a line is missing, and warns when a line names an older commit than the
-PR's head or says findings are open. Dependabot writes its own description, so these checks are
-skipped for it.
+PR's head, says findings are open, or says part of the gate was `NOT run`. Dependabot writes its
+own description, so these checks are skipped for it. CI runs `main`'s copy of the gate script, so a
+change to this rule applies from the release **after** the one that ships it.
 
 ## 6. Dependencies
 
@@ -189,9 +190,11 @@ reviewer, and an AI reviewing its own work in the same session mostly agrees wit
 bash .github/scripts/pr-gate.sh merge-check <PR number>
 ```
 
-It fails unless the description carries both lines for the PR's current head commit and the PR has
-the review comment for that commit (a docs-only PR needs neither). Then a human reads the comment
-and merges.
+It fails unless the description carries both lines for the PR's current head commit and the PR's
+newest review comment names that commit in its header and does not say `CHANGES NEEDED`. Only a PR
+of nothing but docs (Markdown, `docs/`, editor settings) needs neither; the rule files
+(`.claude/`, `docs/engineering/prompts/`, `AGENTS.md`, `CLAUDE.md`) and any path the gate does not
+know count as code. Then a human reads the comment and merges.
 
 **What a machine enforces, and what rests on the author.**
 
@@ -214,8 +217,8 @@ locks are people. The release PR is where a machine has the last word.
    tested alone before), including Desktop, which CI never tests. Then have the release diff
    reviewed as in step 2 (`/pr-check` on `develop`), and put both lines in the release note.
 2. `gh pr create --draft --base main --head develop`, with the release note in the description (§5).
-   A change under `.github/`, `.gitleaks.toml`, `AGENTS.md`, `CLAUDE.md`, `CONTRIBUTING.md` or
-   `docs/engineering/` needs the `gate-change` label.
+   A change under `.github/`, `.claude/`, `.gitleaks.toml`, `AGENTS.md`, `CLAUDE.md`,
+   `CONTRIBUTING.md` or `docs/engineering/` needs the `gate-change` label.
 3. `gh pr ready <number>`: the PR Gate and PR Rules run once. About a dozen billed minutes covers a
    release that touches several areas; a docs-only release is about four. If it needs fixes, push
    them to `develop` (the PR updates and the gate runs again); for several fixes in a row turn it

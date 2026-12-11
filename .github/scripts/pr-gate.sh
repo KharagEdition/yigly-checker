@@ -60,19 +60,22 @@ changed_files() { git diff --name-only --diff-filter="${AREAS_DIFF_FILTER:-ACMR}
 
 # ---------- areas ----------
 cmd_areas() { areas_of "$(changed_files "$1" "$2")"; }
-# areas_of FILES — the areas a newline-separated list of changed paths belongs to (merge-check gets
-# the list from GitHub instead of git).
+# Files no app builds, tests or ships never start a test job or a release (Actions minutes,
+# 2026-12-09): Markdown, docs/, IDE and editor settings (.idea, .vscode, *.iml), .gitignore and
+# .DS_Store. No app reads a .md file at build or run time (.mdx would still count).
+no_build_path() {
+  case "$1" in
+    *.md|docs/*|.idea/*|*/.idea/*|*.iml|.vscode/*|*/.vscode/*|.gitignore|*/.gitignore|.DS_Store|*/.DS_Store) return 0 ;;
+  esac
+  return 1
+}
+# areas_of FILES — the areas a newline-separated list of changed paths belongs to.
 areas_of() {
   # Plain variables, not an associative array: macOS ships bash 3.2.
   local files=$1 f line
   local backend=false web=false android=false ios=false desktop=false extension=false analytics=false ci=false
   while IFS= read -r f; do
-    # Files no app builds, tests or ships never start a test job or a release (Actions minutes,
-    # 2026-12-09): Markdown, docs/, IDE and editor settings (.idea, .vscode, *.iml), .gitignore and
-    # .DS_Store. No app reads a .md file at build or run time (.mdx would still count).
-    case "$f" in
-      *.md|docs/*|.idea/*|*/.idea/*|*.iml|.vscode/*|*/.vscode/*|.gitignore|*/.gitignore|.DS_Store|*/.DS_Store) continue ;;
-    esac
+    no_build_path "$f" && continue
     case "$f" in
       # The extension and the website bundle the Tibetan engine from these backend files
       # (shared/basic-check/tibetan-engine.js), and the basic check's script splitter and Harper lint
@@ -110,7 +113,7 @@ areas_of() {
 # ---------- PR description ----------
 # Release model (2026-12-09): feature and fix PRs go into `develop` and run no CI at all; the only PR
 # CI judges is the promotion PR develop -> main (or a hotfix/* PR into main). Its description is the
-# release note: it must exist and, when it releases app or CI code, carry the two receipt lines below.
+# release note: it must exist and, when it releases code, carry the two receipt lines below.
 # The per-feature template sections (Why, Risk & rollback, Security & privacy, AI-authored) are not
 # enforced here: `/pr-check` fills them in on the feature PRs, which nothing in CI reads
 # (`merge-check` below is the check for those, run by whoever merges).
@@ -131,8 +134,23 @@ cmd_body() {
   return 0
 }
 
-# The two receipt lines. A PR that changes app or CI code (any area of cmd_areas; docs alone need
-# neither) must carry both in its description:
+# code_changed FILES — does this change need the gate and review lines? Yes for anything except the
+# files no app builds or ships (no_build_path). It fails closed: a path that belongs to no area
+# (Firestore rules, deploy scripts, maestro/, scanner allowlists, root files) counts as code, so
+# "docs only" is decided by the short list of what docs are, not by what the areas happen to know.
+# The files that define the review itself are Markdown, and count as well.
+code_changed() {
+  local f
+  while IFS= read -r f; do
+    [ -n "$f" ] || continue
+    case "$f" in .claude/*|docs/engineering/prompts/*|AGENTS.md|CLAUDE.md|CONTRIBUTING.md) return 0 ;; esac
+    no_build_path "$f" || return 0
+  done <<< "$1"
+  return 1
+}
+
+# The two receipt lines. A PR that changes code (code_changed; docs alone need neither) must carry
+# both in its description:
 #   Local gate: PASS — <commit> — areas: … — <n> warning(s)             printed by `pr-gate.sh local`
 #   Local review: PASS — <commit> — <n> finding(s) fixed, <m> open      written by the independent
 #                                                                       review (/pr-check, PR-RULES §8)
@@ -146,8 +164,10 @@ cmd_body() {
 # Needs $BASE and $HEAD (set by pr-rules.yml); without them (a local `body` run) it is skipped.
 # RECEIPT_STRICT=true (merge-check) fails a line that names another commit; the release note only
 # warns, because a fix pushed after CI's findings would otherwise need the whole run twice.
+# RECEIPT_FILES (merge-check) is the changed-file list from GitHub instead of git.
 RECEIPT_RE='Local gate: PASS [^0-9a-f]*([0-9a-f]{7,40})'
 REVIEW_RE='Local review: PASS [^0-9a-f]*([0-9a-f]{7,40})[^0-9a-f]+([0-9]+) finding\(s\) fixed, ([0-9]+) open'
+NOT_RUN_RE='Local gate: PASS [^'$'\n'']*NOT run:([^'$'\n'']*)'
 receipt_commit() { # NAME SHA HOW — is the line for the PR's head commit?
   case "$HEAD" in
     "$2"*) ok "$1 passed on the PR's head commit (${2:0:8})" ;;
@@ -163,13 +183,18 @@ receipt_commit() { # NAME SHA HOW — is the line for the PR's head commit?
   esac
 }
 check_receipt() {
-  local body=$1 areas sha open
+  local body=$1 files sha open
   [ -n "${BASE:-}" ] && [ -n "${HEAD:-}" ] || return 0
-  areas=${RECEIPT_AREAS:-$(GITHUB_OUTPUT='' cmd_areas "$BASE" "$HEAD")}
-  # Here-string, not a pipe: `grep -q` can close a pipe early, which pipefail reads as "no match".
-  grep -q '=true$' <<<"$areas" || return 0
+  # Deletions count here (ACDMR): removing code is a change someone must test and review.
+  files=${RECEIPT_FILES-$(AREAS_DIFF_FILTER=ACDMR changed_files "$BASE" "$HEAD")}
+  code_changed "$files" || return 0
   if [[ $body =~ $RECEIPT_RE ]]; then
     receipt_commit "Local gate" "${BASH_REMATCH[1]}" "Run 'bash .github/scripts/pr-gate.sh local' again and replace the line"
+    # The line itself says what the run left out (iOS without Docker, GATE_SKIP_SEMGREP, no device).
+    if [[ $body =~ $NOT_RUN_RE ]]; then
+      warn "The local gate did NOT run:${BASH_REMATCH[1]}" \
+        "The description must say why, and the reviewer decides whether that is acceptable (PR-RULES §8)."
+    fi
   else
     fail "No local gate result in the PR description" \
       "This PR changes code but the description has no 'Local gate: PASS — <commit>' line." \
@@ -194,37 +219,49 @@ check_receipt() {
 
 # ---------- merge-check: is this PR ready for a human to merge? ----------
 # A PR into develop runs no CI, so this is the machine check for it: whoever merges runs it first.
-# It reads the PR from GitHub (gh) and fails unless, for a PR that changes app or CI code, the
-# description carries both receipt lines for the PR's CURRENT head commit and the PR has a comment
-# starting "## Independent review" that names that commit. It proves the record exists, not that
-# the review was good: read the comment.
+# It reads the PR from GitHub (gh) and fails unless, for a PR that changes code, the description
+# carries both receipt lines for the PR's CURRENT head commit and the PR's newest comment that starts
+# with "## Independent review" and names that commit in its header (before the findings table, so
+# "fixed in <commit>" in a row does not count) does not say "Verdict: CHANGES NEEDED".
+# It proves the record exists, not that the review was good: read the comment.
 cmd_merge_check() {
-  local pr=${1:-} json body files areas
+  local pr=${1:-} json body files review listed total
   [ -n "$pr" ] || { echo "usage: $0 merge-check PR_NUMBER"; exit 2; }
   if ! command -v gh >/dev/null || ! command -v jq >/dev/null; then
     fail "gh or jq not installed" "merge-check reads the pull request with the GitHub CLI and jq." "Without them the PR cannot be checked." "Install them (winget install GitHub.cli jqlang.jq / brew install gh jq) and run 'gh auth login'."
     return 0
   fi
-  if ! json=$(gh pr view "$pr" --json body,headRefOid,files,comments 2>&1) || ! jq -e .headRefOid >/dev/null 2>&1 <<<"$json"; then
+  if ! json=$(gh pr view "$pr" --json body,headRefOid,files,changedFiles,comments 2>&1) || ! jq -e .headRefOid >/dev/null 2>&1 <<<"$json"; then
     fail "Could not read PR #$pr" "gh pr view failed: $(head -c 300 <<<"$json")" "An unread PR is an unchecked PR." "Check the number and 'gh auth status', then run this again."
     return 0
   fi
   HEAD=$(jq -r .headRefOid <<<"$json" | tr -d '\r') BASE=github
   files=$(jq -r '.files[].path' <<<"$json" | tr -d '\r')
-  areas=$(GITHUB_OUTPUT='' areas_of "$files")
-  if ! grep -q '=true$' <<<"$areas"; then
-    ok "PR #$pr changes no app or CI code (docs only): no gate or review line needed"
+  # gh lists at most 100 files. A longer PR is judged as code: the part that was not listed is unknown.
+  listed=$(jq -r '.files | length' <<<"$json" | tr -d '\r') total=$(jq -r '.changedFiles // "unknown"' <<<"$json" | tr -d '\r')
+  if [ "$listed" != "$total" ]; then
+    echo "PR #$pr changes $total files and GitHub listed $listed: treating it as a code change."
+    files="$files"$'\n'"(not every changed file was listed)"
+  fi
+  if ! code_changed "$files"; then
+    ok "PR #$pr changes no code (docs only): no gate or review line needed"
     return 0
   fi
   body=$(clean_body "$(jq -r '.body // ""' <<<"$json")")
-  RECEIPT_AREAS=$areas RECEIPT_STRICT=true check_receipt "$body"
-  if jq -e --arg sha "${HEAD:0:7}" '[.comments[].body | select(test("^\\s*## Independent review")) | select(contains($sha))] | length > 0' >/dev/null 2>&1 <<<"$json"; then
-    ok "The PR has an '## Independent review' comment for its head commit (${HEAD:0:8})"
-  else
+  RECEIPT_FILES=$files RECEIPT_STRICT=true check_receipt "$body"
+  review=$(jq -r --arg sha "${HEAD:0:7}" '[.comments[].body | select(test("^\\s*## Independent review[^\\n]*\\n[^|]*" + $sha))] | last // ""' <<<"$json" | tr -d '\r')
+  if [ -z "$review" ]; then
     fail "No independent review comment for the head commit" \
-      "PR #$pr has no comment that starts with '## Independent review' and names ${HEAD:0:7}." \
+      "PR #$pr has no comment that starts with '## Independent review' and names ${HEAD:0:7} in its header (above the findings table)." \
       "The comment is the record of what the reviewers found; the line in the description only points at it." \
       "Run /pr-check on the branch (or review by hand with docs/engineering/prompts/code-review.md) and post the result with 'gh pr comment'. After a new push, review the new commits and post again."
+  elif grep -Eq 'Verdict:[^A-Za-z]*CHANGES NEEDED' <<<"$review"; then
+    fail "The independent review of the head commit says CHANGES NEEDED" \
+      "The newest '## Independent review' comment for ${HEAD:0:7} has the verdict CHANGES NEEDED." \
+      "The reviewers found something that must be fixed first; the PASS line in the description does not overrule them." \
+      "Fix the findings, have the fix reviewed, and post the new review for the new head commit."
+  else
+    ok "The PR has an '## Independent review' comment for its head commit (${HEAD:0:8})"
   fi
   [ "$FAILS" -eq 0 ] && ok "PR #$pr: gate and independent review are recorded for ${HEAD:0:8}. A human may merge it."
   return 0
@@ -296,8 +333,9 @@ cmd_audit() {
 
 # ---------- secrets ----------
 cmd_secrets() {
-  local base=$1 head=$2
-  if ! command -v gitleaks >/dev/null; then
+  # GITLEAKS_BIN: another gitleaks than the one on PATH (the tests use it for a fake one).
+  local base=$1 head=$2 gitleaks=${GITLEAKS_BIN:-gitleaks}
+  if ! command -v "$gitleaks" >/dev/null 2>&1; then
     if [ "$IN_CI" = true ]; then
       fail "gitleaks missing" "The secret scanner is not installed on the runner." "Secrets must be scanned on every PR." "Fix the 'Install gitleaks' step in pr-gate.yml."
     else
@@ -309,7 +347,7 @@ cmd_secrets() {
     fi
     return 0
   fi
-  if gitleaks git --no-banner --redact --log-opts="$base..$head" . ; then
+  if "$gitleaks" git --no-banner --redact --log-opts="$base..$head" . ; then
     ok "No secrets in the new commits"
   else
     fail "Secret found in the commits of this PR" \
@@ -333,12 +371,17 @@ cmd_secrets() {
 SEMGREP_VERSION=1.183.0
 SEMGREP_CONFIGS="p/default p/owasp-top-ten p/secrets p/typescript p/kotlin p/swift p/rust"
 SEMGREP_EXCLUDES="node_modules *.min.js benchmark"
-# Where Semgrep is looked for: $SEMGREP_BIN, then PATH, then the venv the install hint below makes
-# (~/.yigly-tools/semgrep), so nobody has to edit PATH on Windows.
+# Where Semgrep is looked for: $SEMGREP_BIN and nothing else when it is set; otherwise the venv the
+# install hint below makes (~/.yigly-tools/semgrep, the pinned version, so nobody has to edit PATH
+# on Windows), then PATH.
 semgrep_bin() {
   local c
-  for c in "${SEMGREP_BIN:-}" semgrep "$HOME/.yigly-tools/semgrep/Scripts/semgrep.exe" "$HOME/.yigly-tools/semgrep/bin/semgrep"; do
-    [ -n "$c" ] && command -v "$c" >/dev/null 2>&1 && { echo "$c"; return 0; }
+  if [ -n "${SEMGREP_BIN:-}" ]; then
+    command -v "$SEMGREP_BIN" >/dev/null 2>&1 && echo "$SEMGREP_BIN"
+    return
+  fi
+  for c in "$HOME/.yigly-tools/semgrep/Scripts/semgrep.exe" "$HOME/.yigly-tools/semgrep/bin/semgrep" semgrep; do
+    command -v "$c" >/dev/null 2>&1 && { echo "$c"; return 0; }
   done
   return 1
 }
@@ -351,7 +394,7 @@ cmd_sast() {
     return 0
   fi
   if ! bin=$(semgrep_bin); then
-    fail "Semgrep not installed" "The static security scan cannot run: no semgrep on PATH, in SEMGREP_BIN or in ~/.yigly-tools/semgrep." \
+    fail "Semgrep not installed" "The static security scan cannot run: no semgrep in ${SEMGREP_BIN:+SEMGREP_BIN ($SEMGREP_BIN), }~/.yigly-tools/semgrep or on PATH." \
       "CI runs Semgrep only on the release PR; this is the only scan of a branch before it merges into develop." \
       "Install the version CI uses into its own folder (the gate finds it there): 'python -m venv ~/.yigly-tools/semgrep' then '~/.yigly-tools/semgrep/Scripts/python -m pip install semgrep==$SEMGREP_VERSION' (macOS/Linux: bin/python). Or 'pip install semgrep==$SEMGREP_VERSION' with semgrep on PATH. Offline or unsupported machine: run with GATE_SKIP_SEMGREP=1 and say so in the PR."
     return 0
