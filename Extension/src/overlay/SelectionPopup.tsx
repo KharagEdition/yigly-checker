@@ -5,7 +5,7 @@
 import type { AssistActions, AssistPopupView, AssistToolTab, AssistView } from "../content/assist";
 import { ASSIST_TABS, type AssistTab } from "../core/selection-tabs";
 import { t, type MessageKey } from "../i18n";
-import { BetaPill, betaName, isBeta } from "./Beta";
+import { betaName, isBeta } from "./Beta";
 import { keepFocus, PossibleCard, SuggestionCard } from "./Cards";
 import { HumanizePanel, RewritePanel, TranslatePanel, type PanelText } from "./Tools";
 
@@ -26,7 +26,6 @@ function AssistTabs({ v, a }: { v: AssistPopupView; a: AssistActions }) {
             onClick={() => a.setTab(id)}
           >
             {name}
-            {isBeta(id) ? <BetaPill /> : null}
           </button>
         );
       })}

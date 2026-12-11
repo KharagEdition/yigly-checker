@@ -62,7 +62,6 @@ export function Tabs({ tab, onPick }: { tab: Tab; onPick: (t: Tab) => void }) {
         return (
           <button key={id} type="button" role="tab" class="tab" aria-selected={tab === id} aria-label={isBeta(id) ? betaName(name) : undefined} onClick={() => onPick(id)}>
             {name}
-            {isBeta(id) ? <BetaPill /> : null}
           </button>
         );
       })}
@@ -139,7 +138,9 @@ export function RewritePanel<T extends string>({ s, a, text, locked }: PanelProp
   const tab = "rewrite" as T;
   return (
     <div class="stack">
-      <p class="muted">{text?.intro ?? t("tools.rewriteIntro")}</p>
+      <p class="muted">
+        <BetaPill /> {text?.intro ?? t("tools.rewriteIntro")}
+      </p>
       <Chips items={tones} value={s.pick} disabled={s.loading || locked} onPick={(id, e) => a.run(tab, id, false, e)} />
       <Results tab={tab} s={s} a={a} more use={text?.use} />
     </div>
@@ -150,7 +151,9 @@ export function TranslatePanel<T extends string>({ s, a, text, locked }: PanelPr
   const tab = "translate" as T;
   return (
     <div class="stack">
-      <p class="muted">{text?.intro ?? t("tools.translateIntro")}</p>
+      <p class="muted">
+        <BetaPill /> {text?.intro ?? t("tools.translateIntro")}
+      </p>
       <LanguagePicker value={s.pick} disabled={s.loading || locked} onPick={(code, e) => a.run(tab, code, false, e as MouseEvent)} />
       {s.versions.length === 0 && !s.loading && !s.error && s.pick && !locked ? (
         <div class="row">
@@ -170,7 +173,9 @@ export function HumanizePanel<T extends string>({ s, a, text, locked }: PanelPro
   const tab = "humanize" as T;
   return (
     <div class="stack">
-      <p class="muted">{text?.intro ?? t("assist.humanizeIntro")}</p>
+      <p class="muted">
+        <BetaPill /> {text?.intro ?? t("assist.humanizeIntro")}
+      </p>
       <Chips items={voices} value={s.pick} disabled={s.loading || locked} onPick={(id, e) => a.run(tab, id, false, e)} />
       <Results tab={tab} s={s} a={a} more={false} use={text?.use} />
     </div>
