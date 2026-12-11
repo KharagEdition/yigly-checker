@@ -109,6 +109,6 @@ class AccountDeletionTest {
     @Test
     fun `support has one address, as on iOS`() {
         // Upgrade no longer opens the website's pricing: it opens the in-app price page (AppLinksTest).
-        assertEquals("support@yiglychecker.com", AppConstant.SUPPORT_EMAIL)
+        assertEquals("support@kharagedition.com", AppConstant.SUPPORT_EMAIL)
     }
 }

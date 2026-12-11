@@ -50,7 +50,7 @@
     <string name="s_err_invalid_email">Check the email address.</string>
     <string name="s_err_too_many_requests">Too many tries. Wait a moment and try again.</string>
     <string name="s_err_network">No connection. Check your internet and try again.</string>
-    <string name="s_err_user_disabled">This account is turned off. Contact support@yiglychecker.com.</string>
+    <string name="s_err_user_disabled">This account is turned off. Contact support@kharagedition.com.</string>
     <string name="s_err_name_required">Enter your name.</string>
     <string name="s_err_password_required">Enter your password.</string>
     <string name="s_err_google_no_account">Add a Google account to this phone, or sign in with email.</string>

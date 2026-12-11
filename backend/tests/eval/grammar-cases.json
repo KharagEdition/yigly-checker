@@ -1,0 +1,413 @@
+{
+  "_comment": "Independently-labeled grammar eval (EN + BO). 'expected' lists corrections a human reviewer would mark for (input -> corrected), labeled by linguistic correctness — NOT derived from current code. Harness scores detection precision/recall + span validity + type accuracy of computeCorrections(). The corrected text is treated as ground truth (a perfect LLM); we measure our reconstruction fidelity.",
+  "cases": [
+    {
+      "id": "en-01",
+      "language": "en",
+      "input": "she go to school evry day",
+      "corrected": "She goes to school every day.",
+      "expected": [
+        {
+          "original": "she",
+          "replacement": "She",
+          "type": "grammar"
+        },
+        {
+          "original": "go",
+          "replacement": "goes"
+        },
+        {
+          "original": "evry",
+          "replacement": "every",
+          "type": "spelling"
+        },
+        {
+          "original": "",
+          "replacement": ".",
+          "type": "punctuation"
+        }
+      ]
+    },
+    {
+      "id": "en-02",
+      "language": "en",
+      "input": "helllo world",
+      "corrected": "hello world",
+      "expected": [
+        {
+          "original": "helllo",
+          "replacement": "hello",
+          "type": "spelling"
+        }
+      ]
+    },
+    {
+      "id": "en-03",
+      "language": "en",
+      "input": "i am happy",
+      "corrected": "I am happy",
+      "expected": [
+        {
+          "original": "i",
+          "replacement": "I",
+          "type": "grammar"
+        }
+      ]
+    },
+    {
+      "id": "en-04",
+      "language": "en",
+      "input": "they was late",
+      "corrected": "they were late",
+      "expected": [
+        {
+          "original": "was",
+          "replacement": "were"
+        }
+      ]
+    },
+    {
+      "id": "en-05",
+      "language": "en",
+      "input": "the cat are sleeping",
+      "corrected": "the cat is sleeping",
+      "expected": [
+        {
+          "original": "are",
+          "replacement": "is"
+        }
+      ]
+    },
+    {
+      "id": "en-06",
+      "language": "en",
+      "input": "i recieve a gift",
+      "corrected": "I received a gift",
+      "expected": [
+        {
+          "original": "i",
+          "replacement": "I",
+          "type": "grammar"
+        },
+        {
+          "original": "recieve",
+          "replacement": "received",
+          "type": "spelling"
+        }
+      ]
+    },
+    {
+      "id": "en-07-correct",
+      "language": "en",
+      "input": "This sentence is already correct.",
+      "corrected": "This sentence is already correct.",
+      "expected": []
+    },
+    {
+      "id": "en-08",
+      "language": "en",
+      "input": "we was going too the park",
+      "corrected": "we were going to the park",
+      "expected": [
+        {
+          "original": "was",
+          "replacement": "were"
+        },
+        {
+          "original": "too",
+          "replacement": "to",
+          "type": "spelling"
+        }
+      ]
+    },
+    {
+      "id": "en-09",
+      "language": "en",
+      "input": "i like my ct",
+      "corrected": "I like my cat.",
+      "expected": [
+        {
+          "original": "i",
+          "replacement": "I",
+          "type": "grammar"
+        },
+        {
+          "original": "ct",
+          "replacement": "cat",
+          "type": "spelling"
+        },
+        {
+          "original": "",
+          "replacement": ".",
+          "type": "punctuation"
+        }
+      ]
+    },
+    {
+      "id": "en-10",
+      "language": "en",
+      "input": "he run very fast",
+      "corrected": "he runs very fast",
+      "expected": [
+        {
+          "original": "run",
+          "replacement": "runs"
+        }
+      ]
+    },
+    {
+      "id": "en-11",
+      "language": "en",
+      "input": "their going to the store",
+      "corrected": "they're going to the store",
+      "expected": [
+        {
+          "original": "their",
+          "replacement": "they're"
+        }
+      ]
+    },
+    {
+      "id": "en-12",
+      "language": "en",
+      "input": "a apple a day",
+      "corrected": "an apple a day",
+      "expected": [
+        {
+          "original": "a",
+          "replacement": "an"
+        }
+      ]
+    },
+    {
+      "id": "en-13",
+      "language": "en",
+      "input": "she dont like it",
+      "corrected": "she doesn't like it",
+      "expected": [
+        {
+          "original": "dont",
+          "replacement": "doesn't"
+        }
+      ]
+    },
+    {
+      "id": "en-14",
+      "language": "en",
+      "input": "the books is on the table",
+      "corrected": "the books are on the table",
+      "expected": [
+        {
+          "original": "is",
+          "replacement": "are"
+        }
+      ]
+    },
+    {
+      "id": "en-15",
+      "language": "en",
+      "input": "i goed home",
+      "corrected": "I went home.",
+      "expected": [
+        {
+          "original": "i",
+          "replacement": "I",
+          "type": "grammar"
+        },
+        {
+          "original": "goed",
+          "replacement": "went"
+        },
+        {
+          "original": "",
+          "replacement": ".",
+          "type": "punctuation"
+        }
+      ]
+    },
+    {
+      "id": "en-16",
+      "language": "en",
+      "input": "wheres the bathroom",
+      "corrected": "Where's the bathroom?",
+      "expected": [
+        {
+          "original": "wheres",
+          "replacement": "Where's"
+        },
+        {
+          "original": "",
+          "replacement": "?",
+          "type": "punctuation"
+        }
+      ]
+    },
+    {
+      "id": "en-17",
+      "language": "en",
+      "input": "i seen that movie",
+      "corrected": "I saw that movie",
+      "expected": [
+        {
+          "original": "i",
+          "replacement": "I",
+          "type": "grammar"
+        },
+        {
+          "original": "seen",
+          "replacement": "saw"
+        }
+      ]
+    },
+    {
+      "id": "en-18-correct",
+      "language": "en",
+      "input": "Hello, how are you?",
+      "corrected": "Hello, how are you?",
+      "expected": []
+    },
+    {
+      "id": "bo-01",
+      "language": "bo",
+      "input": "ཁྱེད་རངསྐུ་གཟགས་བདེ་པོ་ཡིན་ནམ།",
+      "corrected": "ཁྱེད་རང་སྐུ་གཟུགས་བདེ་པོ་ཡིན་ནམ།",
+      "expected": [
+        {
+          "original": "རངསྐུ",
+          "replacement": "རང་སྐུ",
+          "type": "punctuation"
+        },
+        {
+          "original": "གཟགས",
+          "replacement": "གཟུགས",
+          "type": "spelling"
+        }
+      ]
+    },
+    {
+      "id": "bo-02",
+      "language": "bo",
+      "input": "བཀྲ་ཤིས་བདེ་ལེགས",
+      "corrected": "བཀྲ་ཤིས་བདེ་ལེགས།",
+      "expected": [
+        {
+          "original": "ལེགས",
+          "replacement": "ལེགས།",
+          "type": "punctuation"
+        }
+      ]
+    },
+    {
+      "id": "bo-03-correct",
+      "language": "bo",
+      "input": "བཀྲ་ཤིས་བདེ་ལེགས།",
+      "corrected": "བཀྲ་ཤིས་བདེ་ལེགས།",
+      "expected": []
+    },
+    {
+      "id": "bo-04",
+      "language": "bo",
+      "input": "ང་ཡི་གེ་འབྲི་གི་ཡིན",
+      "corrected": "ང་ཡི་གེ་འབྲི་གི་ཡིན།",
+      "expected": [
+        {
+          "original": "ཡིན",
+          "replacement": "ཡིན།",
+          "type": "punctuation"
+        }
+      ]
+    },
+    {
+      "id": "bo-05",
+      "language": "bo",
+      "input": "ཁོང་སློབ་གྲྭར་འགྲོ་གི་རེད",
+      "corrected": "ཁོང་སློབ་གྲྭར་འགྲོ་གི་རེད།",
+      "expected": [
+        {
+          "original": "རེད",
+          "replacement": "རེད།",
+          "type": "punctuation"
+        }
+      ]
+    },
+    {
+      "id": "bo-06",
+      "language": "bo",
+      "input": "ང་བོདསྐད་སྦྱོང་གི་ཡིན།",
+      "corrected": "ང་བོད་སྐད་སྦྱོང་གི་ཡིན།",
+      "expected": [
+        {
+          "original": "བོདསྐད",
+          "replacement": "བོད་སྐད",
+          "type": "punctuation"
+        }
+      ]
+    },
+    {
+      "id": "bo-07-correct",
+      "language": "bo",
+      "input": "ང་སློབ་གྲྭར་འགྲོ་གི་ཡིན།",
+      "corrected": "ང་སློབ་གྲྭར་འགྲོ་གི་ཡིན།",
+      "expected": []
+    },
+    {
+      "id": "bo-08",
+      "language": "bo",
+      "input": "ཁྱེད་རང་ག་པར་ཕེབས་ཀྱི་ཡིན",
+      "corrected": "ཁྱེད་རང་ག་པར་ཕེབས་ཀྱི་ཡིན།",
+      "expected": [
+        {
+          "original": "ཡིན",
+          "replacement": "ཡིན།",
+          "type": "punctuation"
+        }
+      ]
+    },
+    {
+      "id": "bo-09",
+      "language": "bo",
+      "input": "དེ་རིང་གནམ་གཤིས་ཡག་པོ་འདུག",
+      "corrected": "དེ་རིང་གནམ་གཤིས་ཡག་པོ་འདུག།",
+      "expected": [
+        {
+          "original": "འདུག",
+          "replacement": "འདུག།",
+          "type": "punctuation"
+        }
+      ]
+    },
+    {
+      "id": "bo-10-correct",
+      "language": "bo",
+      "input": "དེ་རིང་ཉི་མ་ཤར་སོང་།",
+      "corrected": "དེ་རིང་ཉི་མ་ཤར་སོང་།",
+      "expected": []
+    },
+    {
+      "id": "bo-11",
+      "language": "bo",
+      "input": "ཁོ་ཚོ་ཁ་ལག་ཟ་གི་འདུག",
+      "corrected": "ཁོ་ཚོ་ཁ་ལག་ཟ་གི་འདུག།",
+      "expected": [
+        {
+          "original": "འདུག",
+          "replacement": "འདུག།",
+          "type": "punctuation"
+        }
+      ]
+    },
+    {
+      "id": "bo-12",
+      "language": "bo",
+      "input": "ངའི་མིང་ལ་བཀྲ་ཤིས་ཟེར",
+      "corrected": "ངའི་མིང་ལ་བཀྲ་ཤིས་ཟེར།",
+      "expected": [
+        {
+          "original": "ཟེར",
+          "replacement": "ཟེར།",
+          "type": "punctuation"
+        }
+      ]
+    }
+  ]
+}

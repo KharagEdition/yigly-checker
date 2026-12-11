@@ -22,8 +22,10 @@ import { WHO_WHERE } from './sql/who-where.sql';
 import { RISK_METRICS } from './sql/risk-metrics.sql';
 import { USAGE } from './sql/usage.sql';
 import { ERRORS } from './sql/errors.sql';
+import { VISIT_SOURCES } from './sql/visit-sources.sql';
+import { buildVisitRows, VISIT_SOURCES_SCHEMA } from './visit-sources';
 
-export const AGGREGATES: AggDefinition[] = [KPIS_DAILY, FUNNEL, RETENTION, HEALTH_FEATURES, RULES_VS_AI, WHO_WHERE, RISK_METRICS, USAGE, ERRORS];
+export const AGGREGATES: AggDefinition[] = [KPIS_DAILY, FUNNEL, RETENTION, HEALTH_FEATURES, RULES_VS_AI, WHO_WHERE, RISK_METRICS, USAGE, ERRORS, VISIT_SOURCES];
 
 // ─── Tables written from TypeScript ───────────────────────────────────────────
 
@@ -211,6 +213,11 @@ async function runOne(w: Warehouse, def: AggDefinition, now: Date): Promise<numb
       { dataset: 'safety' },
     );
     return flagged.length;
+  }
+  if (def === VISIT_SOURCES) {
+    const visits = buildVisitRows(rows);
+    await w.replaceTable('agg_visit_sources', VISIT_SOURCES_SCHEMA, visits.map((v) => ({ ...v, ...stamp })));
+    return visits.length;
   }
   throw new Error(`No post-processing for ${def.name}`);
 }

@@ -206,11 +206,14 @@ export const signInWithGoogle = async (): Promise<{ success: boolean; user?: Use
     const provider = getGoogleProvider();
 
     // Always use a popup, in production too. The redirect flow sends the user through the
-    // auth domain (yigly-checker.firebaseapp.com), which is a different site from
-    // yiglychecker.kharagedition.com. Browsers that partition third-party storage (current
-    // Chrome, Safari, Firefox) lose the sign-in result on the way back, so users return
-    // signed out. Firebase lists switching to signInWithPopup as a fix:
+    // auth domain (yigly-checker.firebaseapp.com), which is a different site from the
+    // website (yigly.app, and the old yiglychecker.kharagedition.com). Browsers that partition
+    // third-party storage (current Chrome, Safari, Firefox) lose the sign-in result on the way
+    // back, so users return signed out. Firebase lists switching to signInWithPopup as a fix:
     // https://firebase.google.com/docs/auth/web/redirect-best-practices
+    // The popup works on any host listed in Firebase Auth > Settings > Authorized domains, with
+    // authDomain unchanged: yigly.app (and www.yigly.app) must be on that list, or sign-in on
+    // yigly.app fails with auth/unauthorized-domain. Keep the old host listed for its sign-in pages.
     console.log("[Auth] Using popup-based auth");
     const result = await signInWithPopup(auth, provider);
 

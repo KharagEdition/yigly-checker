@@ -1,0 +1,41 @@
+# Yigly keyboard, Wylie layout: Latin letters are turned into Tibetan when the syllable ends.
+# b k r a, space, sh i s, space  ->  བཀྲ་ཤིས་
+appId: com.kharagedition.yiglychecker
+tags:
+  - keyboard
+  - smoke
+---
+- runFlow: ../shared/keyboard-open-field.yaml
+- runFlow:
+    when:
+      visible: "བོད"
+    commands:
+      - tapOn: "བོད"
+- extendedWaitUntil:
+    visible: "wylie"
+    timeout: 10000
+# The wylie key switches between the Tibetan letter layout and Wylie: no q key means the letter layout.
+- runFlow:
+    when:
+      notVisible: "q"
+    commands:
+      - tapOn: "wylie"
+- extendedWaitUntil:
+    visible: "q"
+    timeout: 10000
+- tapOn: "b"
+- tapOn: "k"
+- tapOn: "r"
+- tapOn: "a"
+# While the syllable is open the top row shows the letters typed and the Tibetan they will become.
+- assertVisible: "བཀྲ"
+- tapOn: "space.*"
+- tapOn: "s"
+- tapOn: "h"
+- tapOn: "i"
+- tapOn: "s"
+- tapOn: "space.*"
+- assertVisible: "བཀྲ་ཤིས་"
+- takeScreenshot: keyboard-wylie
+# Leave the keyboard on the Tibetan letter layout for the next run.
+- tapOn: "wylie"

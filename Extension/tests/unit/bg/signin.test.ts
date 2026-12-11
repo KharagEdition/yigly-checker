@@ -44,6 +44,22 @@ describe("fromWebsite", () => {
     expect(fromWebsite({ origin: SITE }, SITE)).toBe(false);
     expect(fromWebsite({}, SITE)).toBe(false);
   });
+
+  it("accepts the sign-in page on any listed origin, with origin and URL agreeing", () => {
+    const both = ["https://yigly.app", "https://yiglychecker.kharagedition.com"];
+    expect(fromWebsite({ origin: "https://yigly.app", url: "https://yigly.app/extension-signin?state=x" }, both)).toBe(true);
+    expect(
+      fromWebsite({ origin: "https://yiglychecker.kharagedition.com", url: "https://yiglychecker.kharagedition.com/extension-signin" }, both),
+    ).toBe(true);
+    // Origin and URL from different listed hosts, an unlisted host, or a look-alike: refused.
+    expect(fromWebsite({ origin: "https://yigly.app", url: "https://yiglychecker.kharagedition.com/extension-signin" }, both)).toBe(false);
+    expect(fromWebsite({ origin: "https://www.yigly.app", url: "https://www.yigly.app/extension-signin" }, both)).toBe(false);
+    expect(fromWebsite({ origin: "https://yigly.app.evil.invalid", url: "https://yigly.app.evil.invalid/extension-signin" }, both)).toBe(false);
+    expect(fromWebsite({ origin: "http://yigly.app", url: "http://yigly.app/extension-signin" }, both)).toBe(false);
+    expect(fromWebsite({ origin: "https://yigly.app", url: "https://yigly.app/writing" }, both)).toBe(false);
+    expect(fromWebsite({ url: "https://yigly.app/extension-signin" }, both)).toBe(false);
+    expect(fromWebsite({ origin: "https://yigly.app", url: "https://yigly.app/extension-signin" }, [])).toBe(false);
+  });
 });
 
 describe("handleExternal", () => {

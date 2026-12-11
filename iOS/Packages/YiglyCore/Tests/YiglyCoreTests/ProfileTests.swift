@@ -316,6 +316,6 @@ final class ProfileTests: XCTestCase {
 
     func testSupportMailURL() {
         XCTAssertEqual(AppConfig.supportMailURL(subject: "Account deletion request")?.absoluteString,
-                       "mailto:support@yiglychecker.com?subject=Account%20deletion%20request")
+                       "mailto:support@kharagedition.com?subject=Account%20deletion%20request")
     }
 }

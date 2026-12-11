@@ -92,7 +92,7 @@ fn link_url(which: &str) -> Option<String> {
         "privacy" => "https://kharagedition.github.io/privacy-policy/yigly-checker.html".into(),
         "terms" => "https://kharagedition.github.io/term-and-condition/yigly-checker.html".into(),
         // The same support address as the website and the phone apps.
-        "support" => "mailto:support@yiglychecker.com?subject=Yigly%20Desktop".into(),
+        "support" => "mailto:support@kharagedition.com?subject=Yigly%20Desktop".into(),
         // Selection assist's "See plans" (§1.3): the website's pricing section.
         "pricing" => format!("{}/#pricing", link_url("website")?),
         _ => return None,
@@ -1235,13 +1235,22 @@ mod tests {
 
     #[test]
     fn settings_opens_only_the_named_pages() {
-        assert_eq!(link_url("website").as_deref(), Some("https://yiglychecker.kharagedition.com"));
+        assert_eq!(link_url("website").as_deref(), Some("https://yigly.app"));
         assert!(link_url("privacy").unwrap().starts_with("https://"));
         assert!(link_url("terms").unwrap().starts_with("https://"));
-        assert_eq!(link_url("support").as_deref(), Some("mailto:support@yiglychecker.com?subject=Yigly%20Desktop"));
-        assert_eq!(link_url("account").as_deref(), Some("https://yiglychecker.kharagedition.com/writing/profile"));
-        assert_eq!(link_url("pricing").as_deref(), Some("https://yiglychecker.kharagedition.com/#pricing"));
+        assert_eq!(link_url("support").as_deref(), Some("mailto:support@kharagedition.com?subject=Yigly%20Desktop"));
+        assert_eq!(link_url("account").as_deref(), Some("https://yigly.app/writing/profile"));
+        assert_eq!(link_url("pricing").as_deref(), Some("https://yigly.app/#pricing"));
         assert_eq!(link_url("https://evil.example"), None);
         assert_eq!(link_url(""), None);
+    }
+
+    #[test]
+    fn no_link_mails_the_unregistered_yiglychecker_domain() {
+        // yiglychecker.com is not registered: mail to support@yiglychecker.com bounced.
+        for which in ["website", "account", "privacy", "terms", "support", "pricing"] {
+            let url = link_url(which).unwrap();
+            assert!(!url.contains("@yiglychecker.com"), "{which}: {url}");
+        }
     }
 }

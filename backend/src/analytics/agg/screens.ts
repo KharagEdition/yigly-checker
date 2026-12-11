@@ -25,10 +25,15 @@ import type {
   RulesVsAi,
   SegmentFilters,
   Usage,
+  VisitChannel,
+  VisitCounts,
+  VisitSources,
   WhoWhere,
 } from '../../modules/analytics-admin/contract';
+import { VISIT_TOP } from '../../modules/analytics-admin/contract';
 import { addDays, buildKpis, type KpiDay, type Metric } from './attention';
 import type { FiredRule } from './risk';
+import { channelOf, VISIT_CHANNELS } from './visit-sources';
 
 type Row = Record<string, unknown>;
 
@@ -410,5 +415,66 @@ export function errorsFrom(rows: readonly Row[], days: number, now: Date): Analy
     ),
     ai: byCount((k.get('ai_failures') ?? []).filter(inWindow).map((r) => ({ provider: str(r.provider) ?? 'unknown', errorCode: str(r.code) ?? 'unknown', count: num(r.n) }))),
     server: byCount((k.get('server_5xx') ?? []).filter(inWindow).map((r) => ({ endpoint: str(r.feature) ?? 'unknown', status: num(r.status), count: num(r.n) }))),
+  });
+}
+
+// ─── Where visitors come from ─────────────────────────────────────────────────
+
+/** Visits and next steps of agg_visit_sources rows. */
+function visitCounts(rows: readonly Row[]): VisitCounts {
+  return {
+    visits: sum(rows, 'sessions'),
+    freeTry: sum(rows, 'free_try'),
+    freeTryLimit: sum(rows, 'free_try_limit'),
+    signupStarted: sum(rows, 'signup_started'),
+    signInChosen: sum(rows, 'sign_in_chosen'),
+    signedInAtStart: rows.reduce((s, r) => s + (plain(r.signed_in) === true || plain(r.signed_in) === 'true' ? num(r.sessions) : 0), 0),
+  };
+}
+
+const zeroChannels = (): Record<VisitChannel, number> => Object.fromEntries(VISIT_CHANNELS.map((c) => [c, 0])) as Record<VisitChannel, number>;
+
+/**
+ * agg_visit_sources → VisitSources for the last `days` days (the job's day included). `channel`
+ * narrows the trend and the top lists; byChannel always compares all channels.
+ */
+export function visitSourcesFrom(rows: readonly Row[], q: { days: number; channel?: VisitChannel }, now: Date): AnalyticsResponse<VisitSources> {
+  const m = meta(rows, now, 'agg_visit_sources', q.days);
+  const lastDay = (m.computedAt ?? now.toISOString()).slice(0, 10);
+  const firstDay = addDays(lastDay, -(q.days - 1));
+  const inWindow = rows.filter((r) => channelOf(r.channel) !== null && day(r.day) >= firstDay && day(r.day) <= lastDay);
+  const picked = q.channel ? inWindow.filter((r) => channelOf(r.channel) === q.channel) : inWindow;
+  const top = <T extends VisitCounts>(xs: T[]) => xs.sort((a, b) => b.visits - a.visits).slice(0, VISIT_TOP);
+
+  const byDay = new Map<string, Record<VisitChannel, number>>();
+  if (m.computedAt) for (let d = firstDay; d <= lastDay; d = addDays(d, 1)) byDay.set(d, zeroChannels());
+  for (const r of picked) {
+    const counts = byDay.get(day(r.day));
+    if (counts) counts[channelOf(r.channel)!] += num(r.sessions);
+  }
+
+  return wrap(m, {
+    channel: q.channel ?? null,
+    byChannel: top(
+      [...groupBy(inWindow, (r) => channelOf(r.channel)!).entries()].map(([channel, rs]) => ({ channel, ...visitCounts(rs) })),
+    ),
+    daily: [...byDay.entries()].map(([d, byChannel]) => ({ day: d, visits: Object.values(byChannel).reduce((a, b) => a + b, 0), byChannel })),
+    sources: top(
+      [...groupBy(picked, (r) => `${str(r.channel)}\u0000${str(r.source)}`).values()].map((rs) => ({
+        source: str(rs[0].source) ?? 'other',
+        channel: channelOf(rs[0].channel)!,
+        ...visitCounts(rs),
+      })),
+    ),
+    landings: top([...groupBy(picked, (r) => str(r.landing) ?? '(other)').entries()].map(([landing, rs]) => ({ landing, ...visitCounts(rs) }))),
+    campaigns: top(
+      [...groupBy(picked.filter((r) => str(r.channel) === 'campaign'), (r) => `${str(r.source)}\u0000${str(r.medium)}\u0000${str(r.campaign)}`).values()].map((rs) => ({
+        source: str(rs[0].source) ?? 'other',
+        medium: str(rs[0].medium),
+        campaign: str(rs[0].campaign),
+        ...visitCounts(rs),
+      })),
+    ),
+    totals: visitCounts(picked),
   });
 }

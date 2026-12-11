@@ -139,7 +139,7 @@ The server already records every AI request (`api_request`: feature, languages, 
 
 | Event | When | `props` | Web | Android | iOS |
 |---|---|---|---|---|---|
-| `app_opened` | launch / page load | `cold_start` (bool) | ✓ | ✓ | ✓ |
+| `app_opened` | launch / page load | `cold_start` (bool). Web, first load of a session only: `channel` (search / ai / social / campaign / referral / direct), `source` (referring site's host name, or the `utm_source` label), `medium`, `campaign` (cleaned `utm_*` labels), `landing` (path of the first page, no query). Never the referrer's path or query | ✓ | ✓ | ✓ |
 | `screen_viewed` | each screen/page; `screen` = editor, profile, documents, paywall, sign_in, tool_grammar, … | `from` | ✓ | ✓ | ✓ |
 | `cta_clicked` | marketing/landing buttons | `cta` (id), `location` | ✓ | | |
 | `sign_in_method_selected` | tap Google / Email | `method` | ✓ | ✓ | ✓ |

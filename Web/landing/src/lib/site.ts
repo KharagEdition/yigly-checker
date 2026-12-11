@@ -1,17 +1,27 @@
 // Site identity used by metadata, sitemap, robots, structured data and llms.txt.
 // One place to change the domain or store links.
 
-// The live site. When yiglychecker.com is connected, set NEXT_PUBLIC_SITE_URL to it (and
-// redirect the old host there) — canonicals must never point at a domain that doesn't resolve.
-export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL?.trim() || "https://yiglychecker.kharagedition.com").replace(/\/$/, "");
+// The live site: canonicals, sitemap, robots, Open Graph and structured data use it. Canonicals must
+// never point at a domain that doesn't resolve, so yigly.app must serve the site before this ships.
+export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL?.trim() || "https://yigly.app").replace(/\/$/, "");
+
+// The site's address until 2026-12. It stays on the Netlify site as a domain alias and redirects to
+// SITE_URL (next.config.ts), except the two sign-in hand-off pages that installed apps open there.
+export const OLD_SITE_HOST = "yiglychecker.kharagedition.com";
+
+// Pages that must keep answering on OLD_SITE_HOST without a redirect. Desktop (auth.rs) accepts the
+// token only with the Origin of the page it opened, and the browser extension only from the
+// externally_connectable origin it was built with: apps installed before yigly.app open these pages
+// on the old host, so a redirect would change the page's origin and break their sign-in.
+export const OLD_HOST_KEEP_PATHS = ["/desktop-signin", "/extension-signin"] as const;
 
 export const SITE_NAME = "Yigly Checker";
 
 /** Default title / description for pages that don't set their own. */
 // Keep titles under ~60 characters and descriptions under ~160 (what Google shows).
-export const SITE_TITLE = "Yigly Checker – Tibetan Grammar Checker & Translator";
+export const SITE_TITLE = "Yigly – Tibetan Grammar Checker, Translator & Keyboard";
 export const SITE_DESCRIPTION =
-  "Check Tibetan grammar and spelling, translate Tibetan and English, fix tone and honorifics, and humanize text. Free AI writing assistant on web and Android.";
+  "Tibetan and English grammar and spelling checker. Translate Tibetan and 90+ languages, rewrite and fix honorifics (beta). Tibetan keyboard on Android.";
 
 export const PUBLISHER = {
   name: "Kharag Edition",

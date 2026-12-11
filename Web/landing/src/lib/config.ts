@@ -59,6 +59,10 @@ export function installerInfo(version?: string, size?: string, sha256?: string):
   return { version: v, size: bytes, sha256: hash };
 }
 
+// The browser extension's Chrome Web Store listing (https only). Until it is set, /download says
+// "coming soon" for the extension, as it does for iPhone until NEXT_PUBLIC_APP_STORE_URL is set.
+export const CHROME_EXTENSION_URL = httpsOrEmpty(process.env.NEXT_PUBLIC_CHROME_EXTENSION_URL);
+
 export const PLAY_STORE_URL =
   process.env.NEXT_PUBLIC_PLAY_STORE_URL?.trim() ||
   "https://play.google.com/store/apps/details?id=com.kharagedition.yiglychecker";

@@ -1,0 +1,19 @@
+# The try box when the server cannot be reached (the local build points the API at an address with
+# nothing behind it): pressing Check must end in a readable message, not hang on "Working…".
+url: ${BASE_URL}/english-grammar-checker
+tags:
+  - web
+  - full
+---
+- launchApp
+- extendedWaitUntil:
+    visible: "Insert example"
+    timeout: 30000
+- tapOn: "Insert example"
+- assertNotVisible: "0 / 300"
+- tapOn: "Check"
+- extendedWaitUntil:
+    visible: "Couldn.t reach Yigly.*"
+    timeout: 30000
+- assertNotVisible: "Working…"
+- takeScreenshot: web-try-box-no-backend

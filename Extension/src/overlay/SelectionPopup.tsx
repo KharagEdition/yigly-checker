@@ -5,17 +5,30 @@
 import type { AssistActions, AssistPopupView, AssistToolTab, AssistView } from "../content/assist";
 import { ASSIST_TABS, type AssistTab } from "../core/selection-tabs";
 import { t, type MessageKey } from "../i18n";
+import { betaName, isBeta } from "./Beta";
 import { keepFocus, PossibleCard, SuggestionCard } from "./Cards";
 import { HumanizePanel, RewritePanel, TranslatePanel, type PanelText } from "./Tools";
 
 function AssistTabs({ v, a }: { v: AssistPopupView; a: AssistActions }) {
   return (
     <div class="tabs" role="tablist" aria-label={t("assist.tabsAria")}>
-      {ASSIST_TABS.map((id) => (
-        <button key={id} type="button" role="tab" class="tab" aria-selected={!v.upgrade && v.tab === id} disabled={v.upgrade} onClick={() => a.setTab(id)}>
-          {t(`tab.${id}` as MessageKey)}
-        </button>
-      ))}
+      {ASSIST_TABS.map((id) => {
+        const name = t(`tab.${id}` as MessageKey);
+        return (
+          <button
+            key={id}
+            type="button"
+            role="tab"
+            class="tab"
+            aria-selected={!v.upgrade && v.tab === id}
+            aria-label={isBeta(id) ? betaName(name) : undefined}
+            disabled={v.upgrade}
+            onClick={() => a.setTab(id)}
+          >
+            {name}
+          </button>
+        );
+      })}
     </div>
   );
 }
