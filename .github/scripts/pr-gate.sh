@@ -231,9 +231,11 @@ check_receipt() {
 # carries both receipt lines for the PR's CURRENT head commit and the PR's newest comment that starts
 # with "## Independent review" has, right under the heading, the line
 #   Commit: <head commit> · … · Verdict: PASS        (or OK / OK WITH NOTES, at the end of the line)
-# Only that line is read: a hash or a "Verdict: PASS" further down (a table row, a quoted earlier
-# round, one reviewer's own verdict) does not count, and BLOCK, FIX BEFORE MERGE, CHANGES NEEDED,
-# "PASS pending fixes" or no verdict do not pass.
+# Only that line is read (HTML comments and blank lines dropped first): it starts with "Commit:" and
+# the head commit, has the word "verdict" once, and ends with the verdict. A hash or a
+# "Verdict: PASS" anywhere else (a table row, a quoted earlier round, a second verdict on the same
+# line) does not count, and BLOCK, FIX BEFORE MERGE, CHANGES NEEDED, "PASS pending fixes" or no
+# verdict do not pass.
 # It proves the record exists, not that the review was good: read the comment.
 # Run it from an up-to-date develop, not from the PR's own branch: a PR that edits this script would
 # otherwise be judged by its own copy.
@@ -262,15 +264,16 @@ cmd_merge_check() {
   fi
   body=$(clean_body "$(jq -r '.body // ""' <<<"$json")")
   RECEIPT_FILES=$files RECEIPT_STRICT=true check_receipt "$body"
-  # The newest review comment decides (leading blank lines dropped), and its second line names the commit.
-  review=$(jq -r '[.comments[].body | select(test("^\\s*## Independent review"))] | last // ""' <<<"$json" | tr -d '\r' | sed '/./,$!d')
-  second=$(sed -n 2p <<<"$review")
-  if [ -z "$review" ] || ! grep -Eq "Commit:[^0-9a-f]*${HEAD:0:7}" <<<"$second"; then
+  # The newest review comment decides, and the line under its heading names the commit and the verdict.
+  review=$(jq -r '[.comments[].body | select(test("^\\s*## Independent review"))] | last // ""' <<<"$json")
+  second=$(clean_body "$review" | grep -v '^[[:space:]]*$' | sed -n 2p)
+  if [ -z "$review" ] || ! grep -Eq "^[^A-Za-z0-9]*Commit:[^A-Za-z0-9]*${HEAD:0:7}" <<<"$second"; then
     fail "No independent review comment for the head commit" \
       "The newest comment on PR #$pr that starts with '## Independent review' ${review:+is for another commit: it }does not have 'Commit: ${HEAD:0:7}…' on the line under the heading." \
       "The comment is the record of what the reviewers found; the line in the description only points at it." \
       "Run /pr-check on the branch (or review by hand with docs/engineering/prompts/code-review.md) and post the result with 'gh pr comment'. After a new push, review the new commits and post again."
-  elif ! grep -Eiq 'Verdict:[^A-Za-z]*(PASS|OK|OK WITH NOTES)[^A-Za-z]*$' <<<"$second"; then
+  elif [ "$(grep -oi 'verdict' <<<"$second" | grep -c .)" != 1 ] ||
+       ! grep -Eiq 'Verdict:[ *_`]*(PASS|OK|OK WITH NOTES)[ *_.`]*$' <<<"$second"; then
     fail "The independent review of the head commit does not say PASS" \
       "The 'Commit: ${HEAD:0:7}…' line of the newest '## Independent review' comment does not end with 'Verdict: PASS' (or OK): it says CHANGES NEEDED, BLOCK, FIX BEFORE MERGE, something else, or gives no verdict." \
       "The reviewers found something that must be fixed first; the PASS line in the description does not overrule them." \

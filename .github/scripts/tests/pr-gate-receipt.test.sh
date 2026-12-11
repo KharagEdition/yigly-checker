@@ -259,7 +259,8 @@ else
   result "merge-check: a review of an older commit that names the head only as 'fixed in' fails" "No independent review comment for the head commit" "$out"
 
   # The review prompts' own verdict words, any case, and a review with no verdict: none of them pass.
-  for verdict in BLOCK "FIX BEFORE MERGE" "changes needed" "**BLOCK**" "PASSABLE" "not OK yet: BLOCK" "PASS | CHANGES NEEDED" "PASS pending fixes" "~~PASS~~ CHANGES NEEDED" "OK?x"; do
+  for verdict in BLOCK "FIX BEFORE MERGE" "changes needed" "**BLOCK**" "PASSABLE" "not OK yet: BLOCK" "PASS | CHANGES NEEDED" "PASS pending fixes" "~~PASS~~ CHANGES NEEDED" "OK?x" \
+                 "CHANGES NEEDED · Verdict: PASS" "CHANGES NEEDED (round 1 Verdict: PASS)" "BLOCK, verdict: OK" "❌ PASS" "PASS? 2 🔴"; do
     pr_json "$(body_with "$both")" backend/src/a.ts "$(review_of "$sha" "$verdict")"
     out=$(merge_check); code=$?
     result "merge-check: Verdict: $verdict fails" "The independent review of the head commit does not say PASS" "$out"
@@ -275,6 +276,15 @@ else
   pr_json "$(body_with "$both")" backend/src/a.ts "## Independent review (AI)${NL}Commit: $old (fix ${sha:0:10} not reviewed) · Verdict: PASS"
   out=$(merge_check)
   result "merge-check: the head commit must be the one after 'Commit:'" "No independent review comment for the head commit" "$out"
+  pr_json "$(body_with "$both")" backend/src/a.ts "## Independent review (AI)${NL}Commit: $old · Next Commit: $sha · Verdict: PASS"
+  out=$(merge_check)
+  result "merge-check: the line must start with 'Commit:' and the head commit" "No independent review comment for the head commit" "$out"
+  pr_json "$(body_with "$both")" backend/src/a.ts "## Independent review (AI)${NL}<!-- Commit: $sha · Verdict: PASS -->${NL}Commit: $sha · Verdict: CHANGES NEEDED"
+  out=$(merge_check)
+  result "merge-check: a line hidden in an HTML comment is not read" "The independent review of the head commit does not say PASS" "$out"
+  pr_json "$(body_with "$both")" backend/src/a.ts "  ${NL}## Independent review (AI)${NL}${NL}Commit: \`${sha:0:9}\` · Base: develop · **Verdict:** **PASS**.  "
+  out=$(merge_check)
+  result "merge-check: blank lines, a backticked hash and bold markers are fine" "A human may merge it" "$out"
   pr_json "$(body_with "$both")" backend/src/a.ts "## Independent review (AI)${NL}Commit: $sha${NL}Looks fine to me."
   out=$(merge_check)
   result "merge-check: a review without a verdict fails" "The independent review of the head commit does not say PASS" "$out"
