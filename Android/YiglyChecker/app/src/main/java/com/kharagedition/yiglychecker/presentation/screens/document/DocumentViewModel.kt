@@ -211,9 +211,14 @@ class DocumentViewModel @Inject constructor(
      * The text changed in the editor (typing, the keyboard, paste). The editor already shows it, so
      * [DocumentState.contentVersion] stays: bumping it would make the editor reset its own field and
      * drop the keyboard's composing text.
+     *
+     * The editor calls this for every TextFieldValue change, and a tap, a selection or the
+     * keyboard's composing region changes only the cursor: the same text again is not an edit, so
+     * it must not mark the document unsaved or keep a draft.
      */
     fun updateContent(content: String) {
-        if (content != _state.value.document.content) controller.onTextChanged()
+        if (content == _state.value.document.content) return
+        controller.onTextChanged()
         applyCheckWhileTyping(session)
         session.setText(content)
         WorkingText.current = content

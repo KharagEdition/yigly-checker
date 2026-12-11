@@ -107,10 +107,10 @@ describe("intl pages: translator language values", () => {
     });
   });
 
-  it.each(INTL_LOCALES)("%s: the API knows the value and the feedback API's 20-character limit fits it", (locale) => {
+  it.each(INTL_LOCALES)("%s: the API knows the value and the feedback API's 40-character language limit fits it", (locale) => {
     const value = INTL_CONTENT[locale].apiLanguage;
     expect(backendNames).toMatch(new RegExp(`(^|\\s)'?${value}'?: '`, "m"));
-    expect(value.length).toBeLessThanOrEqual(20);
+    expect(value.length).toBeLessThanOrEqual(40); // backend MAX_LANGUAGE_LENGTH (language-names.ts)
   });
 
   it("Simplified and Traditional Chinese are told apart in the prompt", () => {

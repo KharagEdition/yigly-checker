@@ -417,8 +417,8 @@ const ZH_TW: IntlLocaleContent = {
   lang: "zh-TW",
   ogLocale: "zh_TW",
   nativeName: "繁體中文",
-  // "Chinese (Traditional)" in the prompt. Not "chinese (traditional)": the feedback API keeps
-  // language fields to 20 characters, and the widget sends this value with 👍 / 👎.
+  // "Chinese (Traditional)" in the prompt. The short code keeps the value the widget sends with
+  // 👍 / 👎 well inside the feedback API's 40-character language limit (MAX_LANGUAGE_LENGTH).
   apiLanguage: "zh-tw",
   fontFamily: `${SANS}, "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", "Noto Sans CJK TC", ${TAIL}`,
   ui: {
