@@ -14,6 +14,7 @@ import { RetentionScreen } from "./screens/Retention";
 import { RulesVsAiScreen } from "./screens/RulesVsAi";
 import { VisitSourcesScreen } from "./screens/VisitSources";
 import { WhoWhereScreen } from "./screens/WhoWhere";
+import { ProvidersScreen, SpeedScreen, WaitingScreen } from "./screens/Speed";
 
 function Screens() {
   const { state, sample, signIn, signOut, retry } = useAuth();
@@ -48,6 +49,9 @@ function Screens() {
       {screen === "usage" && <UsageScreen />}
       {screen === "errors" && <ErrorsScreen />}
       {screen === "payments" && <PaymentsScreen />}
+      {screen === "speed" && <SpeedScreen route={route} go={(p) => go("speed", p)} />}
+      {screen === "providers" && <ProvidersScreen route={route} go={(p) => go("providers", p)} />}
+      {screen === "waiting" && <WaitingScreen route={route} go={(p) => go("waiting", p)} />}
       {!BUILT.has(screen) && <ComingSoon screen={screen} />}
     </Shell>
   );
