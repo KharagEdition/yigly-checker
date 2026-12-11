@@ -201,7 +201,21 @@ describe('api_request server event', () => {
     await new Promise((r) => setTimeout(r, 20));
     await analytics.flush();
     const e = written.find((r) => r.event === 'api_request')!;
-    expect(e.props).toMatchObject({ status: 200, ok: false, fallback: 'rules', model: 'rules' });
+    expect(e.props).toMatchObject({ status: 200, ok: false, fallback: 'rules', model: 'rules', fair_use: false });
     expect(JSON.stringify(e)).not.toContain('secret words');
+  });
+
+  it('a rules answer over the fair-use limit (no model tried) is marked fair_use, so it is not counted as an AI failure', async () => {
+    const a = express();
+    a.use(express.json());
+    a.use(apiRequestEvents);
+    a.post('/v1/grammar/check-v2', (_req, res) => {
+      res.status(200).json({ success: true, data: { corrections: [], fallback: 'rules', fairUse: { limited: true, windowHours: 5 } } });
+    });
+    await request(a).post('/v1/grammar/check-v2').send({ text: 'secret words here' });
+    await new Promise((r) => setTimeout(r, 20));
+    await analytics.flush();
+    const e = written.find((r) => r.event === 'api_request')!;
+    expect(e.props).toMatchObject({ status: 200, fallback: 'rules', fair_use: true });
   });
 });

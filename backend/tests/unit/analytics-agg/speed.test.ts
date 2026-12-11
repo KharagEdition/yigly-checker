@@ -7,7 +7,7 @@ import express, { type NextFunction, type Request, type Response } from 'express
 import request from 'supertest';
 import { afterSlowFrom, DAILY_TOP_KEYS, speedFrom, statsOf } from '../../../src/analytics/agg/speed';
 import { SPEED, SPEED_METRICS } from '../../../src/analytics/agg/sql/speed.sql';
-import { AFTER_SLOW, RETRY_WINDOW_S, SESSION_GAP_S, SLOW_MS, VERY_SLOW_MS } from '../../../src/analytics/agg/sql/after-slow.sql';
+import { AFTER_SLOW, AUTO_EVENTS, RETRY_WINDOW_S, SESSION_GAP_S, SLOW_MS, VERY_SLOW_MS } from '../../../src/analytics/agg/sql/after-slow.sql';
 import { createScreensRouter, SCREEN_SQL } from '../../../src/modules/analytics-admin/screens.router';
 import { errorMiddleware } from '../../../src/middleware/error.middleware';
 import { Warehouse } from '../../../src/analytics/warehouse/warehouse';
@@ -45,6 +45,18 @@ describe('speed SQL', () => {
     expect(SPEED.sql).toContain("NOT IFNULL(ENDS_WITH(JSON_VALUE(props, '$.path'), '/quick'), FALSE)");
     expect(SPEED.sql).toContain('IF(status < 400, latency_ms, NULL) AS ans_ms');
     expect(SPEED.sql).toContain('IF(status < 400 OR status >= 500 OR status = 499, latency_ms, NULL) AS wait_ms');
+  });
+
+  it('a fair-use rules answer (no model tried) is not an AI failure in either aggregate', () => {
+    const notFailed = "IF(IFNULL(JSON_VALUE(props, '$.fair_use') = 'true', FALSE), NULL, JSON_VALUE(props, '$.fallback')) AS fallback";
+    expect(SPEED.sql).toContain(notFailed);
+    expect(AFTER_SLOW.sql).toContain(notFailed);
+  });
+
+  it('the daily series has every breakdown the screen accepts as ?by=', () => {
+    const daily = SPEED.sql.split('UNION ALL')[0];
+    expect(daily).not.toMatch(/dim\s*!=|dim\s+NOT IN|dim\s+IN/);
+    expect(SPEED.sql).toContain("STRUCT('first_model', a.first_model, a.first_provider)");
   });
 
   it('percentiles never fail on an empty group (SAFE_OFFSET)', () => {
@@ -87,6 +99,22 @@ describe('after-slow SQL', () => {
     expect(appRetry).toBeGreaterThan(0);
     expect(rerun).toBeGreaterThan(appRetry);
     expect(AFTER_SLOW.sql).toContain('ts < TIMESTAMP_SUB(@now, INTERVAL @session_gap_s SECOND)');
+  });
+
+  it('a re-run is the same task on a text of the same length, started after the answer ended', () => {
+    // The apps check by themselves while people type and split long texts: those change the text.
+    expect(AFTER_SLOW.sql).toMatch(/next_ai\.task = task AND next_ai\.text_chars = text_chars\s+AND TIMESTAMP_DIFF\(next_ai\.start_ts, ts, SECOND\) BETWEEN 0 AND @retry_window_s THEN 'rerun'/);
+    expect(AFTER_SLOW.sql).toMatch(/next_ai\.task IS DISTINCT FROM task\s+AND TIMESTAMP_DIFF\(next_ai\.start_ts, ts, SECOND\) BETWEEN 0 AND @retry_window_s THEN 'other_task'/);
+  });
+
+  it('kept_using needs something the person did: not the app\'s own report of the answer, not a server side event', () => {
+    expect(AUTO_EVENTS).toEqual(expect.arrayContaining(['suggestion_shown', 'error_shown', 'client_error']));
+    expect(AFTER_SLOW.params.auto_events).toBe(AUTO_EVENTS);
+    expect(AFTER_SLOW.sql).toContain("event = 'api_request' OR (source = 'client' AND event NOT IN UNNEST(@auto_events)) AS is_activity");
+    expect(AFTER_SLOW.sql).toContain('FIRST_VALUE(IF(is_activity, ts, NULL) IGNORE NULLS)');
+    expect(AFTER_SLOW.sql).not.toContain('LEAD(ts)');
+    // Same-millisecond events are ordered the same way on every run.
+    expect(AFTER_SLOW.sql.match(/ORDER BY ts, event ROWS BETWEEN 1 FOLLOWING/g)).toHaveLength(2);
   });
 
   it('come-back compares the period before the last week with the last week', () => {

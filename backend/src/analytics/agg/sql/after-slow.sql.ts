@@ -12,17 +12,22 @@
  *
  * Outcome of one AI request (rules-only /quick and refused 4xx requests are left out):
  *   abandoned  status 499 (the app gave up waiting, or the person left)
- *   failed     status >= 500, or the rules answered because the AI failed
+ *   failed     status >= 500, or the rules answered because the AI failed (not a fair-use rules
+ *              answer: no model was tried, so it is judged by its time like any answer)
  *   very_slow  answered in more than @very_slow_ms      slow  answered in more than @slow_ms
  *   fast       answered within @slow_ms (the owner's target: 1–3 s)
  *
  * What came next (first match wins), measured from when the answer ended (the event's ts) to when
- * the person's next AI request started (its ts minus its latency):
+ * the person's next AI request started (its ts minus its latency; a request that started before the
+ * answer ended is not a reaction to it):
  *   app_retry   the next request is the app's own silent repeat (auto_retry, same Idempotency-Key)
  *               of the same task within @retry_window_s
- *   rerun       the same task again within @retry_window_s (the person tried again)
+ *   rerun       the same task on a text of the same length within @retry_window_s (the person tried
+ *               again). The apps also check by themselves while people type and split long texts
+ *               into several requests: those change the text, so they are kept_using, not rerun
  *   other_task  another AI task within @retry_window_s
- *   kept_using  any further event of theirs (app or server) within @session_gap_s
+ *   kept_using  anything they did within @session_gap_s: an AI request, or an app event that is not
+ *               the app's own report of the answer (AUTO_EVENTS) or a server event besides api_request
  *   left        nothing from them within @session_gap_s
  * Answers from the last @session_gap_s are left out (their "next" cannot be known yet). Before
  * auto_retry was recorded, the app's repeats count as rerun.
@@ -43,6 +48,12 @@ export const RETRY_WINDOW_S = 60;
 export const SESSION_GAP_S = 30 * 60;
 /** "Came back": any activity in the last this many days. */
 export const RETURN_DAYS = 7;
+/**
+ * Events an app sends by itself about the answer it just showed (not something the person did), and
+ * server events other than api_request (ai_failed, limits) that are written for the same request: a
+ * failed answer followed only by these is "left", not "kept_using".
+ */
+export const AUTO_EVENTS = ['suggestion_shown', 'error_shown', 'client_error'];
 /** Windows for the next-action counts, and (longer than RETURN_DAYS) for the come-back table. */
 export const AFTER_SLOW_WINDOWS = [7, 28, 90];
 export const COME_BACK_WINDOWS = [28, 90];
@@ -62,10 +73,11 @@ export const AFTER_SLOW: AggDefinition = {
     session_gap_s: SESSION_GAP_S,
     return_days: RETURN_DAYS,
     browser_families: BROWSER_FAMILIES,
+    auto_events: AUTO_EVENTS,
   },
   sql: `
 WITH ev AS (
-  SELECT ts, event, user_id, user_agent_family, props
+  SELECT ts, event, source, user_id, user_agent_family, props
   FROM {{events}}
   WHERE ts >= TIMESTAMP_SUB(@now, INTERVAL @days DAY)
     AND user_id IS NOT NULL
@@ -75,10 +87,15 @@ acts AS (
     user_id, ts,
     ${CLIENT_OF} AS client,
     event = 'api_request' AND NOT IFNULL(ENDS_WITH(JSON_VALUE(props, '$.path'), '/quick'), FALSE) AS is_ai,
+    -- Something the person did: any api_request, or an app event the app did not send by itself.
+    event = 'api_request' OR (source = 'client' AND event NOT IN UNNEST(@auto_events)) AS is_activity,
+    event,
     JSON_VALUE(props, '$.feature') AS task,
     SAFE_CAST(JSON_VALUE(props, '$.status') AS INT64) AS status,
     SAFE_CAST(JSON_VALUE(props, '$.latency_ms') AS INT64) AS latency_ms,
-    JSON_VALUE(props, '$.fallback') AS fallback,
+    SAFE_CAST(JSON_VALUE(props, '$.text_chars') AS INT64) AS text_chars,
+    -- A fair-use rules answer is not an AI failure (no model was tried): its fallback is left out.
+    IF(IFNULL(JSON_VALUE(props, '$.fair_use') = 'true', FALSE), NULL, JSON_VALUE(props, '$.fallback')) AS fallback,
     IFNULL(JSON_VALUE(props, '$.auto_retry') = 'true', FALSE) AS auto_retry
   FROM ev
 ),
@@ -94,10 +111,12 @@ seq AS (
       WHEN status < 400 THEN 'fast'
     END AS outcome,
     FIRST_VALUE(
-      IF(is_ai, STRUCT(TIMESTAMP_SUB(ts, INTERVAL IFNULL(latency_ms, 0) MILLISECOND) AS start_ts, task, auto_retry), NULL)
+      IF(is_ai, STRUCT(TIMESTAMP_SUB(ts, INTERVAL IFNULL(latency_ms, 0) MILLISECOND) AS start_ts, task, auto_retry, text_chars), NULL)
       IGNORE NULLS
-    ) OVER (PARTITION BY user_id ORDER BY ts ROWS BETWEEN 1 FOLLOWING AND UNBOUNDED FOLLOWING) AS next_ai,
-    LEAD(ts) OVER (PARTITION BY user_id ORDER BY ts) AS next_any_ts
+    ) OVER (PARTITION BY user_id ORDER BY ts, event ROWS BETWEEN 1 FOLLOWING AND UNBOUNDED FOLLOWING) AS next_ai,
+    -- Ties broken by event name so every run orders the same rows the same way.
+    FIRST_VALUE(IF(is_activity, ts, NULL) IGNORE NULLS)
+      OVER (PARTITION BY user_id ORDER BY ts, event ROWS BETWEEN 1 FOLLOWING AND UNBOUNDED FOLLOWING) AS next_any_ts
   FROM acts
 ),
 answers AS (
@@ -107,10 +126,10 @@ answers AS (
     CASE
       WHEN next_ai IS NOT NULL AND next_ai.auto_retry AND next_ai.task = task
         AND TIMESTAMP_DIFF(next_ai.start_ts, ts, SECOND) <= @retry_window_s THEN 'app_retry'
-      WHEN next_ai IS NOT NULL AND next_ai.task = task
-        AND TIMESTAMP_DIFF(next_ai.start_ts, ts, SECOND) <= @retry_window_s THEN 'rerun'
-      WHEN next_ai IS NOT NULL
-        AND TIMESTAMP_DIFF(next_ai.start_ts, ts, SECOND) <= @retry_window_s THEN 'other_task'
+      WHEN next_ai IS NOT NULL AND next_ai.task = task AND next_ai.text_chars = text_chars
+        AND TIMESTAMP_DIFF(next_ai.start_ts, ts, SECOND) BETWEEN 0 AND @retry_window_s THEN 'rerun'
+      WHEN next_ai IS NOT NULL AND next_ai.task IS DISTINCT FROM task
+        AND TIMESTAMP_DIFF(next_ai.start_ts, ts, SECOND) BETWEEN 0 AND @retry_window_s THEN 'other_task'
       WHEN next_any_ts IS NOT NULL AND TIMESTAMP_DIFF(next_any_ts, ts, SECOND) <= @session_gap_s THEN 'kept_using'
       ELSE 'left'
     END AS next_action

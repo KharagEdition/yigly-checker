@@ -3,7 +3,8 @@
  * answer, from the `api_request` events (middleware/analytics.middleware.ts). One long table with
  * `kind`, every row carrying the same set of counts and percentiles (SPEED_METRICS):
  *
- *   daily:    per UTC day × breakdown (dim/val), 90 days (window_days null)
+ *   daily:    per UTC day × breakdown (dim/val), 90 days (window_days null); every breakdown, so the
+ *             screen's `?by=` (any SpeedDim) always has its series
  *   window:   per window in @windows × breakdown
  *   hour:     per window × UTC hour × breakdown (all requests, and per answering model)
  *   dow_hour: per window × UTC day of week × hour (all requests): the week heatmap
@@ -17,7 +18,8 @@
  *
  * Request classes (rules-only /quick requests are left out: they never wait for a model):
  *   answered  status < 400 (rules fallback included: the user got an answer)
- *   failed    status >= 500, or answered by the rules because the AI failed (fallback set)
+ *   failed    status >= 500, or answered by the rules because the AI failed (fallback set and not
+ *             fair_use: a rules answer over the fair-use limit tried no model, so it is only answered)
  *   abandoned status 499: the app gave up before the answer (timeout or the user left)
  *   refused   other 4xx (word limit, rate limit, bad input): fast by nature, so kept out of the
  *             percentiles and only counted
@@ -102,7 +104,8 @@ WITH raw AS (
     SAFE_CAST(JSON_VALUE(props, '$.latency_ms') AS INT64) AS latency_ms,
     SAFE_CAST(JSON_VALUE(props, '$.ai_ms') AS INT64) AS ai_ms,
     SAFE_CAST(JSON_VALUE(props, '$.ai_calls') AS INT64) AS ai_calls,
-    JSON_VALUE(props, '$.fallback') AS fallback,
+    -- A fair-use rules answer is not an AI failure (no model was tried): its fallback is left out.
+    IF(IFNULL(JSON_VALUE(props, '$.fair_use') = 'true', FALSE), NULL, JSON_VALUE(props, '$.fallback')) AS fallback,
     COALESCE(JSON_VALUE(props, '$.answered_model'), JSON_VALUE(props, '$.model')) AS model,
     COALESCE(JSON_VALUE(props, '$.answered_provider'), JSON_VALUE(props, '$.provider')) AS provider,
     JSON_VALUE(props, '$.answered_model') AS answered_model,
@@ -169,7 +172,6 @@ SELECT
   ${SPEED_METRICS},
   @now AS computed_at, @sql_version AS sql_version
 FROM dims
-WHERE dim != 'first_model'
 GROUP BY day, dim, val, val2
 UNION ALL
 SELECT
