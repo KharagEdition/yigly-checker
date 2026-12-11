@@ -10,15 +10,17 @@ feature / fix ──squash──▶ develop ──release PR (draft, then ready)
 | Workflow | Runs on | What it does |
 |---|---|---|
 | **PR Gate** (`workflows/pr-gate.yml`) | a pull request into `main`, not a draft | the checks below, for every area the PR changes |
-| **PR Rules** (`workflows/pr-rules.yml`) | a pull request into `main` | release note and local-gate line, tests with code, `gate-change` label |
+| **PR Rules** (`workflows/pr-rules.yml`) | a pull request into `main` | release note with the local-gate and independent-review lines, tests with code, `gate-change` label |
 | **Release** (`workflows/release.yml`) | a push to `main`; manual | decides what changed, runs the deploy guard, ships backend → web, Android, tags what shipped |
 | `workflows/_backend.yml`, `_web.yml`, `_android.yml` | called by Release only | the deploy jobs (they have no trigger of their own) |
 | **Sync Heroku Config** (`workflows/sync-heroku-config.yml`) | manual only | Heroku config vars |
 | **Build Desktop** (`workflows/build-desktop.yml`) | manual only | the unsigned Windows installer as a workflow artifact (kept 14 days; a Windows runner bills double) |
 | iOS | Xcode Cloud, not GitHub Actions | build, auto build number, TestFlight: [`docs/engineering/IOS-RELEASE.md`](../docs/engineering/IOS-RELEASE.md) |
 
-Nothing runs for a push to a feature branch, a PR into `develop`, or a push to `develop`. The
-extension and Desktop are released by hand.
+Nothing runs for a push to a feature branch, a PR into `develop`, or a push to `develop`: there the
+author's local gate (`bash .github/scripts/pr-gate.sh local`), an independent review and
+`pr-gate.sh merge-check <PR>` are the checks (below, and PR-RULES §8). The extension and Desktop are
+released by hand.
 
 ## Release
 
@@ -71,10 +73,20 @@ mark it ready once). Rules and reasons: [`docs/engineering/PR-RULES.md`](../docs
 
 | Workflow | Check name | What it does |
 |---|---|---|
-| `workflows/pr-gate.yml` | **PR Gate** | the source branch must be `develop` or `hotfix/*`; secret scan (gitleaks); static security scan of new code (Semgrep); Claude AI review of bugs, security, tests and rules with a ready-to-merge or changes-needed verdict (needs the `CLAUDE_CODE_OAUTH_TOKEN` secret; a run that fails says why in a PR comment); the CI script tests when CI changes; and the tests of **every area the PR changes**: backend (typecheck, lint, tests, audit), web, Android, iOS (YiglyCore `swift test`), extension, analytics, all on Linux. Desktop is tested only by `pr-gate.sh local` (Windows runners bill double) |
-| `workflows/pr-rules.yml` | **PR Rules** | the description (the release note) is not empty and, when Desktop changed, carries the `Local gate: PASS — <commit>` line; code changes come with test changes (or the `no-tests-needed` label plus a reason); changes to CI or the rules carry the `gate-change` label |
+| `workflows/pr-gate.yml` | **PR Gate** | the source branch must be `develop` or `hotfix/*`; secret scan (gitleaks); static security scan of new code (Semgrep); Claude AI review of bugs, security, tests and rules with a ready-to-merge or changes-needed verdict (needs the `CLAUDE_CODE_OAUTH_TOKEN` secret; a run that fails says why in a PR comment); the CI script tests when CI changes; and the tests of **every area the PR changes**: backend (typecheck, lint, unit tests, offline eval suites, audit), web (lint, unit tests, build, internal links of the built site, audit), Android, iOS (YiglyCore `swift test`), extension, analytics, all on Linux. Desktop is tested only by `pr-gate.sh local` (Windows runners bill double) |
+| `workflows/pr-rules.yml` | **PR Rules** | the description (the release note) is not empty and, when the release changes code, carries the `Local gate: PASS — <commit>` and `Local review: PASS — <commit> — <n> finding(s) fixed, <m> open` lines; code changes come with test changes (or the `no-tests-needed` label plus a reason); changes to CI or the rules carry the `gate-change` label |
 
-Every failure prints what is wrong, why it matters and how to fix it, and the PR Gate job summary lists all of them. Run the same checks locally with `bash .github/scripts/pr-gate.sh local`. Release builds do **not** run the tests again: the release ships the tree this gate tested.
+Every failure prints what is wrong, why it matters and how to fix it, and the PR Gate job summary lists all of them. Release builds do **not** run the tests again: the release ships the tree this gate tested.
+
+**Locally, before any PR** (`scripts/pr-gate.sh`, PR-RULES §8). Everything CI checks can be run on a PC, and for a PR into `develop` it is the only run there is:
+
+| Command | What it does |
+|---|---|
+| `bash .github/scripts/pr-gate.sh local` | gitleaks, Semgrep (same version, rule packs and severity as CI; findings new since the base), "tests with code", then every changed area's checks, Desktop included. Prints `Local gate: PASS — <commit> — areas: … — <n> warning(s)`. Missing gitleaks or Semgrep fails the run; `GATE_SKIP_SEMGREP=1` skips Semgrep and the line then says `NOT run: semgrep` |
+| independent review (`/pr-check`, or by hand with `docs/engineering/prompts/code-review.md` and `security-review.md`) | reviewers that did not write the code; posts `## Independent review (AI)` on the PR and gives the `Local review: PASS — …` line |
+| `bash .github/scripts/pr-gate.sh merge-check <PR>` | before merging: both lines name the PR's head commit and the review comment exists |
+
+Not local: the Claude review job of the PR Gate (the independent review above is its local counterpart) and the deploy guard. Device and browser smoke flows are a hook: the gate runs `maestro/run-smoke.sh` when that script exists.
 
 Both gate workflows run `main`'s copy of `scripts/pr-gate.sh`, so a PR cannot weaken the script that judges it.
 
@@ -82,7 +94,7 @@ Both gate workflows run `main`'s copy of `scripts/pr-gate.sh`, so a PR cannot we
 
 **Deploy guard** (`scripts/deploy-guard.sh`, the first job of Release and of Sync Heroku Config). `KharagEdition` is a free-plan organisation, so GitHub cannot protect `main` on this private repository (that needs GitHub Team) and cannot restrict which branch a PR comes from. Until then the guard refuses to deploy unless the commit is on `main`, is **still the newest commit on `main`**, and is the merge of a pull request **from `develop` or a `hotfix/*` branch of this repository** (a fork's branch of the same name is refused) whose **PR Gate** and **PR Rules** checks passed (and, if it touched CI, carries `gate-change`). A direct push to `main` still lands, but it does not deploy: revert it and open a PR. Web previews (manual, `prod` unticked) skip the guard. Each GitHub API call is tried up to 3 times (5 s, then 15 s apart) when it fails, returns nothing or returns invalid JSON; after that the guard still fails closed, and re-running the job is the fix. Tests: `bash .github/scripts/tests/deploy-guard.test.sh`.
 
-**CI script tests** (`scripts/tests/*.test.sh`, run by the PR Gate whenever `.github/` changes): the deploy guard, the release area detection (`release-areas`) and tagging (`release-tag`), the Android version inputs and promote (`play-check-version`, `play-promote`), the backend boot test's config handling (`heroku-boot-test`), the Xcode Cloud script (`ios-ci-post-clone`), the receipt rule, and the workflow rules (`workflows`: actions pinned to commit SHAs, no `${{ inputs.* }}` inside scripts, production jobs gated on `main` and the guard, no `pull_request_target` or `workflow_run`, no Windows or macOS runner in CI, Docker base images pinned by digest). Pins are kept current by Dependabot (`dependabot.yml`), which bumps the SHA and its version comment together.
+**CI script tests** (`scripts/tests/*.test.sh`, run by the PR Gate whenever `.github/` changes): the deploy guard, the release area detection (`release-areas`) and tagging (`release-tag`), the Android version inputs and promote (`play-check-version`, `play-promote`), the backend boot test's config handling (`heroku-boot-test`), the Xcode Cloud script (`ios-ci-post-clone`), the receipt and review lines and `merge-check` (`pr-gate-receipt`), the local gate's scans, result line and its lists shared with CI (`pr-gate-local`), and the workflow rules (`workflows`: actions pinned to commit SHAs, no `${{ inputs.* }}` inside scripts, production jobs gated on `main` and the guard, no `pull_request_target` or `workflow_run`, no Windows or macOS runner in CI, Docker base images pinned by digest). Pins are kept current by Dependabot (`dependabot.yml`), which bumps the SHA and its version comment together.
 
 **Branch protection** (once the organisation is on GitHub Team; Settings → Branches → `main`): require a pull request, require the status checks **PR Gate** and **PR Rules**, require branches to be up to date, require conversation resolution, block force pushes and deletions, and do not allow bypassing. Keep the deploy guard as a second line.
 

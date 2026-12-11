@@ -1,7 +1,10 @@
 #!/usr/bin/env bash
-# Tests for the local-gate receipt rule in `pr-gate.sh body`. CI tests every area of the release PR
-# except Desktop, so only a PR that changes Desktop must carry the "Local gate: PASS — <commit>" line
-# that `pr-gate.sh local` prints (2026-12-09). A throwaway git repository stands in for the PR.
+# Tests for the two receipt lines in `pr-gate.sh body` (the release note) and `pr-gate.sh merge-check`
+# (a PR into develop, which runs no CI). A PR that changes app or CI code must carry
+#   Local gate: PASS — <commit> …                                   printed by `pr-gate.sh local`
+#   Local review: PASS — <commit> — <n> finding(s) fixed, <m> open   written by the independent review
+# Until 2026-12-11 only a Desktop change needed the gate line and there was no review line.
+# A throwaway git repository stands in for the PR.
 # Run: bash .github/scripts/tests/pr-gate-receipt.test.sh
 set -uo pipefail
 HERE=$(cd "$(dirname "$0")" && pwd)
@@ -35,35 +38,67 @@ gate_body() { # DIR BODY
   (cd "$1" && GITHUB_ACTIONS=false PR_BODY="$2" BASE=$(git rev-list --max-parents=0 HEAD) HEAD=$(git rev-parse HEAD) \
     bash "$GATE" body 2>&1)
 }
+NL=$'\n'
 
 new_repo "$WORK/app" Desktop/src/a.ts
 head=$(git -C "$WORK/app" rev-parse HEAD)
 base=$(git -C "$WORK/app" rev-list --max-parents=0 HEAD)
+gate_line="Local gate: PASS — $head — areas: desktop — 0 warning(s)"
+review_line="Local review: PASS — $head — 2 finding(s) fixed, 0 open"
 
 out=$(gate_body "$WORK/app" "$(body_with 'Ran the tests.')")
 result "a Desktop change without the local gate line fails" "No local gate result in the PR description" "$out"
+result "a Desktop change without the review line fails" "No independent review result in the PR description" "$out"
 
-out=$(gate_body "$WORK/app" "$(body_with "Local gate: PASS — $head — areas: extension — 0 warning(s)")")
+out=$(gate_body "$WORK/app" "$(body_with "$gate_line$NL$review_line")")
 result "the line for the head commit passes" "Local gate passed on the PR's head commit" "$out"
-result "the line for the head commit completes the check" "PR description present" "$out"
+result "the review line for the head commit passes" "Local review passed on the PR's head commit" "$out"
+result "the lines for the head commit complete the check" "PR description present" "$out"
+absent "the lines for the head commit: nothing fails" "✗" "$out"
+absent "the lines for the head commit: nothing warns" "! " "$out"
 
-out=$(gate_body "$WORK/app" "$(body_with "Local gate: PASS — ${head:0:12}")")
+out=$(gate_body "$WORK/app" "$(body_with "Local gate: PASS — ${head:0:12}${NL}Local review: PASS — ${head:0:12} — 0 finding(s) fixed, 0 open")")
 result "a short commit hash is accepted" "Local gate passed on the PR's head commit" "$out"
+result "a short commit hash is accepted in the review line" "Local review passed on the PR's head commit" "$out"
 
-out=$(gate_body "$WORK/app" "$(body_with "Local gate: PASS — $base — areas: extension — 0 warning(s)")")
+out=$(gate_body "$WORK/app" "$(body_with "Local gate: PASS — $base — areas: extension — 0 warning(s)$NL$review_line")")
 result "a line for an older commit warns" "Local gate result is for an older commit" "$out"
 result "a line for an older commit does not block" "PR description present" "$out"
 
-out=$(gate_body "$WORK/app" "$(body_with "<!-- Local gate: PASS — $head -->Ran it.")")
+out=$(gate_body "$WORK/app" "$(body_with "<!-- $gate_line -->Ran it.$NL$review_line")")
 result "a line inside an HTML comment (the template hint) does not count" "No local gate result in the PR description" "$out"
 
-# Areas CI tests itself need no line: asking for it meant installing every toolchain to repeat CI.
-for file in Extension/src/a.ts Android/YiglyChecker/app/src/main/A.kt backend/src/a.ts Web/landing/src/a.ts iOS/a.swift Analytics/src/a.ts; do
-  dir="$WORK/ci-tested/${file%%/*}"
+# The independent review line (2026-12-11): the gate line alone is no longer enough.
+out=$(gate_body "$WORK/app" "$(body_with "$gate_line")")
+result "the gate line without the review line fails" "No independent review result in the PR description" "$out"
+absent "the gate line without the review line does not complete the check" "PR description present" "$out"
+out=$(gate_body "$WORK/app" "$(body_with "$review_line")")
+result "the review line without the gate line fails" "No local gate result in the PR description" "$out"
+out=$(gate_body "$WORK/app" "$(body_with "$gate_line${NL}Local review: PASS — $base — 1 finding(s) fixed, 0 open")")
+result "a review line for an older commit warns" "Local review result is for an older commit" "$out"
+result "a review line for an older commit does not block the release note" "PR description present" "$out"
+out=$(gate_body "$WORK/app" "$(body_with "$gate_line${NL}Local review: PASS — $head — 3 finding(s) fixed, 2 open")")
+result "open findings are pointed out" "Independent review left 2 finding(s) open" "$out"
+result "open findings do not block (the note must explain them)" "PR description present" "$out"
+out=$(gate_body "$WORK/app" "$(body_with "$gate_line${NL}Local review: FAIL — $head — 0 finding(s) fixed, 1 open")")
+result "a review line that says FAIL does not count" "No independent review result in the PR description" "$out"
+out=$(gate_body "$WORK/app" "$(body_with "$gate_line${NL}Local review: PASS — $head")")
+result "a review line without the finding counts does not count" "No independent review result in the PR description" "$out"
+out=$(gate_body "$WORK/app" "$(body_with "$gate_line$NL<!-- $review_line -->")")
+result "a review line inside an HTML comment does not count" "No independent review result in the PR description" "$out"
+
+# Every area with code needs both lines (2026-12-11; before, only Desktop needed the gate line, because
+# CI tests the other areas): the release note's gate line is the run that tests everything queued on
+# develop together, and the review line is the only record of an independent review.
+for file in Extension/src/a.ts Android/YiglyChecker/app/src/main/A.kt backend/src/a.ts Web/landing/src/a.ts iOS/a.swift Analytics/src/a.ts .github/workflows/x.yml; do
+  dir="$WORK/areas/${file%%/*}"
   new_repo "$dir" "$file"
+  h=$(git -C "$dir" rev-parse HEAD)
   out=$(gate_body "$dir" "$(body_with 'CI runs the tests.')")
-  result "a ${file%%/*} change needs no local gate line (CI tests it)" "PR description present" "$out"
-  absent "a ${file%%/*} change is not asked for the line" "No local gate result" "$out"
+  result "a ${file%%/*} change needs the local gate line" "No local gate result in the PR description" "$out"
+  result "a ${file%%/*} change needs the review line" "No independent review result in the PR description" "$out"
+  out=$(gate_body "$dir" "$(body_with "Local gate: PASS — $h — areas: x — 0 warning(s)${NL}Local review: PASS — $h — 0 finding(s) fixed, 0 open")")
+  result "a ${file%%/*} change with both lines passes" "PR description present" "$out"
 done
 
 new_repo "$WORK/mixed" Extension/src/a.ts
@@ -75,10 +110,7 @@ new_repo "$WORK/docs" docs/notes.md
 out=$(gate_body "$WORK/docs" "$(body_with 'Docs only.')")
 result "a docs-only PR needs no local gate line" "PR description present" "$out"
 absent "a docs-only PR is not asked for the line" "No local gate result" "$out"
-
-new_repo "$WORK/ci" .github/workflows/x.yml
-out=$(gate_body "$WORK/ci" "$(body_with 'CI only.')")
-result "a CI-only PR needs no local gate line (CI tests itself)" "PR description present" "$out"
+absent "a docs-only PR is not asked for the review line" "No independent review result" "$out"
 
 # Without BASE/HEAD (someone running `pr-gate.sh body` by hand) the receipt is not checked.
 out=$(cd "$WORK/app" && GITHUB_ACTIONS=false PR_BODY="$(body_with 'Ran it.')" bash "$GATE" body 2>&1)
@@ -89,6 +121,74 @@ out=$(gate_body "$WORK/docs" "")
 result "an empty description fails" "PR description is empty" "$out"
 out=$(gate_body "$WORK/docs" "<!-- Why: -->")
 result "a description that is only template comments fails" "PR description is empty" "$out"
+
+# ---------- merge-check: the check for a PR into develop, which runs no CI ----------
+# A fake `gh` prints the JSON that `gh pr view --json body,headRefOid,files,comments` would.
+if ! command -v jq >/dev/null; then
+  echo "FAIL - jq is needed for the merge-check tests (winget install jqlang.jq / apt install jq)"; FAILN=$((FAILN+1))
+else
+  mkdir -p "$WORK/bin"
+  printf '#!/usr/bin/env bash\n[ -n "${FAKE_PR_JSON:-}" ] || { echo "no pull requests found" >&2; exit 1; }\ncat "$FAKE_PR_JSON"\n' > "$WORK/bin/gh"
+  chmod +x "$WORK/bin/gh"
+  sha=0123456789abcdef0123456789abcdef01234567
+  old=fedcba9876543210fedcba9876543210fedcba98
+  pr_json() { # BODY FILE COMMENT... — writes $WORK/pr.json
+    local body=$1 file=$2 comments='[]' c
+    shift 2
+    for c in "$@"; do comments=$(jq -c --arg b "$c" '. + [{body: $b}]' <<<"$comments"); done
+    jq -n --arg body "$body" --arg sha "$sha" --arg file "$file" --argjson comments "$comments" \
+      '{body: $body, headRefOid: $sha, files: [{path: $file}], comments: $comments}' > "$WORK/pr.json"
+  }
+  merge_check() { (cd "$WORK/app" && GITHUB_ACTIONS=false FAKE_PR_JSON="${1-$WORK/pr.json}" PATH="$WORK/bin:$PATH" bash "$GATE" merge-check 7 2>&1); }
+  both="Local gate: PASS — $sha — areas: backend — 0 warning(s)${NL}Local review: PASS — $sha — 1 finding(s) fixed, 0 open"
+  comment="## Independent review (AI)${NL}Commit: $sha · Base: develop · Verdict: PASS"
+
+  pr_json "$(body_with "$both")" backend/src/a.ts "Looks good to me" "$comment"
+  out=$(merge_check); code=$?
+  result "merge-check: both lines and the review comment for the head commit pass" "A human may merge it" "$out"
+  result "merge-check: a pass exits 0" "0" "$code"
+
+  pr_json "$(body_with "$both")" backend/src/a.ts "Looks good to me"
+  out=$(merge_check); code=$?
+  result "merge-check: no review comment fails" "No independent review comment for the head commit" "$out"
+  result "merge-check: a failure exits 1" "1" "$code"
+  absent "merge-check: without the comment the PR is not ready" "A human may merge it" "$out"
+
+  pr_json "$(body_with "$both")" backend/src/a.ts "## Independent review (AI)${NL}Commit: $old · Verdict: PASS"
+  out=$(merge_check)
+  result "merge-check: a review comment for an older commit fails" "No independent review comment for the head commit" "$out"
+
+  pr_json "$(body_with "$both")" backend/src/a.ts "I will post the ## Independent review (AI) for $sha later"
+  out=$(merge_check)
+  result "merge-check: the heading must start the comment" "No independent review comment for the head commit" "$out"
+
+  pr_json "$(body_with "$both")" backend/src/a.ts "## Independent review (human)${NL}Read every line at ${sha:0:10}. Nothing found."
+  out=$(merge_check)
+  result "merge-check: a human review comment counts" "A human may merge it" "$out"
+
+  pr_json "$(body_with "Local gate: PASS — $old — areas: backend — 0 warning(s)${NL}Local review: PASS — $sha — 0 finding(s) fixed, 0 open")" backend/src/a.ts "$comment"
+  out=$(merge_check)
+  result "merge-check: a gate line for another commit fails (the release note only warns)" "Local gate result is for another commit" "$out"
+  absent "merge-check: with a stale gate line the PR is not ready" "A human may merge it" "$out"
+
+  pr_json "$(body_with "Local gate: PASS — $sha — areas: backend — 0 warning(s)${NL}Local review: PASS — $old — 0 finding(s) fixed, 0 open")" backend/src/a.ts "$comment"
+  out=$(merge_check)
+  result "merge-check: a review line for another commit fails" "Local review result is for another commit" "$out"
+
+  pr_json "$(body_with 'Ran the tests.')" backend/src/a.ts "$comment"
+  out=$(merge_check)
+  result "merge-check: no gate line fails" "No local gate result in the PR description" "$out"
+  result "merge-check: no review line fails" "No independent review result in the PR description" "$out"
+
+  pr_json "$(body_with 'Docs only.')" docs/notes.md
+  out=$(merge_check); code=$?
+  result "merge-check: a docs-only PR needs neither line nor comment" "no gate or review line needed" "$out"
+  result "merge-check: a docs-only PR exits 0" "0" "$code"
+
+  out=$(merge_check ""); code=$?
+  result "merge-check: a PR that cannot be read fails" "Could not read PR #7" "$out"
+  result "merge-check: an unreadable PR exits 1" "1" "$code"
+fi
 
 echo "$PASS passed, $FAILN failed"
 [ "$FAILN" = 0 ]

@@ -34,12 +34,13 @@ tests run before a PR into `develop`** (CI runs nothing for it). CI runs them on
 `develop → main` release PR, for every area except Desktop, which only this gate tests (since
 2026-12-09; before that only the scan, the review and the backend ran in CI). When everything passes on committed code it prints
 `Local gate: PASS — <commit> — areas: … — <n> warning(s)`; paste that line under **Testing** (PR
-Rules requires it when app code changed) and run the gate again after every push.
+Rules requires it, with the review line below, on a release that changes code) and run the gate again
+after every push.
 
 | Area (changed paths) | What the gate runs |
 |---|---|
-| backend (`backend/`) | `npm ci`, `npm run typecheck`, `npm run lint`, `npm test -- --ci tests/unit`, npm audit (new High/Critical only) |
-| web (`Web/landing/`, `netlify.toml`) | `npm ci`, `npm run lint`, `npm run build` (with dummy `NEXT_PUBLIC_FIREBASE_*`), audit. **Not** `npm test`: see §5 |
+| backend (`backend/`) | `npm ci`, `npm run typecheck`, `npm run lint`, `npm test -- --ci tests/unit`, the offline eval suites (`tests/eval/benchmark`, `tibetan-rules-safety`: our own code on checked-in cases, no network), npm audit (new High/Critical only). Never the live suites (`english-chain.live`, `honorific-eval`, `humanize-eval`: real AI providers, billed), `tibetan-ground-truth` (rewrites a tracked report) or `grammar-eval` (cannot load, see §1.2) |
+| web (`Web/landing/`, `netlify.toml`) | `npm ci`, `npm run lint`, `npm test` (Vitest), `npm run build` (with dummy `NEXT_PUBLIC_FIREBASE_*`), `node scripts/check-links.mjs` (every internal `<a href>` of the prerendered pages and every sitemap address is a page, route or public file of this build), audit |
 | android (`Android/`, `tools/rules-bundle/`, `benchmark/data/grammar/bo.jsonl`) | `node build.mjs --check` in `tools/rules-bundle` (bundle matches the TypeScript), `./gradlew :app:testDebugUnitTest :app:assembleDebug` |
 | ios (`iOS/`, `shared/*` except the ones below) | `swift test` in `iOS/Packages/YiglyCore` (local Swift, else Docker `swift:6.0`) |
 | desktop (`Desktop/`) | `cargo test` in `Desktop/src-tauri`, `npm ci && npm test` in `Desktop/`, audit |
@@ -47,16 +48,48 @@ Rules requires it when app code changed) and run the gate again after every push
 | analytics (`Analytics/`, `shared/analytics-contract/`) | `npm ci`, typecheck, lint, `npm test`, `VITE_DATA_SOURCE=sample npm run build`, audit |
 | shared rules (`backend/src/utils/tibetan/*`, `basic-check/*`, `grammar-diff.ts`, `language.detector.ts`, `shared/basic-check/*`, `shared/rule-fixtures/*`) | backend + extension + web + android (the clients bundle that code) |
 | ci (`.github/`) | every `.github/scripts/tests/*.test.sh` (deploy guard, boot test, Play version, workflow rules, local deploy, gate tests) |
+| an app with a screen (android, ios, web, desktop, extension) | **hook only:** `maestro/run-smoke.sh` when that script exists (exit 77 = no device or browser: warning and `NOT run: smoke`); until it exists, a warning |
 
-Always, whatever changed: gitleaks secret scan of the new commits and the "tests changed with code"
-rule (`cmd_tests`: backend, Android, iOS, Extension, Analytics, Desktop source changes need a test
-change, or the `no-tests-needed` label plus a reason in **Testing**). Then run `/pr-check` (Claude)
-or review `git diff origin/main...HEAD` with
-[`prompts/security-review.md`](prompts/security-review.md) and paste the verdict into the PR.
+Always, whatever changed:
 
-Open the release PR `develop → main` as a draft (`gh pr create --draft --base main --head develop`);
-the PR Gate does not run on drafts. Mark it ready (`gh pr ready`) only after the local gate passes on
-`develop`: Actions minutes are limited (PR-RULES §8).
+- **gitleaks** secret scan of the new commits. gitleaks missing is a failure, not a skip.
+- **Semgrep** static security scan, the same version, rule packs and severity as CI, only findings
+  new since the base. Semgrep missing is a failure with the install command. On a machine that is
+  offline or cannot run it, `GATE_SKIP_SEMGREP=1` skips it with a loud warning and the result line
+  says `NOT run: semgrep`.
+- the **"tests changed with code"** rule (`cmd_tests`: backend, Android, iOS, Extension, Analytics,
+  Desktop source changes need a test change, or the `no-tests-needed` label plus a reason in
+  **Testing**).
+
+**Then the independent review**, which no script can do: reviewers that did not write the code read
+the diff with [`prompts/code-review.md`](prompts/code-review.md) (bugs, design, flow, tests) and
+[`prompts/security-review.md`](prompts/security-review.md); serious findings are re-checked by
+another reviewer; the result is a PR comment starting `## Independent review (AI)` and the line
+`Local review: PASS — <commit> — <n> finding(s) fixed, <m> open` under **Testing**. Claude:
+`/pr-check` does all of it. Before a PR is merged, `bash .github/scripts/pr-gate.sh merge-check <PR>`
+checks that both lines and the comment are there for the PR's head commit (PR-RULES §8 says what
+is enforced by a machine and what rests on the author).
+
+**Release.** On `develop` the gate compares with `origin/main`, so it tests everything queued since
+the last release together: run it and the review there, put both lines in the release note, and open
+the release PR `develop → main` as a draft (`gh pr create --draft --base main --head develop`); the
+PR Gate does not run on drafts. Mark it ready (`gh pr ready`) only after both pass: Actions minutes
+are limited (PR-RULES §8).
+
+| Check | Local gate | CI (release PR only) |
+|---|---|---|
+| Secret scan (gitleaks) | yes | yes |
+| Static security scan (Semgrep, new findings) | yes | yes |
+| Tests changed with code | yes | yes (PR Rules) |
+| backend: typecheck, lint, unit tests, offline evals, audit | yes | yes |
+| web: lint, unit tests, build, internal links, audit | yes | yes |
+| android, ios (YiglyCore), extension, analytics | yes | yes |
+| desktop: `cargo test`, frontend tests, audit | yes | **no** (Windows runner) |
+| CI script tests (`.github/scripts/tests`) | yes | yes |
+| Review of bugs, design, flow, tests, security | independent review (`/pr-check`), recorded on the PR | Claude review job |
+| Both result lines on the PR | `merge-check` (run by whoever merges) | PR Rules (release note) |
+| Device and browser smoke flows | hook (`maestro/run-smoke.sh`) | no |
+| Deploy guard | no (it judges the merge) | yes (Release) |
 
 ### 1.2 Running the gate on Windows (this project's PC)
 
@@ -72,9 +105,11 @@ problems; fix the environment, never the test):
 | iOS step skipped: "swift not available" | Start Docker Desktop (image `swift:6.0`). CI runs it anyway, but run it locally when `iOS/` or `shared/` changed. |
 | `npm ci` wipes another checkout's `node_modules` | Never junction (`mklink /J`) a worktree's `node_modules` to the main checkout; run a real `npm ci` per worktree. |
 | Desktop vitest: `Could not resolve vitest/config` | A dev/preview server was running during `npm ci`. Stop it, `rm -rf Desktop/node_modules && npm ci`. Same for `vite preview` in `Analytics/` (EPERM on rolldown's `.node`). |
-| gitleaks / jq "not installed" | `winget install gitleaks jqlang.jq`, then restart Git Bash (PATH). Without them the secret scan and audit are skipped locally (CI still runs them). |
+| gitleaks / jq "not installed" | `winget install gitleaks jqlang.jq`, then restart Git Bash (PATH). Without gitleaks the gate fails; without jq the audit is skipped with a warning (CI still runs it). |
+| "Semgrep not installed" | Native Windows works (no Docker): `python -m venv ~/.yigly-tools/semgrep`, then `~/.yigly-tools/semgrep/Scripts/python -m pip install semgrep==1.183.0`. The gate looks there, on PATH and in `SEMGREP_BIN`. It downloads the rule packs from semgrep.dev on every run (about a minute); "did not run" after two tries means the network. |
 | A backend test run leaves `benchmark/research/tibetan-engine/results/ground-truth-check.md` modified | `git checkout` it; never commit it. |
-| `tests/eval/*` fail to load locally | They need Firebase env / real keys; the gate runs only `tests/unit`. |
+| `tests/eval/*` live suites | `english-chain.live`, `honorific-eval` and `humanize-eval` need real keys and are billed: by hand only. The gate runs `tests/unit` and the two offline eval suites. |
+| `npm run eval` (`tests/eval/grammar-eval`): `Cannot find module './grammar-cases.json'` | The case file was never committed: `backend/.gitignore` ignores `*.json`. Found 2026-12-11 when the gate first tried the suite; open. Fix: commit the file with a `!tests/eval/grammar-cases.json` exception, then add the suite to `BACKEND_OFFLINE_EVALS`. |
 | Tibetan output garbled from Python | `python -X utf8` (Windows writes cp1252 by default). |
 | Disk full (C: at 0 MB) during builds | Old worktrees' `target/`, `build/`, `.output*` and `node_modules` once filled ~230 GB and stopped a session. Check free space before parallel builds; delete build output in finished worktrees only with the owner's OK. |
 
@@ -171,10 +206,11 @@ Redis; no emulator needed. `tests/setup.ts` sets fake keys. Prefix `u/` = `backe
 
 ### 2.2 Website (`Web/landing/`)
 
-Runner: Vitest + jsdom + Testing Library, `npm test`. **The gate and CI do not run these tests** (only
-lint + build): run `npm test` yourself for every web change (§5). Prefix `src/`.
+Runner: Vitest + jsdom + Testing Library, `npm test`. The gate and CI run them since 2026-12-11,
+with a link check on the built site (`scripts/check-links.mjs`, tests in
+`scripts/check-links.test.mjs`). Prefix `src/`.
 
-| Feature | Automated (not in gate) | Live | Last verified | Gaps |
+| Feature | Automated | Live | Last verified | Gaps |
 |---|---|---|---|---|
 | Sign-in / auth (+ desktop and extension hand-off) | `contexts/AuthContext.test.tsx`, `contexts/AuthContext.session.test.tsx`, `lib/auth.test.ts`, `lib/api-client.test.ts`, `lib/desktop-signin.test.ts`, `lib/extension-signin.test.ts` (dev extension ID on the allow-list), `components/DesktopHandoff.test.tsx`, `components/ExtensionHandoff.test.tsx` | sign in/out on `npm run dev` (§3.2); desktop sign-in through `/desktop-signin` | 2026-11-30 (#330) | — |
 | Grammar check (AI) in the editor | `components/editor/useReview.test.ts`, `lib/ai-result-cache.test.ts`, `components/editor/{doc-roundtrip,possible-issues,useDocuments}.test.ts` | editor, English + Tibetan, local backend | 2026-11-26 (#268) | no browser e2e for the editor |
@@ -189,6 +225,7 @@ lint + build): run `npm test` yourself for every web change (§5). Prefix `src/`
 | UI language English ↔ Tibetan | `lib/i18n/messages.test.ts` (every Tibetan key, placeholders, Tibetan script unless allow-listed, no stale allow-list, no duplicate keys), `app/no-hardcoded-english.test.ts` (fails on English JSX text/attributes), `app/a11y-i18n.test.tsx`, `app/fonts.test.ts`, `lib/languages.test.ts` (language names follow the interface), `lib/dates.test.ts` (no English month in Tibetan), `lib/numbers.test.tsx` + "Tibetan digits" in `lib/i18n/messages.test.ts` (Tibetan digits; no Western digits in Tibetan strings outside listed names) | switch language, both themes; signed-in pages without Firebase: `e2e/tibetan-layout/` harness (`?page=profile` or `editor`, `&lang=bo`, `&plan=free`/`starter`/`premium`; mock API) | 2026-11-30 (#339; Tibetan layout round: audit `i18n-audit-2026-11-30-web-layout.md`) | ~drafted Tibetan needs native review (plan names, feedback, delete-account, countries now drafted too); no `?lang=bo` link |
 | Tibetan typography (sizes, line heights, control heights) | `app/typography.test.ts` (tokens in `app/typography.css` per `docs/design/TIBETAN-TYPOGRAPHY.md`, Tailwind text sizes overridden, no per-component `[lang=bo]` rules, no sub-14 px literals, Tibetan font in the editor/profile stacks) | harness + `npm run dev`, Tibetan at desktop and phone width; compare with English | 2026-11-30 (Tibetan layout round) | visual only by hand; no screenshot diff test |
 | Footer "Last updated" (build date) | `lib/build-date.test.ts` (commit date, `YIGLY_BUILD_DATE`, fallback), `app/component/Footer.test.tsx` (en "Last updated 30 Nov 2026", bo, no date) | after a deploy: footer shows the deployed commit's date | 2026-11-30 (Tibetan layout round) | date is the commit's (UTC), not the deploy's |
+| Internal links (every page, the sitemap) | `scripts/check-links.mjs` on the build output (gate step "internal links of the built site resolve"), `scripts/check-links.test.mjs` | — | 2026-12-11: 1,644 links on 62 prerendered pages resolve | no `#fragment` check; pages rendered per request and links built only in the browser are not seen; external links are not fetched |
 | Links (support, privacy, terms) | `lib/links.test.ts`, `app/component/Footer.test.tsx` | click each link on the deployed site | 2026-11-30 (#338) | `support@kharagedition.com` routing to be confirmed by owner |
 | Desktop download section | `app/component/DesktopAppSection.test.tsx` (en/bo, with/without installer, URL + installer validation); `.github/scripts/tests/local-deploy.test.sh` (installer copy) | after web deploy: `/downloads/Yigly-Setup-x64.exe` 200 + size/SHA-256 match (§3.9) | 2026-11-30 (#340) | a CI web deploy removes the installer (by design, see LOCAL-DEPLOY) |
 | Account deletion / local data | `app/delete-account/page.test.tsx`, `components/account/DeleteAccountPanel.test.tsx`, `lib/account-deletion.test.ts`, `lib/local-user-data.test.ts`, `components/profile/ProfilePage.test.tsx` | — | 2026-11-18 (#212) | — |
@@ -337,8 +374,9 @@ Runner: Vitest/jsdom `npm test` (gate) + `VITE_DATA_SOURCE=sample npm run build`
 
 | Feature | Automated | Live | Last verified | Gaps |
 |---|---|---|---|---|
-| PR gate areas + tests-with-code | `.github/scripts/tests/pr-gate-tests.test.sh` (Markdown, docs/, IDE settings and .gitignore mark no area), `workflows.test.sh` (actions pinned, no `${{ inputs.* }}` in scripts, production and tag jobs on `main` behind the guard, reusable workflows callable only, PR workflows only for PRs into `main`, source-branch step, app jobs for every changed area, no Windows/macOS runner, Docker digests, `MSYS_NO_PATHCONV` docker call, AI review comments when it fails, web release carries the installer without a Windows build, Build Desktop manual, Dependabot targets `develop`) | `bash .github/scripts/pr-gate.sh local` | release PR only | 2026-12-09 (unit); live run pending the first release PR | web unit tests not run; `shared/basic-check` doesn't mark Desktop; firebase rules test not run; Desktop never runs in CI |
-| Local gate receipt | `.github/scripts/tests/pr-gate-receipt.test.sh` (app change without the line fails, head commit passes, older commit warns, HTML-comment hint and docs/CI-only PRs) | PR Rules on the release PR | 2026-12-09 (empty description added) | trust-based: CI cannot prove the run happened; `print_receipt` itself has no test (needs `origin/main`) |
+| PR gate areas + tests-with-code | `.github/scripts/tests/pr-gate-tests.test.sh` (Markdown, docs/, IDE settings and .gitignore mark no area), `workflows.test.sh` (actions pinned, no `${{ inputs.* }}` in scripts, production and tag jobs on `main` behind the guard, reusable workflows callable only, PR workflows only for PRs into `main`, source-branch step, app jobs for every changed area, no Windows/macOS runner, Docker digests, `MSYS_NO_PATHCONV` docker call, AI review comments when it fails, web release carries the installer without a Windows build, Build Desktop manual, Dependabot targets `develop`) | `bash .github/scripts/pr-gate.sh local` | release PR only | 2026-12-09 (unit); live run pending the first release PR | `shared/basic-check` doesn't mark Desktop; firebase rules test not run; Desktop never runs in CI |
+| Local gate: scans, result line, lists shared with CI | `.github/scripts/tests/pr-gate-local.test.sh` (fake Semgrep and gitleaks: arguments, findings, missing tool fails, `GATE_SKIP_SEMGREP` shows as `NOT run`, a scan that did not run is not a pass; the result line of `local` on a throwaway repository; smoke hook exit codes; Semgrep version/packs, offline eval list, web tests and link check the same in `pr-gate.sh` and `pr-gate.yml`) | `bash .github/scripts/pr-gate.sh local` | 2026-12-11 (real Semgrep 1.183.0 and gitleaks on Windows) | the per-area steps of `local` are not run by a test (they need the toolchains) |
+| Gate and review lines, `merge-check` | `.github/scripts/tests/pr-gate-receipt.test.sh` (a code change without either line fails, head commit passes, older commit warns on the release note and fails in `merge-check`, open findings warn, `FAIL` or an HTML comment does not count, docs-only needs nothing; `merge-check` with a fake `gh`: review comment for the head commit required) | PR Rules on the release PR; `merge-check` before a merge into `develop` | 2026-12-11 | trust-based: CI cannot prove the run or the review happened; nothing forces `merge-check` to be run for a PR into `develop` |
 | Windows installer carried forward | `workflows.test.sh`, `local-deploy.test.sh` (`.json` written) | the web release smoke test checks `/downloads/Yigly-Setup-x64.exe` | 2026-12-02 dry run of the step against the live site | the home-page version fallback breaks if that text changes; it is only used until the first local installer deploy writes `.json` |
 | Deploy guard | `.github/scripts/tests/deploy-guard.test.sh` (incl. PR source must be `develop` or `hotfix/*` of this repository, never a fork's branch of that name; `hotfix` label only on `hotfix/*`; only the newest commit on `main` deploys, so a re-run of an older run is refused) | first job of Release | 2026-12-09 (unit); live run pending | — |
 | Backend boot test | `.github/scripts/tests/heroku-boot-test.test.sh` | Release boot-tests the image | — | cannot run locally (needs config vars); local deploy says so |
@@ -607,10 +645,9 @@ file). After **every** backend deploy (CI or local):
 
 Ordered by risk. Each is a candidate for its own PR; none is fixed by this document.
 
-1. **Website unit tests never run in the gate or CI.** `Web/landing` has 48 Vitest files (auth,
-   editor, instant check, i18n parity, desktop download) but `pr-gate.sh` and `pr-gate.yml` run only
-   lint + build, and `cmd_tests` has no web rule. A broken web test merges silently. Fix: add
-   `npm test` to the web step (a `gate-change` PR).
+1. **Website: no "tests changed with code" rule.** The gate and CI run the Vitest suite and the
+   built-site link check since 2026-12-11, but `cmd_tests` has no web rule, so a web change without
+   a test still passes. There is no browser e2e for the website.
 2. **iOS app and keyboard are never compiled outside a Mac**, have no test target, and there is no
    iOS UI-language parity test on `main` (#337 waits for a Mac build). Every November iOS feature
    (instant rules, dictionary, Tibetan UI) is unit-tested in YiglyCore only; `JSCRulesEngineTests` and

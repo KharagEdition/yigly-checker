@@ -12,8 +12,9 @@ name: PR Gate
 #
 # What runs here: the scan (secrets, Semgrep, CI script tests), the Claude review, and the tests of every
 # area the PR changes: backend, web, Android, iOS (YiglyCore swift test), extension, analytics. All on
-# Linux. Desktop (cargo test on Windows, which bills double) runs in the author's local gate: when a
-# PR changes Desktop, PR Rules requires the "Local gate: PASS — <commit>" line it prints. Release
+# Linux. Desktop (cargo test on Windows, which bills double) runs in the author's local gate: PR Rules
+# requires the "Local gate: PASS — <commit>" line it prints, and the "Local review: PASS" line of the
+# independent review, on every release that changes code. Release
 # builds and deploys (release.yml) do not test again: they ship the tree tested here.
 # The PR description and "tests changed with code" rules run in pr-rules.yml, so editing the
 # description or a label does not re-run these builds.
@@ -314,7 +315,7 @@ jobs:
           esac
 
   backend:
-    name: Backend — typecheck, lint, tests, audit
+    name: Backend — typecheck, lint, tests, offline evals, audit
     # Runs even when the scan found a problem, so one push reports everything; not when cancelled.
     # Not for a CI-only change: the CI script tests in the scan job cover those (Actions minutes).
     needs: changes
@@ -337,6 +338,10 @@ jobs:
       - run: npm run typecheck
       - run: npm run lint
       - run: npm test -- --ci tests/unit
+      # The tests/eval suites that need no network, key or database (the same list as
+      # BACKEND_OFFLINE_EVALS in pr-gate.sh; pr-gate-local.test.sh lists why each other suite is left out).
+      - name: Offline eval suites
+        run: npm test -- --ci tests/eval/benchmark.test.ts tests/eval/tibetan-rules-safety.test.ts
       - name: No new high/critical advisories
         working-directory: .
         run: git show "$BASE:.github/scripts/pr-gate.sh" > "$RUNNER_TEMP/pr-gate.sh" && bash "$RUNNER_TEMP/pr-gate.sh" audit backend "$BASE"
@@ -345,7 +350,7 @@ jobs:
   # Windows 2x on the free plan, so the iOS app targets build in Xcode Cloud and Desktop is tested in
   # the author's local gate (`bash .github/scripts/pr-gate.sh local`).
   web:
-    name: Web — lint, build, audit
+    name: Web — lint, unit tests, build, links, audit
     needs: changes
     if: ${{ !cancelled() && needs.changes.outputs.web == 'true' }}
     runs-on: ubuntu-latest
@@ -372,6 +377,9 @@ jobs:
           cache-dependency-path: Web/landing/package-lock.json
       - run: npm ci
       - run: npm run lint
+      # Vitest, about 780 tests. Until 2026-12-11 neither this job nor the local gate ran them.
+      - name: Unit tests
+        run: npm test
       # next/font downloads Google Fonts at build time; the runner's fetch occasionally fails
       # ("An error occurred in `next/font`"), so retry before calling it a real failure.
       - name: Build (retries on font download flakes)
@@ -383,6 +391,14 @@ jobs:
           done
           echo "::error title=Web build failed 3 times::If the log shows 'An error occurred in next/font', Google Fonts was unreachable from CI — re-run the job. Any other error is in the code: fix it and push."
           exit 1
+      # Every internal link of the prerendered pages and the sitemap must be a page, route or public
+      # file of this build (a PR once linked to pages that existed only in another PR).
+      - name: Internal links of the built site resolve
+        run: |
+          node scripts/check-links.mjs || {
+            echo "::error title=Broken internal links::The built site links to pages that do not exist (listed above). How to fix: correct each link, or add the page it points at."
+            exit 1
+          }
       - name: No new high/critical advisories
         working-directory: .
         run: git show "$BASE:.github/scripts/pr-gate.sh" > "$RUNNER_TEMP/pr-gate.sh" && bash "$RUNNER_TEMP/pr-gate.sh" audit Web/landing "$BASE"
