@@ -190,7 +190,12 @@ private struct QuickTools: View {
                                     .accessibilityLabel(L("Locked for today"))
                             }
                         }
-                        Text(L(tool.title)).font(.subheadline.weight(.semibold)).foregroundColor(Palette.ink)
+                        HStack(spacing: 6) {
+                            Text(L(tool.title)).font(.subheadline.weight(.semibold)).foregroundColor(Palette.ink)
+                            if tool.isBeta { BetaPill() }
+                        }
+                        .accessibilityElement(children: .ignore)
+                        .accessibilityLabel(betaAccessibilityLabel(L(tool.title), key: tool.title))
                     }
                     .padding(14)
                     .frame(maxWidth: .infinity, alignment: .leading)

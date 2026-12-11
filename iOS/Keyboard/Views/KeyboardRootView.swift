@@ -187,6 +187,7 @@ private struct AiButtons: View {
                         Image(systemName: action.systemImage).font(.system(size: 17))
                         if showLabels {
                             Text(L(action.title)).font(.system(size: 13)).lineLimit(1)
+                            if action.isBeta { BetaPill() }
                         }
                     }
                     .foregroundColor(.keySecondary)
@@ -195,7 +196,7 @@ private struct AiButtons: View {
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel(L(action.title))
+                .accessibilityLabel(betaAccessibilityLabel(L(action.title), key: action.title))
             }
         }
     }
@@ -327,6 +328,7 @@ private struct FeatureTabs: View {
                 Button { assistant.select(feature) } label: {
                     HStack(spacing: 3) {
                         Text(feature.title)
+                        if BetaLabel.isBeta(feature.rawValue) { BetaPill() }
                         if feature == .humanize && assistant.humanizeLocked {
                             Image(systemName: "crown").font(.system(size: 9))
                         }
@@ -341,6 +343,7 @@ private struct FeatureTabs: View {
                     }
                 }
                 .buttonStyle(.plain)
+                .accessibilityLabel(betaAccessibilityLabel(feature.title, key: feature.rawValue))
                 .accessibilityAddTraits(selected ? [.isButton, .isSelected] : .isButton)
             }
         }

@@ -815,7 +815,12 @@ private struct CustomChipRow: View {
 
     var body: some View {
         HStack(spacing: 6) {
-            Text(L(title)).font(.system(size: 11)).foregroundColor(Palette.ink3).lineLimit(1)
+            HStack(spacing: 4) {
+                Text(L(title)).font(.system(size: 11)).foregroundColor(Palette.ink3).lineLimit(1)
+                if BetaLabel.isBeta(title) { BetaPill() }
+            }
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(betaAccessibilityLabel(L(title), key: title))
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 6) {
                     ForEach(items, id: \.0) { item in

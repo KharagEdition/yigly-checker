@@ -154,11 +154,13 @@ private struct ToolBar: View {
                     VStack(spacing: 4) {
                         Image(systemName: tab.systemImage).font(.system(size: 18))
                         Text(L(tab.title)).font(.caption2)
+                        if BetaLabel.isBeta(tab.title) { BetaPill() }
                     }
                     .frame(maxWidth: .infinity, minHeight: 52)
                     .foregroundColor(Palette.ink)
                 }
                 .buttonStyle(.plain)
+                .accessibilityLabel(betaAccessibilityLabel(L(tab.title), key: tab.title))
             }
         }
         .padding(.vertical, 4)
