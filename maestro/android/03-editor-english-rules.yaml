@@ -26,10 +26,11 @@ tags:
 - tapOn: "Accept"
 # The text under the open sheet is hidden from Maestro (and from TalkBack): close the sheet to read it.
 - tapOn: "Close"
-# ".*" in front: about one run in three the editor doubles the first letter typed by inputText
-# ("TThis is …"). That is the editor, not this check: see maestro/EVALUATION.md, finding 1.
+# TODO(editor doubles the first typed letter, maestro/EVALUATION.md finding 1, DocumentScreen.kt):
+# "T?" accepts "TThis is an apple." (seen once in six runs) so that this stays a check of the
+# rules. When that bug is fixed, drop the "T?" so the flow catches it again.
 - extendedWaitUntil:
-    visible: ".*This is an apple\\."
+    visible: "T?This is an apple\\."
     timeout: 20000
 - assertNotVisible: ".*is a apple.*"
 - takeScreenshot: android-english-accepted

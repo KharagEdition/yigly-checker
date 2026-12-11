@@ -13,7 +13,9 @@
 #
 # Prints one line at the end, for the PR description:
 #   Maestro smoke: PASS — <commit> — android:<flows passed> web:<flows passed>
-# Exit code: 0 all flows passed (or nothing could run, which the line says), 1 a flow failed,
+# PASS only when every part asked for ran and passed. PARTIAL: what ran passed, but a part says
+# "NOT run (reason)". NOT RUN: nothing could run. FAIL: a flow failed or did not run.
+# Exit code: 0 PASS, PARTIAL or NOT RUN (the line says which), 1 a flow failed,
 # 2 bad arguments or Maestro missing, 3 something could not run and MAESTRO_SMOKE_STRICT=1.
 #
 # Settings (environment):
@@ -46,7 +48,7 @@ while [ $# -gt 0 ]; do
     web) want_web=1 ;;
     prep-keyboard) prep_only=1 ;;
     --tags) shift; TAGS="${1:-}"; [ -n "$TAGS" ] || { say "--tags needs a value (smoke, full, needs-backend, after-557 …)"; exit 2; } ;;
-    -h|--help) sed -n '2,26p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; exit 0 ;;
+    -h|--help) awk 'NR > 1 && !/^#/ { exit } NR > 1' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; exit 0 ;;
     *) say "Unknown argument: $1 (use: android, web, prep-keyboard, --tags <tag>)"; exit 2 ;;
   esac
   shift
@@ -113,10 +115,13 @@ count_flows() {
   printf '%s' "$n"
 }
 
-# Runs one group of flows. $1 name, $2 the two platform tags to leave out, rest: more `maestro test`
-# options. Sets PASSED / TOTAL / FAILED_NAMES for the group.
+# Runs one group of flows. $1 name, $2 the two platform tags to leave out, $3 how many flows the
+# group must run (count_flows), rest: more `maestro test` options. Sets PASSED / TOTAL /
+# FAILED_NAMES for the group. A flow counts as passed only with status="SUCCESS" in the report, and
+# a group that ran fewer (or more) flows than expected did not pass: a flow skipped by Maestro
+# without a word must not turn into a PASS.
 run_group() {
-  local name="$1" drop="$2"; shift 2
+  local name="$1" drop="$2" expected="$3"; shift 3
   local dir="$OUT/$name" report="$OUT/$name/report.xml" log="$OUT/$name/maestro.log"
   mkdir -p "$dir"
   note "$name: running (log: $log)"
@@ -131,9 +136,14 @@ run_group() {
   TOTAL=0; PASSED=0; FAILED_NAMES=""
   if [ -f "$report" ]; then
     TOTAL="$(grep -ao '<testcase ' "$report" | wc -l | tr -d ' ')"
-    local bad; bad="$(grep -aoE '<testcase [^>]*status="(ERROR|FAILURE|FAILED)"' "$report" | wc -l | tr -d ' ')"
-    PASSED=$((TOTAL - bad))
+    PASSED="$(grep -aoE '<testcase [^>]*status="SUCCESS"' "$report" | wc -l | tr -d ' ')"
     FAILED_NAMES="$(grep -aE '^\[Failed\]' "$log" | sed -E 's/^\[Failed\] ([^ ]+).*/\1/' | tr '\n' ' ')"
+  fi
+  if [ "$TOTAL" -ne "$expected" ]; then
+    FAILED_NAMES="${FAILED_NAMES}($name: Maestro ran $TOTAL of the $expected flows, see $log) "
+    PASSED=0; TOTAL="$expected"
+  elif [ "$PASSED" -ne "$TOTAL" ] && [ -z "$FAILED_NAMES" ]; then
+    FAILED_NAMES="($name: $((TOTAL - PASSED)) flow(s) did not end in SUCCESS, see $report) "
   fi
   # No report, or Maestro failed without naming a flow: the group did not pass.
   if [ $code -ne 0 ] && [ "$PASSED" = "$TOTAL" ]; then
@@ -160,15 +170,19 @@ find_adb() {
   PATH="$(dirname "$ADB"):$PATH"; export PATH
 }
 
-DEVICE=""; prev_ime=""; prev_airplane=""
+DEVICE=""; prev_ime=""; prev_airplane=""; prev_ime_enabled=""
 # MSYS_NO_PATHCONV: Git Bash would turn /sdcard/… and /proc/… into Windows paths.
 adbs() { MSYS_NO_PATHCONV=1 "$ADB" -s "$DEVICE" shell "$@" 2>/dev/null | tr -d '\r'; }
 
 restore_device() {
   [ -n "$DEVICE" ] || return 0
   if [ -n "$prev_ime" ] && [ "$prev_ime" != "null" ]; then adbs ime set "$prev_ime" >/dev/null; fi
-  if [ "$prev_airplane" = "0" ]; then adbs cmd connectivity airplane-mode disable >/dev/null; fi
-  prev_ime=""; prev_airplane=""
+  # The Yigly keyboard was switched on in the keyboard list by this run: switch it off again.
+  if [ "$prev_ime_enabled" = "0" ] && [ "$prev_ime" != "$IME_ID" ]; then adbs ime disable "$IME_ID" >/dev/null; fi
+  # Airplane mode goes off again unless it was on before the run ("1"; an emulator that never had
+  # the setting answers "null", which means off).
+  if [ -n "$prev_airplane" ] && [ "$prev_airplane" != "1" ]; then adbs cmd connectivity airplane-mode disable >/dev/null; fi
+  prev_ime=""; prev_airplane=""; prev_ime_enabled=""
 }
 
 # A busy emulator shows "… isn't responding" over everything. Its Wait button (android:id/aerr_wait)
@@ -265,23 +279,39 @@ run_android() {
   fi
 
   prev_ime="$(adbs settings get secure default_input_method)"
+  if adbs ime list -s | grep -qxF "$IME_ID"; then prev_ime_enabled=1; else prev_ime_enabled=0; fi
   prev_airplane="$(adbs settings get global airplane_mode_on)"
   if [ "${MAESTRO_SMOKE_KEEP_NETWORK:-0}" != "1" ]; then
     note "android: airplane mode on for the run (no network: nothing can reach production or Firebase)"
     adbs cmd connectivity airplane-mode enable >/dev/null
+    # Never run online by accident: if the switch did not take, or a network is still up (Android
+    # keeps Wi-Fi on in airplane mode once someone switched it on there), nothing runs.
+    local offline=0 i
+    for i in $(seq 1 10); do
+      if [ "$(adbs settings get global airplane_mode_on)" = "1" ] \
+         && adbs dumpsys connectivity | grep -q '^Active default network: none'; then offline=1; break; fi
+      sleep 1
+    done
+    if [ $offline -ne 1 ]; then
+      restore_device
+      android_result="NOT run (could not take $DEVICE offline with airplane mode; MAESTRO_SMOKE_KEEP_NETWORK=1 runs with the network on)"
+      not_run=1; DEVICE=""; return
+    fi
   else
     prev_airplane=""
   fi
 
-  local passed=0 total=0 names=""
-  if [ "$(count_flows "$HERE/android" android "$TAGS")" -gt 0 ]; then
-    run_group android "web,keyboard" --udid "$DEVICE"
+  local passed=0 total=0 names="" n
+  n="$(count_flows "$HERE/android" android "$TAGS")"
+  if [ "$n" -gt 0 ]; then
+    run_group android "web,keyboard" "$n" --udid "$DEVICE"
     passed=$((passed + PASSED)); total=$((total + TOTAL)); names="$names$FAILED_NAMES"
   fi
-  if [ "$(count_flows "$HERE/android" keyboard "$TAGS")" -gt 0 ]; then
+  n="$(count_flows "$HERE/android" keyboard "$TAGS")"
+  if [ "$n" -gt 0 ]; then
     dismiss_not_responding
     if prep_keyboard; then
-      run_group keyboard "web,android" --udid "$DEVICE"
+      run_group keyboard "web,android" "$n" --udid "$DEVICE"
       passed=$((passed + PASSED)); total=$((total + TOTAL)); names="$names$FAILED_NAMES"
     else
       total=$((total + 1)); names="${names}keyboard-not-selected "
@@ -319,7 +349,8 @@ web_build_stamp() {
 }
 
 run_web() {
-  if [ "$(count_flows "$HERE/web" web "$TAGS")" -eq 0 ]; then
+  local n_web; n_web="$(count_flows "$HERE/web" web "$TAGS")"
+  if [ "$n_web" -eq 0 ]; then
     web_result="NOT run (no web flow has the tag: $TAGS)"; not_run=1; return
   fi
   if ! command -v node >/dev/null 2>&1; then web_result="NOT run (node is not installed)"; not_run=1; return; fi
@@ -360,7 +391,7 @@ run_web() {
   done
   note "web: local server at $base"
 
-  run_group web "android,keyboard" -p web --headless --screen-size 1366x900 -e "BASE_URL=$base"
+  run_group web "android,keyboard" "$n_web" -p web --headless --screen-size 1366x900 -e "BASE_URL=$base"
   stop_server
   if [ "$TOTAL" -eq 0 ]; then
     web_result="0/0"; failed=1; failures="$failures $FAILED_NAMES"
@@ -405,6 +436,11 @@ if [ $ran_something -eq 0 ]; then
   [ "${MAESTRO_SMOKE_STRICT:-0}" = "1" ] && exit 3
   exit 0
 fi
+# PASS only when every part that was asked for ran: one side passing must not read as a pass of both.
+if [ $not_run -eq 1 ]; then
+  say "Maestro $label: PARTIAL — $SHA —$parts"
+  [ "${MAESTRO_SMOKE_STRICT:-0}" = "1" ] && exit 3
+  exit 0
+fi
 say "Maestro $label: PASS — $SHA —$parts"
-if [ $not_run -eq 1 ] && [ "${MAESTRO_SMOKE_STRICT:-0}" = "1" ]; then exit 3; fi
 exit 0

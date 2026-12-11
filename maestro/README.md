@@ -17,12 +17,17 @@ It ends with one line to paste under **Testing** in the pull request:
 Maestro smoke: PASS — 3f9c0a1b2c3d — android:9 web:6
 ```
 
-`FAIL` lists the flows that failed and the folder with screenshots and logs. When something could
-not run (no emulator, no APK, no `node_modules`) the line says `NOT run (reason)` for that part.
+`PASS` only when every part that was asked for ran and every flow passed. `FAIL` lists the flows
+that failed (or a group where Maestro ran fewer flows than the folder holds) and the folder with
+screenshots and logs. When a part could not run (no emulator, no APK, no `node_modules`, airplane
+mode did not switch on) the line says `NOT run (reason)` for that part and starts with `PARTIAL`
+(the other part passed) or `NOT RUN` (nothing ran) instead of `PASS`. Only a `PASS` line goes under
+**Testing** as proof; `MAESTRO_SMOKE_STRICT=1` makes `PARTIAL` and `NOT RUN` exit with 3.
 
 ## What it never does
 
-- **No production.** The emulator is put in airplane mode for the run (and put back after). The
+- **No production.** The emulator is put in airplane mode for the run (and put back after); if
+  the switch does not take, the Android part does not run. The
   website is a local `next start` built with fake Firebase keys and
   `NEXT_PUBLIC_API_BASE_URL=http://127.0.0.1:9`, an address nobody listens on. Without that last
   setting a local build calls the production API: keep it.
@@ -78,6 +83,7 @@ git-ignored, and must not be attached to a PR when the emulator holds a real acc
 ```
 maestro/
   run-smoke.sh     the runner (finds Maestro, checks the emulator and the APK, starts and stops the web server)
+  tests/           tests of the runner with a fake maestro and adb: bash maestro/tests/run-smoke.test.sh
   config.yaml      which folders hold flows
   android/         app flows (tag android) and keyboard flows (tag keyboard)
   web/             website flows (tag web)
@@ -144,8 +150,9 @@ Every flow has one platform tag and one or more of:
   `scrollUntilVisible` first. Scrolling a long page is slow (the whole home page takes about a
   minute), so check footers on a short page.
 - **Keyboard:** each key carries its own label as content description (`h`, `བ`, `◌ོ`, `་`, `space`,
-  `⌫`, `ABC`, `བོད`, `wylie`, `return`). `Keyboard settings` exists only on the Yigly keyboard: wait
-  for it to prove that ours is the one showing.
+  `⌫`, `ABC`, `བོད`, `wylie`, `return`). `Yigly assistant` (first button of the top row) exists only
+  on the Yigly keyboard: wait for it to prove that ours is the one showing. (`Keyboard settings` is
+  replaced by word suggestions once the field has text, so it is not a reliable marker.)
 
 ### Things that will bite you
 
@@ -154,7 +161,8 @@ Every flow has one platform tag and one or more of:
   the app. Keyboard flows therefore have no `launchApp`: the runner clears the app, selects the
   keyboard with `adb shell ime set` and opens the debug-only test field (`DemoFieldActivity`), and
   the flows only tap. To run one keyboard flow by hand:
-  `bash maestro/run-smoke.sh prep-keyboard && maestro test maestro/android/20-keyboard-english.yaml`.
+  `bash maestro/run-smoke.sh prep-keyboard && maestro test maestro/android/20-keyboard-english.yaml`
+  (with the telemetry variables above set in your shell; `prep-keyboard` leaves the network on).
 - **`inputText` is not our keyboard.** For Tibetan (any non-ASCII text) Maestro switches to its own
   input method; for ASCII it injects key events. Use it to put text in a field (app flows), never to
   test the keyboard: keyboard flows tap keys.
@@ -180,7 +188,8 @@ Picture comparison (`assertScreenshot`) is not part of smoke: see the verdict in
 cloud ones). It also opens a local viewer on `http://127.0.0.1:9999`. To register it:
 
 ```bash
-claude mcp add maestro -e MAESTRO_CLI_NO_ANALYTICS=1 -e MAESTRO_DISABLE_UPDATE_CHECK=1 -- "$HOME/maestro/bin/maestro" mcp
+claude mcp add maestro -e MAESTRO_CLI_NO_ANALYTICS=1 -e MAESTRO_DISABLE_UPDATE_CHECK=1 \
+  -e MAESTRO_CLI_ANALYSIS_NOTIFICATION_DISABLED=true -e SE_AVOID_STATS=true -- "$HOME/maestro/bin/maestro" mcp
 ```
 
 (on Windows outside Git Bash: `C:\Users\<you>\maestro\bin\maestro.bat`).
