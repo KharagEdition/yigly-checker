@@ -10,7 +10,10 @@
   CJK / Hangul fonts, no web font.
 - hreflang between the four languages, the English equivalent and `x-default` (English), in the
   pages and the sitemap. The keyboard pages have no English alternate until `/tibetan-keyboard` exists.
-- `intlLanguagesForEnglishPath()` for English pages to emit the same set (not wired yet).
+- The English pages answer: `/`, `/tibetan-grammar-checker` and `/translate/{japanese,chinese,korean}-to-tibetan`
+  emit the same set (`intlLanguagesForEnglishPath()`), in the page and the sitemap. hreflang only
+  counts when both pages name each other.
+- `<html lang>` is set to the page's language in the browser (`HtmlLang`); the served HTML still says `en`.
 - Copy written by AI: needs a native review per language.
 
 ## 2026-12-11 — Phase 3: translator pages for 20 languages, and English writing tool pages
