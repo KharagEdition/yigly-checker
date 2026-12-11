@@ -1219,6 +1219,9 @@ export class Controller {
     if (!place.intersect(fieldRect, area)) return { pill: null, marks: [], card: null, dark: this.dark };
     // The selection popup stays while focus is elsewhere on the page (only ✕ and Escape close it).
     const assist = this.assist.view(area);
+    // The selection popup needs the bundled Tibetan font as much as the card: without it Tibetan
+    // UI text or a Tibetan selection falls back to a tiny system font.
+    if (assist.popup && (getLang() === "bo" || isTibetan(this.field.adapter.getText()))) this.loadTibetanFont();
     if (!this.active) return { pill: null, marks: [], card: null, dark: this.dark, assist, boFace: this.boFace };
     const s = this.session.state;
 
@@ -1288,18 +1291,20 @@ export class Controller {
         added: this.added?.word ?? null,
       };
       // The bundled Tibetan font, loaded the first time a card shows Tibetan (plan §8).
-      if (all.some((c) => isTibetan(c.word.before + c.word.after + c.explanation)) || getLang() === "bo") {
-        if (!this.boFace) {
-          void ensureTibetanFont(this.opts.ask, this.doc).then((family) => {
-            if (family && family !== this.boFace) {
-              this.boFace = family;
-              this.schedule();
-            }
-          });
-        }
-      }
+      if (all.some((c) => isTibetan(c.word.before + c.word.after + c.explanation)) || getLang() === "bo") this.loadTibetanFont();
     }
     return { pill, marks: markBoxes, card, dark: this.dark, boFace: this.boFace, assist };
+  }
+
+  /** Loads the bundled Tibetan font once per page (font.ts caches it) and redraws with it. */
+  private loadTibetanFont(): void {
+    if (this.boFace) return;
+    void ensureTibetanFont(this.opts.ask, this.doc).then((family) => {
+      if (family && family !== this.boFace) {
+        this.boFace = family;
+        this.schedule();
+      }
+    });
   }
 
   private focusCard = false;
