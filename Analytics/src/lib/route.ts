@@ -6,6 +6,7 @@
 export const SCREENS = [
   { id: "overview", label: "Overview" },
   { id: "funnel", label: "Funnel" },
+  { id: "sources", label: "Where visitors come from" },
   { id: "retention", label: "Retention & churn" },
   { id: "users", label: "Users" },
   { id: "rules", label: "Rules vs AI" },

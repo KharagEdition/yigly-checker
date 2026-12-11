@@ -17,6 +17,8 @@ import {
   type UserDetail,
   type UserSearch,
   type UserTimeline,
+  type VisitChannel,
+  type VisitSources,
 } from "../../../shared/analytics-contract";
 import type { ApiClient } from "./client";
 
@@ -44,6 +46,13 @@ export interface DataProvider {
   usage(): Promise<AnalyticsResponse<Usage>>;
   errors(): Promise<AnalyticsResponse<Errors>>;
   payments(): Promise<AnalyticsResponse<Payments>>;
+  visitSources(filters: VisitFilters): Promise<AnalyticsResponse<VisitSources>>;
+}
+
+/** Filters of the "Where visitors come from" screen. Missing = the server default (28 days, all channels). */
+export interface VisitFilters {
+  days?: 7 | 28 | 90;
+  channel?: VisitChannel;
 }
 
 /** Only the filter keys the contract knows go on the wire (the API refuses unknown ones with 422). */
@@ -70,6 +79,7 @@ export function apiProvider(client: ApiClient): DataProvider {
     usage: () => client.get<Usage>(P.usage),
     errors: () => client.get<Errors>(P.errors),
     payments: () => client.get<Payments>(P.payments),
+    visitSources: (f) => client.get<VisitSources>(P.visitSources, {}, { days: f.days ? String(f.days) : undefined, channel: f.channel }),
   };
 }
 
@@ -77,5 +87,5 @@ export function apiProvider(client: ApiClient): DataProvider {
 export function pendingProvider(): DataProvider {
   const fail = () => Promise.reject(new Error("Sign-in is still loading."));
   return { kind: "api", me: fail, overview: fail, funnel: fail, users: fail, user: fail, userTimeline: fail, revealText: fail,
-    retention: fail, health: fail, rulesVsAi: fail, whoWhere: fail, bots: fail, usage: fail, errors: fail, payments: fail };
+    retention: fail, health: fail, rulesVsAi: fail, whoWhere: fail, bots: fail, usage: fail, errors: fail, payments: fail, visitSources: fail };
 }

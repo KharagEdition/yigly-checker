@@ -21,6 +21,7 @@ Yigly's own Mixpanel-style dashboard (plan [`docs/analytics/ANALYTICS-PLAN.md`](
 |---|---|
 | Overview: KPI row (vs previous 7 days, sparklines), attention list, checks per day | built |
 | Funnel: visit → paid, filters (platform, IP country, source, sign-up week) in the URL, A/B verdicts | built |
+| Where visitors come from: website visits by channel (search, AI assistants, social, campaign, other sites, direct) with a daily trend, top sources, top landing pages and utm campaigns; per row how many visits used the free try, hit its limit, started sign-up or chose a sign-in method. Period and channel in the URL. A visit is never linked to a later sign-in (the website starts new ids at sign-in) | built |
 | Users: search (sent as a POST body and kept out of the URL, since it is often an email), per-user page with words, checks, health reasons, stated profile vs IP country, IP/location history, risk flags, feedback, paged timeline | built |
 | "View text" on a check (owner/admin only): asks for a reason, the backend logs the read; text is kept only in the open dialog | built |
 | Retention & churn: weekly cohort heatmap (average uses only cohorts old enough), at-risk list with each point lost explained | built |

@@ -8,7 +8,7 @@
  *   POST /users/search, GET /users/:uid, GET /users/:uid/timeline — one user's drill-down (users.router.ts)
  *   POST /users/:uid/texts/:requestId/reveal — one user's decrypted text; owner/admin, reason required, audited
  *   GET  /overview, /funnel, /retention, /health, /rules-vs-ai, /who-where, /bots, /usage, /errors,
- *        /payments — the dashboard screens (screens.router.ts)
+ *        /payments, /visit-sources — the dashboard screens (screens.router.ts)
  *
  * Limits (on top of the /v1 per-IP limit): 10 bad tokens (401) per minute per IP, 60 requests per
  * minute per staff account, 20 text reads per hour per staff account. Counted in Redis when it is

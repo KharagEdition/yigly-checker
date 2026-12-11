@@ -208,3 +208,22 @@ describe('user drill-down through the app', () => {
     expect(timeline.status).toBe(422);
   });
 });
+
+describe('where visitors come from through the app', () => {
+  it('is staff only: 401 without a token or with the admin key, 403 for a signed-in non-staff user', async () => {
+    const ip = nextIp();
+    expect((await request(app).get(`${BASE}/visit-sources`).set('X-Forwarded-For', ip)).status).toBe(401);
+    expect((await request(app).get(`${BASE}/visit-sources`).set('X-Forwarded-For', ip).set('X-Admin-Key', 'x'.repeat(40))).status).toBe(401);
+    const user = await request(app).get(`${BASE}/visit-sources?days=7`).set('X-Forwarded-For', ip).set('Authorization', 'Bearer tok-u1');
+    expect(user.status).toBe(403);
+  });
+
+  it('staff reach it (503 here: no BigQuery in tests); a bad channel is refused first', async () => {
+    const ip = nextIp();
+    const ok = await request(app).get(`${BASE}/visit-sources?days=28&channel=search`).set('X-Forwarded-For', ip).set('Authorization', 'Bearer tok-a1');
+    expect(ok.status).toBe(503);
+    expect(ok.body.error.code).toBe('ANALYTICS_UNAVAILABLE');
+    const bad = await request(app).get(`${BASE}/visit-sources?channel=search%27%20OR%201%3D1`).set('X-Forwarded-For', ip).set('Authorization', 'Bearer tok-a1');
+    expect(bad.status).toBe(422);
+  });
+});
