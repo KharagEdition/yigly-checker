@@ -11,6 +11,7 @@ import type { Request, Response } from 'express';
 import { analytics, type EventRow } from '../../src/analytics/analytics.service';
 import { MAX_ENTRIES, repeatKeys, TTL_MS } from '../../src/analytics/repeat-keys';
 import { apiRequestEvents } from '../../src/middleware/analytics.middleware';
+import { MAX_ENTRIES as IDEMPOTENCY_MAX_ENTRIES, TTL_MS as IDEMPOTENCY_TTL_MS } from '../../src/utils/idempotency';
 
 const written: EventRow[] = [];
 const fakeSink = { write: jest.fn(async (rows: EventRow[]) => void written.push(...rows)), ensureTable: jest.fn() };
@@ -63,6 +64,20 @@ describe('repeatKeys.observe', () => {
   it('stays bounded', () => {
     for (let i = 0; i < MAX_ENTRIES + 50; i++) repeatKeys.observe('tone', `key-${String(i).padStart(8, '0')}`, 0);
     expect(repeatKeys._sizeForTests()).toBeLessThanOrEqual(MAX_ENTRIES);
+  });
+
+  it('does not remember a task built from an unknown, long or odd path (entries stay small)', () => {
+    const key = randomUUID();
+    expect(repeatKeys.observe(`try_${'a'.repeat(5000)}`, key, 0)).toBeNull();
+    expect(repeatKeys.observe('try_<script>', key, 0)).toBeNull();
+    expect(repeatKeys._sizeForTests()).toBe(0);
+    expect(repeatKeys.observe('try_grammar', key, 0)).toBe(false);
+    expect(repeatKeys._sizeForTests()).toBe(1);
+  });
+
+  it('uses the charge-once window and cap, so the two cannot drift apart', () => {
+    expect(TTL_MS).toBe(IDEMPOTENCY_TTL_MS);
+    expect(MAX_ENTRIES).toBe(IDEMPOTENCY_MAX_ENTRIES);
   });
 });
 
