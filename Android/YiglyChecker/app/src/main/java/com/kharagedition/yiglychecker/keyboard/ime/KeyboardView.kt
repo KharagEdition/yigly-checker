@@ -746,9 +746,11 @@ private fun KeyButton(key: KeySpec, model: KeyboardModel, rootCoordinates: Layou
             .pointerInput(key.id) {
                 pressed = false
                 awaitEachGesture {
+
+                    val down = awaitFirstDown(requireUnconsumed = false)
+                    // After the touch: this block has been waiting since the last one, maybe before Shift.
                     @Suppress("NAME_SHADOWING")
                     val key = currentKey
-                    val down = awaitFirstDown(requireUnconsumed = false)
                     down.consume()
                     pressed = true
                     model.keyDown(key)
