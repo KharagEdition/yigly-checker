@@ -142,7 +142,7 @@ class KeyboardModel(private val engine: TypingEngine, private val settings: Keyb
     var numberPad by mutableStateOf<NumberPad?>(null); private set
     /**
      * The pad shows ༡༢༣. Each new field opens on Tibetan digits when the keyboard is Tibetan and the
-     * field allows them ([NumberPad.opensOnTibetanDigits]); the pad's 123 ⇄ ༡༢༣ key changes it for
+     * field types them ([NumberPad.opensOnTibetanDigits]), a PIN on 123; the pad's 123 ⇄ ༡༢༣ key changes it for
      * that field only.
      */
     var padTibetanDigits by mutableStateOf(false); private set

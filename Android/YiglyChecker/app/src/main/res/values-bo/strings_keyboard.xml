@@ -120,4 +120,7 @@
     <string name="kb_cd_move_up">གོང་དུ་སྤོ།</string>
     <string name="kb_cd_move_down">འོག་ཏུ་སྤོ།</string>
     <string name="kb_cd_emoji">Emoji</string>
+    <!-- TalkBack: the number pad's ༡༢༣ / 123 key -->
+    <string name="kb_digits_to_tibetan">བོད་ཀྱི་གྲངས་ཡིག་ལ་བརྗེ།</string>
+    <string name="kb_digits_to_ascii">1 2 3 ལ་བརྗེ།</string>
 </resources>

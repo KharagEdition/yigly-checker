@@ -101,6 +101,7 @@ import com.kharagedition.yiglychecker.keyboard.core.TypingEngine
 import com.kharagedition.yiglychecker.keyboard.layout.KeyRows
 import com.kharagedition.yiglychecker.keyboard.layout.KeySpec
 import com.kharagedition.yiglychecker.keyboard.layout.KeyStyle
+import com.kharagedition.yiglychecker.keyboard.layout.NumberPadLayout
 import com.kharagedition.yiglychecker.keyboard.layout.SplitLayout
 import com.kharagedition.yiglychecker.keyboard.layout.TibetanLayout
 import com.kharagedition.yiglychecker.keyboard.core.LongPressAlternates
@@ -736,6 +737,13 @@ private fun KeyButton(key: KeySpec, model: KeyboardModel, rootCoordinates: Layou
         key.style == KeyStyle.FUNCTION -> if (pressed) colors.characterKey else colors.functionKey
         else -> if (pressed) colors.yigly.copy(alpha = 0.7f) else colors.yigly
     }
+    /** What TalkBack says: the globe drawn on the key to English and ༡༢༣ say nothing to an English voice. */
+    val spoken = when {
+        key.action == KeyAction.SwitchScript && title == TibetanLayout.SWITCH_LABEL -> "ABC"
+        key.action == KeyAction.ToggleDigits ->
+            stringResource(if (title == NumberPadLayout.TO_TIBETAN_LABEL) R.string.kb_digits_to_tibetan else R.string.kb_digits_to_ascii)
+        else -> title
+    }
     val press = model.press
     /**
      * The key as it is now, not as it was when the gesture block started: a key keeps its id when
@@ -830,8 +838,7 @@ private fun KeyButton(key: KeySpec, model: KeyboardModel, rootCoordinates: Layou
                 }
             }
             .semantics {
-                // The globe drawn on the key to English says nothing to TalkBack.
-                contentDescription = if (title == TibetanLayout.SWITCH_LABEL && key.action == KeyAction.SwitchScript) "ABC" else title
+                contentDescription = spoken
                 role = Role.Button
                 // TalkBack can't hold and slide, so the choices of the hold strip are actions.
                 customActions = model.alternates(key).map { alternate ->
