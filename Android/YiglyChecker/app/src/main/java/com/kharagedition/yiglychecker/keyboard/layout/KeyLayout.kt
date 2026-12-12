@@ -146,10 +146,17 @@ object TibetanLayout {
 
     private fun keys(items: String, width: Double = 1.0, prefix: String) = keys(items.split(" "), width, prefix)
 
+    /**
+     * The same, with the place in the row as the id, so a key is the same key on the letters and the
+     * upper letters: a finger that is on it while Shift goes off still types (two-thumb typing).
+     */
+    private fun placed(items: String, width: Double = 1.0, prefix: String) =
+        keys(items, width, prefix).mapIndexed { i, key -> key.copy(id = "$prefix$i") }
+
     fun rows(page: KeyboardPage, shifted: Boolean, showGlobe: Boolean, returnLabel: String): KeyRows = when (page) {
         KeyboardPage.LETTERS ->
-            if (shifted) letterPage("྄ ཝ ཻ ྲ ཐ ྱ ྭ ྀ ཽ ཕ", "ཨ ཤ ཌ ཋ ཊ ཿ ཇ ཁ ླ", "ཞ ཥ ཆ ཚ བ ཎ ཾ", "u", showGlobe, returnLabel)
-            else letterPage("྄ ཉ ེ ར ཏ ཡ ུ ི ོ པ", "འ ས ད ང ག ཧ ཇ ཀ ལ", "ཟ ཛ ཅ ཙ བ ན མ", "l", showGlobe, returnLabel)
+            if (shifted) letterPage("྄ ཝ ཻ ྲ ཐ ྱ ྭ ྀ ཽ ཕ", "ཨ ཤ ཌ ཋ ཊ ཿ ཇ ཁ ླ", "ཞ ཥ ཆ ཚ བ ཎ ཾ", showGlobe, returnLabel)
+            else letterPage("྄ ཉ ེ ར ཏ ཡ ུ ི ོ པ", "འ ས ད ང ག ཧ ཇ ཀ ལ", "ཟ ཛ ཅ ཙ བ ན མ", showGlobe, returnLabel)
         KeyboardPage.NUMBERS -> symbolPage(
             "༡ ༢ ༣ ༤ ༥ ༦ ༧ ༨ ༩ ༠", "- / : ; ༼ ༽ $ ༕ @ ”",
             KeySpec("#+=", KeyAction.Page(KeyboardPage.SYMBOLS), 1.44, KeyStyle.FUNCTION, id = "page:symbols"),
@@ -163,12 +170,12 @@ object TibetanLayout {
     }
 
     private fun letterPage(
-        first: String, second: String, third: String, id: String, showGlobe: Boolean, returnLabel: String
+        first: String, second: String, third: String, showGlobe: Boolean, returnLabel: String
     ): KeyRows = listOf(
-        keys(first, prefix = "${id}1:"),
-        keys(second, prefix = "${id}2:"),
+        placed(first, prefix = "t1:"),
+        placed(second, prefix = "t2:"),
         listOf(KeySpec("⇧", KeyAction.Shift, EDGE, KeyStyle.FUNCTION)) +
-            keys(third, LETTER, "${id}3:") +
+            placed(third, LETTER, "t3:") +
             listOf(KeySpec("⌫", KeyAction.Backspace, EDGE, KeyStyle.FUNCTION)),
         listOf(KeySpec("༡༢༣", KeyAction.Page(KeyboardPage.NUMBERS), 1.35, KeyStyle.FUNCTION)) +
             switchKeys(showGlobe, 1.0) +

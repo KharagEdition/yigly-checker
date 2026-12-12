@@ -69,7 +69,7 @@ Tibetan has no case: `uppercase()` / `textCase(.uppercase)` leave it as is, whic
 | Sheet top corners | 18 | Android `AssistantSheet`; iOS uses the system sheet |
 | Chip | capsule | both |
 | Key corner (keyboard) | 6 | both |
-| Min touch target | 48 dp / 44 pt | both |
+| Min touch target | 48 dp / 44 pt | both; not the keyboard's own bar, whose icons are 28 wide so the suggestions have room (owner's decision, 2026-12-12) |
 
 ## 4. Components (same name, same look)
 

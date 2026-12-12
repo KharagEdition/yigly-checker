@@ -58,6 +58,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -343,7 +344,10 @@ fun KeyboardSetupScreen(onBackClick: () -> Unit, onThemeClick: () -> Unit = {}) 
                         }
                     }
                     if (landscapeLayout.isSplit) {
-                        PercentSlider(stringResource(R.string.kb_setting_split_gap), splitGap, SplitGap.MIN, SplitGap.MAX, SplitGap.STEP,
+                        // With the number pad the middle is never narrower than the pad, so the slider
+                        // starts there; a smaller gap chosen for the plain split is kept.
+                        val min = if (landscapeLayout == LandscapeLayout.SPLIT_NUMBERS) SplitLayout.MIN_PAD_PERCENT else SplitGap.MIN
+                        PercentSlider(stringResource(R.string.kb_setting_split_gap), splitGap.coerceAtLeast(min), min, SplitGap.MAX, SplitGap.STEP,
                             onChange = { splitGap = it }, onDone = { settings.splitGap = splitGap })
                     }
                     LandscapePreview(landscapeLayout, splitGap, colorTheme.tokens(MaterialTheme.colorScheme.background.luminance() < 0.5f))
@@ -489,17 +493,20 @@ private fun LandscapePreview(layout: LandscapeLayout, splitGap: Int, tokens: Key
 /** A slider in whole percents with its value on the right; saved when the finger lifts. */
 @Composable
 private fun PercentSlider(title: String, value: Int, min: Int, max: Int, step: Int, onChange: (Int) -> Unit, onDone: () -> Unit) {
+    val percent = stringResource(R.string.kb_percent, value)
     Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(title, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
-            Text(stringResource(R.string.kb_percent, value), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(percent, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         Slider(
             value = value.toFloat(),
             onValueChange = { onChange(((it - min) / step).roundToInt() * step + min) },
             onValueChangeFinished = onDone,
             valueRange = min.toFloat()..max.toFloat(),
-            steps = (max - min) / step - 1
+            steps = (max - min) / step - 1,
+            // Read as "Space between the halves, 16%", not as a place in the range.
+            modifier = Modifier.semantics { contentDescription = title; stateDescription = percent }
         )
     }
 }

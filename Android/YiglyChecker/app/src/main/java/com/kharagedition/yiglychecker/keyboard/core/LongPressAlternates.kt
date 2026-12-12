@@ -150,9 +150,17 @@ class AlternatesStrip(
     /** The cell under [x]; past either end, the end cell. */
     fun index(atX: Double): Int = clampedIndex(atX, originX, cellWidth, count)
 
-    /** The cell to insert on release, or null when the finger has slid more than [cancelDistance] below the key. */
-    fun selection(atX: Double, belowKeyBottomBy: Double, cancelDistance: Double): Int? =
-        if (belowKeyBottomBy > cancelDistance) null else index(atX)
+    /**
+     * The cell to insert on release, or null when the finger has slid more than [cancelDistance] below
+     * the key. Until the finger has moved half a cell from [startX], where it was when the strip
+     * opened, the cell is [initialIndex]: a key wider than a cell (the ་ bar) is often held off its
+     * centre, and a trembling finger must not pick the neighbour.
+     */
+    fun selection(atX: Double, belowKeyBottomBy: Double, cancelDistance: Double, startX: Double? = null): Int? = when {
+        belowKeyBottomBy > cancelDistance -> null
+        startX != null && Math.abs(atX - startX) < cellWidth / 2 -> initialIndex
+        else -> index(atX)
+    }
 
     private companion object {
         fun clampedIndex(x: Double, origin: Double, cell: Double, count: Int): Int {

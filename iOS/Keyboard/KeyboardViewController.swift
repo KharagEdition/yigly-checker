@@ -391,9 +391,12 @@ final class ProxyDocument: TextDocument {
     var textAfterCursor: String { proxy.documentContextAfterInput ?? "" }
     /// iOS gives nil both at the start of the text and when it has no answer. It has no answer when
     /// the field holds text but neither side of the cursor is given.
-    var knowsTextBeforeCursor: Bool {
-        proxy.documentContextBeforeInput != nil || !proxy.hasText || !textAfterCursor.isEmpty
+    var isEmptyBeforeCursor: Bool {
+        if let before = proxy.documentContextBeforeInput { return before.isEmpty }
+        return !proxy.hasText || !textAfterCursor.isEmpty
     }
+
+    var hasSelection: Bool { !(proxy.selectedText ?? "").isEmpty }
 
     func moveCursor(by offset: Int) { proxy.adjustTextPosition(byCharacterOffset: offset) }
     func deleteBackward() { proxy.deleteBackward() }

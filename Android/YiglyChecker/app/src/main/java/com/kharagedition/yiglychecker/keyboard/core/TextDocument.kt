@@ -14,10 +14,15 @@ interface TextDocument {
     val textBeforeCursor: String
     val textAfterCursor: String
     /**
-     * False when the app did not say what is before the cursor (the field is not connected yet, or
-     * it did not answer in time): [textBeforeCursor] is then "" although the field may hold text.
+     * The app said that nothing is before the cursor. False when there is text, and when the app gave
+     * no answer (the field is not connected yet, or it did not answer in time): [textBeforeCursor] is
+     * then "" although the field may hold text. One question with one answer, never "did you answer?"
+     * next to an earlier "": an app that was busy for the first and quick for the second would pass
+     * for an empty field.
      */
-    val knowsTextBeforeCursor: Boolean get() = true
+    val isEmptyBeforeCursor: Boolean get() = textBeforeCursor.isEmpty()
+    /** Text is selected: the next [deleteBackward] removes it and nothing before it. */
+    val hasSelection: Boolean get() = false
     fun moveCursor(offset: Int)
     fun deleteBackward()
     fun insertText(text: String)

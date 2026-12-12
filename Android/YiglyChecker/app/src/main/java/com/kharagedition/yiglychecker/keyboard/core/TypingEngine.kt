@@ -110,7 +110,12 @@ class TypingEngine(
                 shift = Shift.OFF
                 settings.putString(KeyboardSettings.Key.SCRIPT, script.raw)
             }
-            KeyAction.ToggleWylie -> {
+            KeyAction.ToggleWylie -> if (wylie && page != KeyboardPage.LETTERS) {
+                // "wylie" chosen on the numbers page while Wylie is on already: its letters, not the
+                // Tibetan ones.
+                page = KeyboardPage.LETTERS
+                shift = Shift.OFF
+            } else {
                 commitWylie()
                 wylie = !wylie
                 page = KeyboardPage.LETTERS
@@ -188,6 +193,12 @@ class TypingEngine(
     /** The syllable before the cursor is complete: autocorrect it if that's on and the engine is sure, then learn it. */
     private fun commitTibetanSyllable(doc: TextDocument, separator: String) {
         val before = doc.textBeforeCursor
+        if (before.endsWith(TibetanScript.HALANTA)) {
+            // ྄ is still there: a Sanskrit final (ཏ྄), or a stack left unfinished. The syllable rules
+            // know neither, so it stays exactly as typed, and is not learned.
+            doc.insertText(separator)
+            return
+        }
         val context = TibetanText.typingContext(before)
         var committed = context.currentWord
         if (autocorrectOn() && context.currentWord.isNotEmpty()) {
@@ -258,6 +269,8 @@ class TypingEngine(
         if (before.endsWith(TibetanScript.HALANTA) && TibetanScript.canStack(before.dropLast(1))) {
             val stacked = stacked(text)
             if (stacked != null) {
+                // Typing over a selection: the first delete only removes that.
+                if (doc.hasSelection) doc.deleteBackward()
                 doc.deleteBackward()
                 doc.insertText(stacked)
                 return
@@ -268,11 +281,13 @@ class TypingEngine(
 
     /**
      * A consonant in the form it takes under another letter. Long-press alternates can be several
-     * code points (གྷ = ག + ྷ): the first is stacked. Null for anything but a consonant.
+     * code points (གྷ = ག + ྷ): the first is stacked. A subjoined letter (the ྲ key) is in that form
+     * already. Null for anything else.
      */
     private fun stacked(text: String): String? {
         if (text.isEmpty()) return null
         val first = text.codePointAt(0)
+        if (TibetanScript.isSubjoined(first)) return text
         if (!TibetanScript.isConsonant(first)) return null
         val head = TibetanScript.subjoined(String(Character.toChars(first))) ?: return null
         return head + text.substring(Character.charCount(first))
@@ -281,8 +296,9 @@ class TypingEngine(
     private fun space() {
         val doc = document ?: return
         if (script == Script.TIBETAN) {
-            if (!(wylie && page == KeyboardPage.LETTERS)) {
-                // The Tibetan pages have a ་ key of their own: ␣ is a real space. It ends a syllable too.
+            if (!wylie) {
+                // The Tibetan letters have a ་ key of their own: ␣ is a real space. It ends a syllable
+                // too. With Wylie on there is no ་ key on any page, so there space still types it.
                 if (TibetanScript.isAfterSyllable(doc.textBeforeCursor)) commitTibetanSyllable(doc, " ")
                 else doc.insertText(" ")
             } else if (wylieBuffer.isNotEmpty()) {
@@ -369,12 +385,12 @@ class TypingEngine(
      * longer there (the full stop was deleted, the cursor moved into a word). It only takes back a
      * Shift it turned on itself, never the user's. When the app does not say what is before the
      * cursor, nothing changes: "no answer" is not an empty field (it put capitals inside a word when
-     * the keyboard was closed and opened again).
+     * the keyboard was closed and opened again). Never in a password, email or web address field.
      */
     private fun autoShift(doc: TextDocument, before: String) {
         if (script != Script.ENGLISH || page != KeyboardPage.LETTERS || shift == Shift.LOCKED) return
-        if (!switchOn(KeyboardSettings.Key.AUTO_CAPITALIZE)) return
-        if (before.isEmpty() && !doc.knowsTextBeforeCursor) return
+        if (!privacy.mayCapitalize || !switchOn(KeyboardSettings.Key.AUTO_CAPITALIZE)) return
+        if (before.isEmpty() && !doc.isEmptyBeforeCursor) return
         val last = before.trim { it == ' ' || it == '\t' || it == '\u00A0' }.lastOrNull()
         val sentenceStart = before.isEmpty() || before.endsWith("\n") ||
             (before.endsWith(" ") && (last == null || last == '\n' || last == '.' || last == '!' || last == '?'))
