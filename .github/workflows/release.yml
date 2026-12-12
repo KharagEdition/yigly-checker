@@ -244,7 +244,17 @@ jobs:
       mode: ${{ needs.changes.outputs.ios }}
       build: ${{ inputs.ios_build || '' }}
       whats_new: ${{ inputs.ios_whats_new || '' }}
-    secrets: inherit
+    # Only what this area uses, never every repository secret (least privilege).
+    secrets:
+      ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+      ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+      ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+      IOS_DIST_P12_BASE64: ${{ secrets.IOS_DIST_P12_BASE64 }}
+      IOS_DIST_P12_PASSWORD: ${{ secrets.IOS_DIST_P12_PASSWORD }}
+      IOS_GOOGLE_REVERSED_CLIENT_ID: ${{ secrets.IOS_GOOGLE_REVERSED_CLIENT_ID }}
+      IOS_GOOGLE_SERVICE_INFO_PLIST_BASE64: ${{ secrets.IOS_GOOGLE_SERVICE_INFO_PLIST_BASE64 }}
+      IOS_PROFILE_APP_BASE64: ${{ secrets.IOS_PROFILE_APP_BASE64 }}
+      IOS_PROFILE_KEYBOARD_BASE64: ${{ secrets.IOS_PROFILE_KEYBOARD_BASE64 }}
 
   extension:
     name: Extension
@@ -262,7 +272,9 @@ jobs:
     uses: ./.github/workflows/_extension.yml
     with:
       mode: ${{ needs.changes.outputs.extension }}
-    secrets: inherit
+    # Only what this area uses, never every repository secret (least privilege).
+    secrets:
+      CWS_SERVICE_ACCOUNT_JSON: ${{ secrets.CWS_SERVICE_ACCOUNT_JSON }}
 
   mac:
     name: Mac
@@ -275,7 +287,13 @@ jobs:
     uses: ./.github/workflows/_mac.yml
     with:
       mode: ${{ needs.changes.outputs.mac }}
-    secrets: inherit
+    # Only what this area uses, never every repository secret (least privilege).
+    secrets:
+      ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+      ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+      ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+      MAC_DEVELOPER_ID_P12_BASE64: ${{ secrets.MAC_DEVELOPER_ID_P12_BASE64 }}
+      MAC_DEVELOPER_ID_P12_PASSWORD: ${{ secrets.MAC_DEVELOPER_ID_P12_PASSWORD }}
 
   tag:
     name: Tag the release

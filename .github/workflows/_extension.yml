@@ -26,6 +26,11 @@ on:
         description: "draft or submit"
         type: string
         required: true
+    # Only the secrets this workflow reads (release.yml passes exactly these). Not required: a push
+    # without them skips with a warning; the check job fails a manual run.
+    secrets:
+      CWS_SERVICE_ACCOUNT_JSON:
+        required: false
     outputs:
       version_name:
         description: "version uploaded to the Web Store (1.<n>.0); empty when the upload was skipped, which tags nothing"

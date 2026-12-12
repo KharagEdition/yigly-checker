@@ -247,6 +247,19 @@ problems=$(
     grep -qF 'bash .github/scripts/release-tag.sh' <<<"$a" || echo "release.yml: the $j job must tag right after its build (the next version is read from the tags)"
     grep -qF 'bash .github/scripts/release-assets.sh' <<<"$a" || echo "release.yml: the $j job does not attach the file"
   done
+  # Store areas get only their own secrets, and each reusable workflow declares every secret it reads
+  # (an undeclared one is silently empty when passed explicitly).
+  for f in _ios.yml _extension.yml _mac.yml; do
+    declared=$(awk '/^  workflow_call:/ {w = 1} w && /^    secrets:/ {s = 1; next} s && /^    [a-z]/ {exit} s && /^      [A-Z0-9_]+:/ {sub(/:.*/, ""); gsub(/ /, ""); print}' "$WF/$f" | sort -u)
+    used=$(grep -oE 'secrets\.[A-Z0-9_]+' "$WF/$f" | sed 's/secrets\.//' | sort -u)
+    [ -n "$used" ] || echo "$f: reads no secret (did the names change?)"
+    missing=$(comm -23 <(printf '%s\n' "$used") <(printf '%s\n' "$declared"))
+    [ -z "$missing" ] || echo "$f: reads secrets it does not declare under workflow_call.secrets: $(echo $missing)"
+  done
+  for job in ios extension mac; do
+    awk -v j="  $job:" '$0 == j { inj = 1; next } inj && /^  [a-z_-]+:$/ { exit } inj' "$WF/release.yml" | grep -q 'secrets: inherit' \
+      && echo "release.yml: job $job passes every secret (secrets: inherit); pass only the ones its workflow declares"
+  done
   # A re-run of an old Release run skips the guard: every job that ships code checks main itself.
   for jf in _ios.yml:build _mac.yml:build _extension.yml:build _extension.yml:publish; do
     f=${jf%%:*} j=${jf#*:}

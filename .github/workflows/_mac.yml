@@ -30,6 +30,19 @@ on:
         description: "draft or publish"
         type: string
         required: true
+    # Only the secrets this workflow reads (release.yml passes exactly these). Not required: a push
+    # without them skips with a warning; the check job fails a manual run.
+    secrets:
+      ASC_ISSUER_ID:
+        required: false
+      ASC_KEY_ID:
+        required: false
+      ASC_KEY_P8:
+        required: false
+      MAC_DEVELOPER_ID_P12_BASE64:
+        required: false
+      MAC_DEVELOPER_ID_P12_PASSWORD:
+        required: false
     outputs:
       version_name:
         description: "version of the DMG built (1.<n>.0); empty after a skip, which tags nothing"

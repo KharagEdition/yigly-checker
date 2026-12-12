@@ -33,6 +33,27 @@ on:
         description: "submit only: What's New for an update (empty = languages without one get \"Bug fixes and improvements.\")"
         type: string
         default: ""
+    # Only the secrets this workflow reads (release.yml passes exactly these). Not required: a push
+    # without them skips with a warning; the check job fails a manual run.
+    secrets:
+      ASC_ISSUER_ID:
+        required: false
+      ASC_KEY_ID:
+        required: false
+      ASC_KEY_P8:
+        required: false
+      IOS_DIST_P12_BASE64:
+        required: false
+      IOS_DIST_P12_PASSWORD:
+        required: false
+      IOS_GOOGLE_REVERSED_CLIENT_ID:
+        required: false
+      IOS_GOOGLE_SERVICE_INFO_PLIST_BASE64:
+        required: false
+      IOS_PROFILE_APP_BASE64:
+        required: false
+      IOS_PROFILE_KEYBOARD_BASE64:
+        required: false
     outputs:
       version_name:
         description: "version of the build sent to TestFlight (1.<build>); empty after a submit or a skip, which tag nothing"
