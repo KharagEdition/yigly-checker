@@ -256,9 +256,16 @@ problems=$(
     missing=$(comm -23 <(printf '%s\n' "$used") <(printf '%s\n' "$declared"))
     [ -z "$missing" ] || echo "$f: reads secrets it does not declare under workflow_call.secrets: $(echo $missing)"
   done
-  for job in ios extension mac; do
-    awk -v j="  $job:" '$0 == j { inj = 1; next } inj && /^  [a-z_-]+:$/ { exit } inj' "$WF/release.yml" | grep -q 'secrets: inherit' \
+  for jf in ios:_ios.yml extension:_extension.yml mac:_mac.yml; do
+    job=${jf%%:*} f=${jf#*:}
+    block=$(awk -v j="  $job:" '$0 == j { inj = 1; next } inj && /^  [a-z_-]+:$/ { exit } inj' "$WF/release.yml")
+    if [ -z "$block" ]; then echo "release.yml: no job $job (renamed? this rule checks its secrets)"; continue; fi
+    grep -q 'secrets: inherit' <<<"$block" \
       && echo "release.yml: job $job passes every secret (secrets: inherit); pass only the ones its workflow declares"
+    declared=$(awk '/^  workflow_call:/ {w = 1} w && /^    secrets:/ {s = 1; next} s && /^    [a-z]/ {exit} s && /^      [A-Z0-9_]+:/ {sub(/:.*/, ""); gsub(/ /, ""); print}' "$WF/$f" | sort -u)
+    passed=$(awk '/^    secrets:$/ {s = 1; next} s && !/^      / {s = 0} s && /^      [A-Z0-9_]+:/ {sub(/:.*/, ""); gsub(/ /, ""); print}' <<<"$block" | sort -u)
+    missing=$(comm -23 <(printf '%s\n' "$declared") <(printf '%s\n' "$passed"))
+    [ -z "$missing" ] || echo "release.yml: job $job does not pass $(echo $missing) to $f (it would be empty there)"
   done
   # A re-run of an old Release run skips the guard: every job that ships code checks main itself.
   for jf in _ios.yml:build _mac.yml:build _extension.yml:build _extension.yml:publish; do
