@@ -1,2 +1,4 @@
 # The English dictionary is binary; never convert line endings.
 *.ygld binary
+# Key sounds (Shared/KeySounds, made by Tools/KeySounds/generate_key_sounds.py).
+*.wav binary

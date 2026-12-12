@@ -491,7 +491,7 @@ private struct KeyButton: View {
                         pressed = true
                         slid = 0
                         didSlide = false
-                        model.keyDown()
+                        model.keyDown(key)
                         if isBackspace {
                             model.tap(key)
                             model.startRepeatingBackspace()
