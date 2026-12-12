@@ -12,7 +12,10 @@ final class FieldPrivacyTests: XCTestCase {
     func testOrdinaryFieldAllowsEverything() {
         for type in [nil, "emailAddress", "username", "name", "fullStreetAddress"] {
             let p = privacy(type: type)
-            XCTAssertEqual(p, .normal, "\(type ?? "nil")")
+            // Only the automatic capital is different in an email or username field.
+            let address = type == "emailAddress" || type == "username"
+            XCTAssertEqual(p, FieldPrivacy(isPassword: false, noLearning: false, noSuggestions: false, isAddress: address),
+                           "\(type ?? "nil")")
             XCTAssertTrue(p.mayLearn && p.maySuggest && p.maySend)
         }
     }
@@ -25,13 +28,13 @@ final class FieldPrivacyTests: XCTestCase {
             XCTAssertTrue(p.isPassword, type)
             XCTAssertFalse(p.mayLearn, type)
             XCTAssertFalse(p.maySuggest, type)
-            XCTAssertFalse(p.maySend, type)
+            XCTAssertFalse(p.maySend || p.maySendOnTap, type)
         }
     }
 
     func testSecureEntryBlocksEverything() {
         let p = privacy(secure: true)
-        XCTAssertFalse(p.mayLearn || p.maySuggest || p.mayAutocorrect || p.maySend)
+        XCTAssertFalse(p.mayLearn || p.maySuggest || p.mayAutocorrect || p.maySend || p.maySendOnTap)
     }
 
     func testPasswordShownAsPlainTextIsStillAPassword() {
@@ -43,16 +46,18 @@ final class FieldPrivacyTests: XCTestCase {
         for keyboard in [4, 11] {  // .numberPad, .asciiCapableNumberPad
             let p = privacy(keyboard: keyboard)
             XCTAssertFalse(p.mayLearn)
-            XCTAssertFalse(p.maySend)
+            XCTAssertFalse(p.maySend || p.maySendOnTap)
             XCTAssertTrue(p.maySuggest)
         }
-        XCTAssertEqual(privacy(keyboard: 7), .normal, ".emailAddress keyboard is ordinary")
+        XCTAssertEqual(privacy(keyboard: 7), FieldPrivacy(isPassword: false, noLearning: false, noSuggestions: false, isAddress: true),
+                       ".emailAddress keyboard is ordinary but for the automatic capital")
     }
 
-    func testAutocorrectionOffKeepsTheBarButNeitherCorrectsLearnsNorSends() {
+    func testAutocorrectionOffKeepsTheBarAndSendsOnlyOnATap() {
         let p = privacy(noAutocorrect: true)
         XCTAssertTrue(p.maySuggest)
         XCTAssertFalse(p.mayAutocorrect || p.mayLearn || p.maySend)
+        XCTAssertTrue(p.maySendOnTap, "the user tapped an AI action")
         XCTAssertFalse(privacy(secure: true, noAutocorrect: true).maySuggest, "a password stays blank")
     }
 }
@@ -103,7 +108,7 @@ final class TypingEnginePrivacyTests: XCTestCase {
         XCTAssertEqual(engine.suggestions, [])
         XCTAssertEqual(english.suggestionCalls, 0, "the field's text is not even shown to the engine")
         engine.handle(.space)
-        XCTAssertEqual(doc.text, "Teh ", "no autocorrect")
+        XCTAssertEqual(doc.text, "teh ", "no autocorrect, and no automatic capital in a password")
 
         let (normal, normalDoc, _, _) = make(.english, privacy: .normal)
         for key in "teh" { normal.handle(.text(String(key))) }
@@ -122,7 +127,7 @@ final class TypingEnginePrivacyTests: XCTestCase {
         for privacy in [password, pin] {
             let (engine, doc, _, tibetan) = make(.tibetan, privacy: privacy)
             engine.handle(.text("ཀ"))
-            engine.handle(.space)
+            engine.handle(.text(TibetanScript.tsheg))
             engine.choose(Suggestion("ཁ", kind: .verbatim))
             XCTAssertEqual(doc.text, "ཀ་ཁ་", "\(privacy)")
             XCTAssertEqual(tibetan.committed, [], "\(privacy)")
@@ -138,7 +143,7 @@ final class TypingEnginePrivacyTests: XCTestCase {
 
         let (tEngine, tDoc, _, tibetan) = make(.tibetan, privacy: .normal)
         tEngine.handle(.text("ཀ"))
-        tEngine.handle(.space)
+        tEngine.handle(.text(TibetanScript.tsheg))
         XCTAssertEqual(tibetan.committed, ["ཀ"])
         XCTAssertEqual(tDoc.text, "ཀ་")
     }

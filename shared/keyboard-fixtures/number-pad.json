@@ -1,5 +1,5 @@
 {
-  "_comment": "The number pad for number, PIN, phone and date fields. 'pads': one entry per case, with the field (kind: number | pin | phone | datetime; signed and decimal only matter for number), whether the keyboard's language is Tibetan (keyboardTibetan) and whether Tibetan digits are the ones chosen now (tibetanDigitsChosen), then what must follow: defaultTibetan (the value tibetanDigitsChosen starts with when such a field opens: true only for number and datetime on a Tibetan keyboard; the 123 / ༡༢༣ key flips it for that field), showsDigitToggle, typesTibetanDigits and the key rows, in layout.json's key format (label, action, text, width in tenths of the row, style) plus action 'toggleDigits' (the 123 / ༡༢༣ key; its label names the digits it switches to) and action 'none' with style 'spacer' (an empty slot: nothing drawn, nothing pressed). Return label 'return'. 'androidInputTypes' is Android only: EditorInfo.inputType → the pad (null = the usual keyboard).",
+  "_comment": "The number pad for number, PIN, phone and date fields. 'pads': one entry per case, with the field (kind: number | pin | phone | datetime; signed and decimal only matter for number), whether the keyboard's language is Tibetan (keyboardTibetan) and whether Tibetan digits are the ones chosen now (tibetanDigitsChosen), then what must follow: defaultTibetan (the value tibetanDigitsChosen starts with when such a field opens: true only for number and datetime on a Tibetan keyboard; the 123 / ༡༢༣ key flips it for that field), showsDigitToggle, typesTibetanDigits (a PIN shows ༡ and types 1) and the key rows, in layout.json's key format (label, action, text, width in tenths of the row, style) plus action 'toggleDigits' (the 123 / ༡༢༣ key; its label names the digits it switches to) and action 'none' with style 'spacer' (an empty slot: nothing drawn, nothing pressed). Return label 'return'. 'androidInputTypes' is Android only: EditorInfo.inputType → the pad (null = the usual keyboard).",
   "pads": [
     {
       "kind": "number",
@@ -131,6 +131,132 @@
       "kind": "number",
       "signed": false,
       "decimal": false,
+      "keyboardTibetan": false,
+      "tibetanDigitsChosen": true,
+      "defaultTibetan": false,
+      "showsDigitToggle": false,
+      "typesTibetanDigits": false,
+      "rows": [
+        [
+          {
+            "label": "1",
+            "action": "text",
+            "text": "1",
+            "width": 2.5,
+            "style": "character"
+          },
+          {
+            "label": "2",
+            "action": "text",
+            "text": "2",
+            "width": 2.5,
+            "style": "character"
+          },
+          {
+            "label": "3",
+            "action": "text",
+            "text": "3",
+            "width": 2.5,
+            "style": "character"
+          },
+          {
+            "label": "⌫",
+            "action": "backspace",
+            "width": 2.5,
+            "style": "function"
+          }
+        ],
+        [
+          {
+            "label": "4",
+            "action": "text",
+            "text": "4",
+            "width": 2.5,
+            "style": "character"
+          },
+          {
+            "label": "5",
+            "action": "text",
+            "text": "5",
+            "width": 2.5,
+            "style": "character"
+          },
+          {
+            "label": "6",
+            "action": "text",
+            "text": "6",
+            "width": 2.5,
+            "style": "character"
+          },
+          {
+            "label": "",
+            "action": "none",
+            "width": 2.5,
+            "style": "spacer"
+          }
+        ],
+        [
+          {
+            "label": "7",
+            "action": "text",
+            "text": "7",
+            "width": 2.5,
+            "style": "character"
+          },
+          {
+            "label": "8",
+            "action": "text",
+            "text": "8",
+            "width": 2.5,
+            "style": "character"
+          },
+          {
+            "label": "9",
+            "action": "text",
+            "text": "9",
+            "width": 2.5,
+            "style": "character"
+          },
+          {
+            "label": "",
+            "action": "none",
+            "width": 2.5,
+            "style": "spacer"
+          }
+        ],
+        [
+          {
+            "label": "",
+            "action": "none",
+            "width": 2.5,
+            "style": "spacer"
+          },
+          {
+            "label": "0",
+            "action": "text",
+            "text": "0",
+            "width": 2.5,
+            "style": "character"
+          },
+          {
+            "label": "",
+            "action": "none",
+            "width": 2.5,
+            "style": "spacer"
+          },
+          {
+            "label": "return",
+            "action": "return",
+            "width": 2.5,
+            "style": "primary"
+          }
+        ]
+      ]
+    },
+    {
+      "kind": "number",
+      "signed": false,
+      "decimal": false,
       "keyboardTibetan": true,
       "tibetanDigitsChosen": false,
       "defaultTibetan": true,
@@ -385,6 +511,133 @@
       "decimal": false,
       "keyboardTibetan": false,
       "tibetanDigitsChosen": false,
+      "defaultTibetan": false,
+      "showsDigitToggle": false,
+      "typesTibetanDigits": false,
+      "rows": [
+        [
+          {
+            "label": "1",
+            "action": "text",
+            "text": "1",
+            "width": 2.5,
+            "style": "character"
+          },
+          {
+            "label": "2",
+            "action": "text",
+            "text": "2",
+            "width": 2.5,
+            "style": "character"
+          },
+          {
+            "label": "3",
+            "action": "text",
+            "text": "3",
+            "width": 2.5,
+            "style": "character"
+          },
+          {
+            "label": "⌫",
+            "action": "backspace",
+            "width": 2.5,
+            "style": "function"
+          }
+        ],
+        [
+          {
+            "label": "4",
+            "action": "text",
+            "text": "4",
+            "width": 2.5,
+            "style": "character"
+          },
+          {
+            "label": "5",
+            "action": "text",
+            "text": "5",
+            "width": 2.5,
+            "style": "character"
+          },
+          {
+            "label": "6",
+            "action": "text",
+            "text": "6",
+            "width": 2.5,
+            "style": "character"
+          },
+          {
+            "label": "-",
+            "action": "text",
+            "text": "-",
+            "width": 2.5,
+            "style": "character"
+          }
+        ],
+        [
+          {
+            "label": "7",
+            "action": "text",
+            "text": "7",
+            "width": 2.5,
+            "style": "character"
+          },
+          {
+            "label": "8",
+            "action": "text",
+            "text": "8",
+            "width": 2.5,
+            "style": "character"
+          },
+          {
+            "label": "9",
+            "action": "text",
+            "text": "9",
+            "width": 2.5,
+            "style": "character"
+          },
+          {
+            "label": "",
+            "action": "none",
+            "width": 2.5,
+            "style": "spacer"
+          }
+        ],
+        [
+          {
+            "label": "",
+            "action": "none",
+            "width": 2.5,
+            "style": "spacer"
+          },
+          {
+            "label": "0",
+            "action": "text",
+            "text": "0",
+            "width": 2.5,
+            "style": "character"
+          },
+          {
+            "label": "",
+            "action": "none",
+            "width": 2.5,
+            "style": "spacer"
+          },
+          {
+            "label": "return",
+            "action": "return",
+            "width": 2.5,
+            "style": "primary"
+          }
+        ]
+      ]
+    },
+    {
+      "kind": "number",
+      "signed": true,
+      "decimal": false,
+      "keyboardTibetan": false,
+      "tibetanDigitsChosen": true,
       "defaultTibetan": false,
       "showsDigitToggle": false,
       "typesTibetanDigits": false,
@@ -891,6 +1144,133 @@
       "kind": "number",
       "signed": false,
       "decimal": true,
+      "keyboardTibetan": false,
+      "tibetanDigitsChosen": true,
+      "defaultTibetan": false,
+      "showsDigitToggle": false,
+      "typesTibetanDigits": false,
+      "rows": [
+        [
+          {
+            "label": "1",
+            "action": "text",
+            "text": "1",
+            "width": 2.5,
+            "style": "character"
+          },
+          {
+            "label": "2",
+            "action": "text",
+            "text": "2",
+            "width": 2.5,
+            "style": "character"
+          },
+          {
+            "label": "3",
+            "action": "text",
+            "text": "3",
+            "width": 2.5,
+            "style": "character"
+          },
+          {
+            "label": "⌫",
+            "action": "backspace",
+            "width": 2.5,
+            "style": "function"
+          }
+        ],
+        [
+          {
+            "label": "4",
+            "action": "text",
+            "text": "4",
+            "width": 2.5,
+            "style": "character"
+          },
+          {
+            "label": "5",
+            "action": "text",
+            "text": "5",
+            "width": 2.5,
+            "style": "character"
+          },
+          {
+            "label": "6",
+            "action": "text",
+            "text": "6",
+            "width": 2.5,
+            "style": "character"
+          },
+          {
+            "label": "",
+            "action": "none",
+            "width": 2.5,
+            "style": "spacer"
+          }
+        ],
+        [
+          {
+            "label": "7",
+            "action": "text",
+            "text": "7",
+            "width": 2.5,
+            "style": "character"
+          },
+          {
+            "label": "8",
+            "action": "text",
+            "text": "8",
+            "width": 2.5,
+            "style": "character"
+          },
+          {
+            "label": "9",
+            "action": "text",
+            "text": "9",
+            "width": 2.5,
+            "style": "character"
+          },
+          {
+            "label": "",
+            "action": "none",
+            "width": 2.5,
+            "style": "spacer"
+          }
+        ],
+        [
+          {
+            "label": "",
+            "action": "none",
+            "width": 2.5,
+            "style": "spacer"
+          },
+          {
+            "label": "0",
+            "action": "text",
+            "text": "0",
+            "width": 2.5,
+            "style": "character"
+          },
+          {
+            "label": ".",
+            "action": "text",
+            "text": ".",
+            "width": 2.5,
+            "style": "character"
+          },
+          {
+            "label": "return",
+            "action": "return",
+            "width": 2.5,
+            "style": "primary"
+          }
+        ]
+      ]
+    },
+    {
+      "kind": "number",
+      "signed": false,
+      "decimal": true,
       "keyboardTibetan": true,
       "tibetanDigitsChosen": false,
       "defaultTibetan": true,
@@ -1147,6 +1527,134 @@
       "decimal": true,
       "keyboardTibetan": false,
       "tibetanDigitsChosen": false,
+      "defaultTibetan": false,
+      "showsDigitToggle": false,
+      "typesTibetanDigits": false,
+      "rows": [
+        [
+          {
+            "label": "1",
+            "action": "text",
+            "text": "1",
+            "width": 2.5,
+            "style": "character"
+          },
+          {
+            "label": "2",
+            "action": "text",
+            "text": "2",
+            "width": 2.5,
+            "style": "character"
+          },
+          {
+            "label": "3",
+            "action": "text",
+            "text": "3",
+            "width": 2.5,
+            "style": "character"
+          },
+          {
+            "label": "⌫",
+            "action": "backspace",
+            "width": 2.5,
+            "style": "function"
+          }
+        ],
+        [
+          {
+            "label": "4",
+            "action": "text",
+            "text": "4",
+            "width": 2.5,
+            "style": "character"
+          },
+          {
+            "label": "5",
+            "action": "text",
+            "text": "5",
+            "width": 2.5,
+            "style": "character"
+          },
+          {
+            "label": "6",
+            "action": "text",
+            "text": "6",
+            "width": 2.5,
+            "style": "character"
+          },
+          {
+            "label": "-",
+            "action": "text",
+            "text": "-",
+            "width": 2.5,
+            "style": "character"
+          }
+        ],
+        [
+          {
+            "label": "7",
+            "action": "text",
+            "text": "7",
+            "width": 2.5,
+            "style": "character"
+          },
+          {
+            "label": "8",
+            "action": "text",
+            "text": "8",
+            "width": 2.5,
+            "style": "character"
+          },
+          {
+            "label": "9",
+            "action": "text",
+            "text": "9",
+            "width": 2.5,
+            "style": "character"
+          },
+          {
+            "label": "",
+            "action": "none",
+            "width": 2.5,
+            "style": "spacer"
+          }
+        ],
+        [
+          {
+            "label": "",
+            "action": "none",
+            "width": 2.5,
+            "style": "spacer"
+          },
+          {
+            "label": "0",
+            "action": "text",
+            "text": "0",
+            "width": 2.5,
+            "style": "character"
+          },
+          {
+            "label": ".",
+            "action": "text",
+            "text": ".",
+            "width": 2.5,
+            "style": "character"
+          },
+          {
+            "label": "return",
+            "action": "return",
+            "width": 2.5,
+            "style": "primary"
+          }
+        ]
+      ]
+    },
+    {
+      "kind": "number",
+      "signed": true,
+      "decimal": true,
+      "keyboardTibetan": false,
+      "tibetanDigitsChosen": true,
       "defaultTibetan": false,
       "showsDigitToggle": false,
       "typesTibetanDigits": false,
@@ -1532,7 +2040,7 @@
       "keyboardTibetan": false,
       "tibetanDigitsChosen": false,
       "defaultTibetan": false,
-      "showsDigitToggle": false,
+      "showsDigitToggle": true,
       "typesTibetanDigits": false,
       "rows": [
         [
@@ -1624,10 +2132,10 @@
         ],
         [
           {
-            "label": "",
-            "action": "none",
+            "label": "༡༢༣",
+            "action": "toggleDigits",
             "width": 2.5,
-            "style": "spacer"
+            "style": "function"
           },
           {
             "label": "0",
@@ -1655,10 +2163,136 @@
       "kind": "pin",
       "signed": false,
       "decimal": false,
+      "keyboardTibetan": false,
+      "tibetanDigitsChosen": true,
+      "defaultTibetan": false,
+      "showsDigitToggle": true,
+      "typesTibetanDigits": false,
+      "rows": [
+        [
+          {
+            "label": "༡",
+            "action": "text",
+            "text": "1",
+            "width": 2.5,
+            "style": "character"
+          },
+          {
+            "label": "༢",
+            "action": "text",
+            "text": "2",
+            "width": 2.5,
+            "style": "character"
+          },
+          {
+            "label": "༣",
+            "action": "text",
+            "text": "3",
+            "width": 2.5,
+            "style": "character"
+          },
+          {
+            "label": "⌫",
+            "action": "backspace",
+            "width": 2.5,
+            "style": "function"
+          }
+        ],
+        [
+          {
+            "label": "༤",
+            "action": "text",
+            "text": "4",
+            "width": 2.5,
+            "style": "character"
+          },
+          {
+            "label": "༥",
+            "action": "text",
+            "text": "5",
+            "width": 2.5,
+            "style": "character"
+          },
+          {
+            "label": "༦",
+            "action": "text",
+            "text": "6",
+            "width": 2.5,
+            "style": "character"
+          },
+          {
+            "label": "",
+            "action": "none",
+            "width": 2.5,
+            "style": "spacer"
+          }
+        ],
+        [
+          {
+            "label": "༧",
+            "action": "text",
+            "text": "7",
+            "width": 2.5,
+            "style": "character"
+          },
+          {
+            "label": "༨",
+            "action": "text",
+            "text": "8",
+            "width": 2.5,
+            "style": "character"
+          },
+          {
+            "label": "༩",
+            "action": "text",
+            "text": "9",
+            "width": 2.5,
+            "style": "character"
+          },
+          {
+            "label": "",
+            "action": "none",
+            "width": 2.5,
+            "style": "spacer"
+          }
+        ],
+        [
+          {
+            "label": "123",
+            "action": "toggleDigits",
+            "width": 2.5,
+            "style": "function"
+          },
+          {
+            "label": "༠",
+            "action": "text",
+            "text": "0",
+            "width": 2.5,
+            "style": "character"
+          },
+          {
+            "label": "",
+            "action": "none",
+            "width": 2.5,
+            "style": "spacer"
+          },
+          {
+            "label": "return",
+            "action": "return",
+            "width": 2.5,
+            "style": "primary"
+          }
+        ]
+      ]
+    },
+    {
+      "kind": "pin",
+      "signed": false,
+      "decimal": false,
       "keyboardTibetan": true,
       "tibetanDigitsChosen": false,
       "defaultTibetan": false,
-      "showsDigitToggle": false,
+      "showsDigitToggle": true,
       "typesTibetanDigits": false,
       "rows": [
         [
@@ -1750,10 +2384,10 @@
         ],
         [
           {
-            "label": "",
-            "action": "none",
+            "label": "༡༢༣",
+            "action": "toggleDigits",
             "width": 2.5,
-            "style": "spacer"
+            "style": "function"
           },
           {
             "label": "0",
@@ -1784,26 +2418,26 @@
       "keyboardTibetan": true,
       "tibetanDigitsChosen": true,
       "defaultTibetan": false,
-      "showsDigitToggle": false,
+      "showsDigitToggle": true,
       "typesTibetanDigits": false,
       "rows": [
         [
           {
-            "label": "1",
+            "label": "༡",
             "action": "text",
             "text": "1",
             "width": 2.5,
             "style": "character"
           },
           {
-            "label": "2",
+            "label": "༢",
             "action": "text",
             "text": "2",
             "width": 2.5,
             "style": "character"
           },
           {
-            "label": "3",
+            "label": "༣",
             "action": "text",
             "text": "3",
             "width": 2.5,
@@ -1818,21 +2452,21 @@
         ],
         [
           {
-            "label": "4",
+            "label": "༤",
             "action": "text",
             "text": "4",
             "width": 2.5,
             "style": "character"
           },
           {
-            "label": "5",
+            "label": "༥",
             "action": "text",
             "text": "5",
             "width": 2.5,
             "style": "character"
           },
           {
-            "label": "6",
+            "label": "༦",
             "action": "text",
             "text": "6",
             "width": 2.5,
@@ -1847,21 +2481,21 @@
         ],
         [
           {
-            "label": "7",
+            "label": "༧",
             "action": "text",
             "text": "7",
             "width": 2.5,
             "style": "character"
           },
           {
-            "label": "8",
+            "label": "༨",
             "action": "text",
             "text": "8",
             "width": 2.5,
             "style": "character"
           },
           {
-            "label": "9",
+            "label": "༩",
             "action": "text",
             "text": "9",
             "width": 2.5,
@@ -1876,13 +2510,13 @@
         ],
         [
           {
-            "label": "",
-            "action": "none",
+            "label": "123",
+            "action": "toggleDigits",
             "width": 2.5,
-            "style": "spacer"
+            "style": "function"
           },
           {
-            "label": "0",
+            "label": "༠",
             "action": "text",
             "text": "0",
             "width": 2.5,
@@ -1909,6 +2543,150 @@
       "decimal": false,
       "keyboardTibetan": false,
       "tibetanDigitsChosen": false,
+      "defaultTibetan": false,
+      "showsDigitToggle": false,
+      "typesTibetanDigits": false,
+      "rows": [
+        [
+          {
+            "label": "1",
+            "action": "text",
+            "text": "1",
+            "width": 2.5,
+            "style": "character"
+          },
+          {
+            "label": "2",
+            "action": "text",
+            "text": "2",
+            "width": 2.5,
+            "style": "character"
+          },
+          {
+            "label": "3",
+            "action": "text",
+            "text": "3",
+            "width": 2.5,
+            "style": "character"
+          },
+          {
+            "label": "⌫",
+            "action": "backspace",
+            "width": 2.5,
+            "style": "function"
+          }
+        ],
+        [
+          {
+            "label": "4",
+            "action": "text",
+            "text": "4",
+            "width": 2.5,
+            "style": "character"
+          },
+          {
+            "label": "5",
+            "action": "text",
+            "text": "5",
+            "width": 2.5,
+            "style": "character"
+          },
+          {
+            "label": "6",
+            "action": "text",
+            "text": "6",
+            "width": 2.5,
+            "style": "character"
+          },
+          {
+            "label": "+",
+            "action": "text",
+            "text": "+",
+            "width": 1.25,
+            "style": "character"
+          },
+          {
+            "label": "-",
+            "action": "text",
+            "text": "-",
+            "width": 1.25,
+            "style": "character"
+          }
+        ],
+        [
+          {
+            "label": "7",
+            "action": "text",
+            "text": "7",
+            "width": 2.5,
+            "style": "character"
+          },
+          {
+            "label": "8",
+            "action": "text",
+            "text": "8",
+            "width": 2.5,
+            "style": "character"
+          },
+          {
+            "label": "9",
+            "action": "text",
+            "text": "9",
+            "width": 2.5,
+            "style": "character"
+          },
+          {
+            "label": ",",
+            "action": "text",
+            "text": ",",
+            "width": 1.25,
+            "style": "character"
+          },
+          {
+            "label": ";",
+            "action": "text",
+            "text": ";",
+            "width": 1.25,
+            "style": "character"
+          }
+        ],
+        [
+          {
+            "label": "*",
+            "action": "text",
+            "text": "*",
+            "width": 2.5,
+            "style": "character"
+          },
+          {
+            "label": "0",
+            "action": "text",
+            "text": "0",
+            "width": 2.5,
+            "style": "character"
+          },
+          {
+            "label": "#",
+            "action": "text",
+            "text": "#",
+            "width": 2.5,
+            "style": "character"
+          },
+          {
+            "label": "return",
+            "action": "return",
+            "width": 2.5,
+            "style": "primary"
+          }
+        ]
+      ]
+    },
+    {
+      "kind": "phone",
+      "signed": false,
+      "decimal": false,
+      "keyboardTibetan": false,
+      "tibetanDigitsChosen": true,
       "defaultTibetan": false,
       "showsDigitToggle": false,
       "typesTibetanDigits": false,
@@ -2341,6 +3119,148 @@
       "decimal": false,
       "keyboardTibetan": false,
       "tibetanDigitsChosen": false,
+      "defaultTibetan": false,
+      "showsDigitToggle": false,
+      "typesTibetanDigits": false,
+      "rows": [
+        [
+          {
+            "label": "1",
+            "action": "text",
+            "text": "1",
+            "width": 2.5,
+            "style": "character"
+          },
+          {
+            "label": "2",
+            "action": "text",
+            "text": "2",
+            "width": 2.5,
+            "style": "character"
+          },
+          {
+            "label": "3",
+            "action": "text",
+            "text": "3",
+            "width": 2.5,
+            "style": "character"
+          },
+          {
+            "label": "⌫",
+            "action": "backspace",
+            "width": 2.5,
+            "style": "function"
+          }
+        ],
+        [
+          {
+            "label": "4",
+            "action": "text",
+            "text": "4",
+            "width": 2.5,
+            "style": "character"
+          },
+          {
+            "label": "5",
+            "action": "text",
+            "text": "5",
+            "width": 2.5,
+            "style": "character"
+          },
+          {
+            "label": "6",
+            "action": "text",
+            "text": "6",
+            "width": 2.5,
+            "style": "character"
+          },
+          {
+            "label": "/",
+            "action": "text",
+            "text": "/",
+            "width": 1.25,
+            "style": "character"
+          },
+          {
+            "label": "-",
+            "action": "text",
+            "text": "-",
+            "width": 1.25,
+            "style": "character"
+          }
+        ],
+        [
+          {
+            "label": "7",
+            "action": "text",
+            "text": "7",
+            "width": 2.5,
+            "style": "character"
+          },
+          {
+            "label": "8",
+            "action": "text",
+            "text": "8",
+            "width": 2.5,
+            "style": "character"
+          },
+          {
+            "label": "9",
+            "action": "text",
+            "text": "9",
+            "width": 2.5,
+            "style": "character"
+          },
+          {
+            "label": ":",
+            "action": "text",
+            "text": ":",
+            "width": 1.25,
+            "style": "character"
+          },
+          {
+            "label": ".",
+            "action": "text",
+            "text": ".",
+            "width": 1.25,
+            "style": "character"
+          }
+        ],
+        [
+          {
+            "label": "",
+            "action": "none",
+            "width": 2.5,
+            "style": "spacer"
+          },
+          {
+            "label": "0",
+            "action": "text",
+            "text": "0",
+            "width": 2.5,
+            "style": "character"
+          },
+          {
+            "label": "",
+            "action": "none",
+            "width": 2.5,
+            "style": "spacer"
+          },
+          {
+            "label": "return",
+            "action": "return",
+            "width": 2.5,
+            "style": "primary"
+          }
+        ]
+      ]
+    },
+    {
+      "kind": "datetime",
+      "signed": false,
+      "decimal": false,
+      "keyboardTibetan": false,
+      "tibetanDigitsChosen": true,
       "defaultTibetan": false,
       "showsDigitToggle": false,
       "typesTibetanDigits": false,

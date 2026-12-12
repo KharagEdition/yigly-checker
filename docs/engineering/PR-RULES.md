@@ -127,8 +127,12 @@ change to this rule applies from the release **after** the one that ships it.
 | Stage | What it is today | Entry rule |
 |---|---|---|
 | dev | local machine and PR branches | anything, but no production credentials on dev machines beyond what the task needs |
-| staging | Netlify draft deploy (Actions → Release → *web*, leave *prod* unticked), Play **internal** track (every Android release), iOS TestFlight (Xcode Cloud). **Backend has no staging yet** (see below) | PR Gate green on the release PR; manual smoke test of the changed flow |
-| production | `main` → Heroku and Netlify prod, automatically; Play alpha/beta/production by Release → *android* → *promote* (no rebuild); App Store by hand | release PR green, approved, merged; promotion from internal/TestFlight to production only after the staging smoke test |
+| staging | Netlify draft deploy (Actions → Release → *web*, leave *prod* unticked), Play **internal** track (every Android release), iOS **TestFlight** (every iOS release), the extension as a Chrome Web Store **draft**, the Mac DMG in a **draft** GitHub Release. **Backend has no staging yet** (see below) | PR Gate green on the release PR; manual smoke test of the changed flow |
+| production | `main` → Heroku and Netlify prod, automatically; Play alpha/beta/production by Release → *android* → *promote* (no rebuild); App Store review by Release → *ios* → *submit* (no rebuild); Web Store review by Release → *extension* → *submit*; the Mac release by Release → *mac* → *publish* | release PR green, approved, merged; promotion from internal/TestFlight/draft to production only after the staging smoke test |
+
+A push to `main` never sends anything to a store's review queue or to the public beyond the website and
+the backend: store review and publishing are always a manual Release run. One-time store setup:
+[`STORE-RELEASE-SETUP.md`](STORE-RELEASE-SETUP.md).
 
 Gap to close: the backend deploys straight from `main` to production. Before risky backend changes
 (auth, quota, data model, prompt/model chain), create a Heroku staging app (`yiglychecker-api-staging`)

@@ -12,7 +12,6 @@ public final class TypingEngine {
     public private(set) var wylie: Bool
     public private(set) var page: KeyboardPage = .letters
     public private(set) var shift: Shift = .off
-    public private(set) var subjoinArmed = false
     public private(set) var suggestions: [Suggestion] = []
     /// Latin keys typed in Wylie mode that haven't been committed yet.
     public private(set) var wylieBuffer = ""
@@ -22,7 +21,17 @@ public final class TypingEngine {
     /// What the current field allows, set by the keyboard for each field (`FieldPrivacy`).
     /// In password, PIN and no-autocorrect fields nothing is learned; in password and
     /// no-autocorrect fields the suggestion bar and autocorrect are off.
-    public var privacy: FieldPrivacy = .normal
+    public var privacy: FieldPrivacy = .normal {
+        didSet {
+            // A field with other rules: an unfinished Wylie syllable belongs to the last field, and
+            // the next key would type it here (letters of a message inside a PIN).
+            if privacy != oldValue { wylieBuffer = "" }
+            // Another field: a capital meant for the last one's empty start is not for this one (a
+            // password, or an app that does not answer). `refresh` turns it on again where it belongs.
+            if shiftIsAuto && shift == .once { shift = .off }
+            shiftIsAuto = false
+        }
+    }
     /// Called for the 🌐 key.
     public var onNextKeyboard: (() -> Void)?
 
@@ -34,8 +43,8 @@ public final class TypingEngine {
     private let doubleTapInterval: TimeInterval = 0.35
 
     private var lastShiftTap = Date.distantPast
-    private var lastStackTap = Date.distantPast
-    private var subjoinLocked = false
+    /// Shift is on because a sentence starts here, not because the user pressed it (`autoShift`).
+    private var shiftIsAuto = false
     /// The last space typed a tsheg (a second space turns it into a real space).
     private var spaceTypedTsheg = false
     /// Set right after an autocorrection so the next backspace can undo it.
@@ -81,12 +90,12 @@ public final class TypingEngine {
             } else {
                 shift = shift == .off ? .once : .off
             }
+            shiftIsAuto = false
             lastShiftTap = time
         case .space:
             space()
         case .returnKey:
             commitWylie()
-            resetStack()
             document?.insertText("\n")
         case .nextKeyboard:
             commitWylie()
@@ -99,28 +108,32 @@ public final class TypingEngine {
             script = script == .english ? .tibetan : .english
             page = .letters
             shift = .off
-            resetStack()
             settings.set(script.rawValue, forKey: "script")
+        case .toggleWylie where wylie && page != .letters:
+            // "wylie" chosen on the numbers page while Wylie is on already: its letters, not the
+            // Tibetan ones.
+            page = .letters
+            shift = .off
         case .toggleWylie:
             commitWylie()
             wylie.toggle()
             page = .letters
             shift = .off
-            resetStack()
             settings.set(wylie, forKey: "wylie")
-        case .subjoin:
-            // Tap: the next consonant stacks. Double-tap: keep stacking until a non-consonant.
-            let time = now()
-            if subjoinArmed, time.timeIntervalSince(lastStackTap) < doubleTapInterval {
-                subjoinLocked = true
-            } else {
-                subjoinArmed.toggle()
-                subjoinLocked = false
-            }
-            lastStackTap = time
         }
         // Don't let auto-capitalization undo a Shift the user just turned off.
         refresh(autoCapitalize: action != .shift)
+    }
+
+    /// The keyboard opens (or goes away): whatever page and Shift it was left on, it shows the
+    /// letters again, with Shift off until the text says a sentence starts here (`refresh`).
+    public func reopen() {
+        commitWylie()
+        page = .letters
+        shift = .off
+        shiftIsAuto = false
+        undoableAutocorrect = nil
+        spaceTypedTsheg = false
     }
 
     /// Types `text` as is (an emoji or a clipboard item): no case, no stacking, no autocorrect.
@@ -130,7 +143,6 @@ public final class TypingEngine {
         undoableAutocorrect = nil
         spaceTypedTsheg = false
         commitWylie()
-        resetStack()
         doc.insertText(text)
         refresh()
     }
@@ -141,7 +153,6 @@ public final class TypingEngine {
         undoableAutocorrect = nil
         spaceTypedTsheg = false
         commitWylie()
-        resetStack()
         doc.moveCursor(by: offset)
         refresh()
     }
@@ -181,6 +192,12 @@ public final class TypingEngine {
     /// it): autocorrect it if that's on and the engine is sure, then learn it.
     private func commitTibetanSyllable(in doc: TextDocument, separator: String) {
         let before = doc.textBeforeCursor
+        if before.unicodeScalars.last == TibetanScript.halanta.unicodeScalars.first {
+            // ྄ is still there: a Sanskrit final (ཏ྄), or a stack left unfinished. The syllable rules
+            // know neither, so it stays exactly as typed, and is not learned.
+            doc.insertText(separator)
+            return
+        }
         let context = TypingContext.tibetan(textBeforeCursor: before)
         var committed = context.currentWord
         if autocorrectOn, !context.currentWord.isEmpty,
@@ -242,47 +259,56 @@ public final class TypingEngine {
             let shad = TibetanScript.shadInsertion(after: before)
             for _ in 0..<shad.deleteBackward { doc.deleteBackward() }
             doc.insertText(shad.insert)
-            resetStack()
             return
         }
         if text == TibetanScript.tsheg, TibetanScript.isAfterSyllable(before) {
-            resetStack()
             commitTibetanSyllable(in: doc, separator: TibetanScript.tsheg)
             return
         }
-        let isConsonantKey = text.unicodeScalars.first.map(TibetanScript.isConsonant) ?? false
-        if subjoinArmed {
-            if !TibetanScript.canStack(after: before) {
-                // Nothing to stack under: a stray Stack tap does nothing, and doesn't linger.
-                resetStack()
-            } else if isConsonantKey || !subjoinLocked, let stacked = Self.stacked(text) {
-                // A locked Stack only stacks consonants; the vowel-key variants
-                // (ུ -> wa-zur etc.) need an explicit single tap.
-                doc.insertText(stacked)
-                if !subjoinLocked { subjoinArmed = false }
-                return
-            }
+        // After ྄ (the stack key) a consonant goes under the letter before it: ས྄ + ག = སྒ. With
+        // nothing to stack under, ྄ stays as it was typed.
+        if let base = TibetanScript.beforePendingStack(before), let stacked = Self.stacked(text) {
+            // Typing over a selection: the first delete only removes that.
+            if doc.hasSelection { doc.deleteBackward() }
+            doc.insertText(removePendingStack(after: base, in: doc) + stacked)
+            return
         }
         doc.insertText(text)
-        // A vowel, tsheg or mark ends a locked stack.
-        if let scalar = text.unicodeScalars.first, !TibetanScript.isConsonant(scalar) {
-            resetStack()
-        }
     }
 
-    /// The Stack form of a key's text. Long-press alternates can be several
-    /// scalars (གྷ = ག + ྷ): the first one is stacked and the rest follow it.
+    /// Deletes a waiting ྄. A host may take the whole stack with it (ས྄ is one character): returns
+    /// the part of `base`, the text before the ྄, that went with it and has to be typed back.
+    private func removePendingStack(after base: String, in doc: TextDocument) -> String {
+        let before = doc.textBeforeCursor
+        doc.deleteBackward()
+        let now = doc.textBeforeCursor
+        let lost = base.unicodeScalars.count - now.unicodeScalars.count
+        guard now != before, lost > 0 else { return "" }
+        return String(String.UnicodeScalarView(base.unicodeScalars.suffix(lost)))
+    }
+
+    /// A consonant in the form it takes under another letter. Long-press alternates can be several
+    /// scalars (གྷ = ག + ྷ): the first one is stacked and the rest follow it. A subjoined letter
+    /// (the ྲ key) is in that form already. Nil for anything else.
     private static func stacked(_ text: String) -> String? {
-        guard let first = text.unicodeScalars.first,
+        if let first = text.unicodeScalars.first, TibetanScript.isSubjoined(first) { return text }
+        guard let first = text.unicodeScalars.first, TibetanScript.isConsonant(first),
               let head = TibetanScript.subjoined(String(first)) else { return nil }
-        return head + String(text.unicodeScalars.dropFirst())
+        return head + String(String.UnicodeScalarView(text.unicodeScalars.dropFirst()))
     }
 
     private func space() {
         guard let doc = document else { return }
         if script == .tibetan {
-            resetStack()
-            if wylie && !wylieBuffer.isEmpty {
+            if !wylie {
+                // The Tibetan letters have a ་ key of their own: ␣ is a real space. It ends a syllable
+                // too. With Wylie on there is no ་ key on any page, so there space still types it.
+                if TibetanScript.isAfterSyllable(doc.textBeforeCursor) {
+                    commitTibetanSyllable(in: doc, separator: " ")
+                } else {
+                    doc.insertText(" ")
+                }
+            } else if !wylieBuffer.isEmpty {
                 commitWylie(separator: TibetanScript.tsheg)
                 spaceTypedTsheg = true
             } else if spaceTypedTsheg, doc.textBeforeCursor.hasSuffix(TibetanScript.tsheg) {
@@ -306,7 +332,7 @@ public final class TypingEngine {
            let previous = before.dropLast().last, previous.isLetter || previous.isNumber {
             doc.deleteBackward()
             doc.insertText(". ")
-            if switchOn(KeyboardSettings.Key.autoCapitalize) { shift = .once }
+            // refresh() turns Shift on for the new sentence.
             return
         }
 
@@ -335,6 +361,12 @@ public final class TypingEngine {
             return
         }
         undoableAutocorrect = nil
+        if script == .tibetan, let base = TibetanScript.beforePendingStack(doc.textBeforeCursor) {
+            // Only the ྄ goes, not the letter it waits under.
+            let lost = removePendingStack(after: base, in: doc)
+            if !lost.isEmpty { doc.insertText(lost) }
+            return
+        }
         doc.deleteBackward()
     }
 
@@ -347,11 +379,6 @@ public final class TypingEngine {
         guard let doc = document, DocumentEditor.deleteBeforeCursor(word, in: doc) else { return false }
         doc.insertText(replacement)
         return true
-    }
-
-    private func resetStack() {
-        subjoinArmed = false
-        subjoinLocked = false
     }
 
     private func commitWylie(separator: String = "") {
@@ -367,17 +394,33 @@ public final class TypingEngine {
 
     // MARK: - Refresh
 
+    /// English: Shift goes on by itself where a sentence starts, and off again when the cursor is
+    /// no longer there (the full stop was deleted, the cursor moved into a word). It only takes
+    /// back a Shift it turned on itself, never the user's. When the app does not say what is before
+    /// the cursor, nothing changes: "no answer" is not an empty field.
+    /// Never in a password, email or web address field.
+    private func autoShift(_ doc: TextDocument, before: String) {
+        guard script == .english, page == .letters, shift != .locked, privacy.mayCapitalize,
+              switchOn(KeyboardSettings.Key.autoCapitalize) else { return }
+        if before.isEmpty && !doc.isEmptyBeforeCursor { return }
+        let last = before.trimmingCharacters(in: .whitespaces).last
+        let sentenceStart = before.isEmpty || before.hasSuffix("\n")
+            || (before.hasSuffix(" ") && (last.map { $0.isNewline || ".!?".contains($0) } ?? true))
+        if sentenceStart && shift == .off {
+            shift = .once
+            shiftIsAuto = true
+        } else if !sentenceStart && shift == .once && shiftIsAuto {
+            shift = .off
+            shiftIsAuto = false
+        }
+    }
+
     /// Called after every key and when the host app's text changes.
     public func refresh(autoCapitalize: Bool = true) {
         guard let doc = document else { return }
         let before = doc.textBeforeCursor
 
-        if autoCapitalize && switchOn(KeyboardSettings.Key.autoCapitalize) && script == .english && page == .letters && shift != .locked {
-            let trimmed = before.trimmingCharacters(in: .whitespaces)
-            let sentenceStart = before.isEmpty || before.hasSuffix("\n")
-                || (before.hasSuffix(" ") && [".", "!", "?"].contains(trimmed.last.map(String.init) ?? ""))
-            if sentenceStart { shift = .once }
-        }
+        if autoCapitalize { autoShift(doc, before: before) }
 
         switch script {
         case _ where !privacy.maySuggest:
@@ -385,7 +428,8 @@ public final class TypingEngine {
         case .english:
             suggestions = english.suggestions(for: TypingContext(textBeforeCursor: before))
         case .tibetan where page == .letters && wylieBuffer.isEmpty:
-            suggestions = tibetan?.suggestions(for: .tibetan(textBeforeCursor: before)) ?? []
+            suggestions = tibetan?.suggestions(
+                for: .tibetan(textBeforeCursor: TibetanScript.beforePendingStack(before) ?? before)) ?? []
         case .tibetan:
             suggestions = []
         }

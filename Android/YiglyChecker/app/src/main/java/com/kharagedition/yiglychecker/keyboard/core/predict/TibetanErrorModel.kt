@@ -206,43 +206,50 @@ class TibetanErrorModel(val costs: Costs = Costs()) {
 }
 
 /**
- * Key positions of the Tibetan letter page (keyboard/layout/TibetanLayout.kt, adapted from the
- * Windows "Tibetan (PRC) - Updated" layout). x is in key widths from the left edge, y in rows.
- * Subjoined letters are typed on the same key as their full form (after Stack), so they share its position.
+ * Key positions of the Tibetan letter pages (keyboard/layout/KeyLayout.kt `TibetanLayout`, the
+ * Monlam keyboard's). x is in key widths from the left edge, y in rows. Subjoined letters are typed
+ * on the same key as their full form (after ྄), so they share its position. A letter's neighbours
+ * are the keys around it on its own page, and the letter on the same key of the other page (Shift
+ * missed, or pressed by mistake: ཀ/ཁ, ས/ཤ, ཅ/ཆ).
  */
 object TibetanKeyGrid {
     class Row(val keys: List<String>, val width: Double, val x0: Double)
 
-    /** Keep in sync with TibetanLayout.letters(): row strings and key widths. Checked by the shared layout fixture. */
+    /** Keep in sync with TibetanLayout: row strings and key widths. Checked by the shared layout fixture. "STACK" is the ྄ key. */
     val rows: List<Row> = listOf(
-        Row(listOf("ཨ", "ཙ", "ཚ", "ཛ", "ཝ", "ཧ", "ཞ", "།"), 1.25, 0.0),
-        Row(listOf("ཅ", "ཆ", "ེ", "ར", "ཏ", "ཡ", "ུ", "ི", "ོ", "ཕ"), 1.0, 0.0),
-        Row(listOf("འ", "ས", "ད", "བ", "ང", "མ", "་", "ག", "ལ"), 1.0, 0.5),
-        Row(listOf("ཟ", "ཤ", "ཀ", "ཁ", "པ", "ན", "STACK", "ཐ", "ཇ", "ཉ"), 0.8, 1.0)
+        Row(listOf("STACK", "ཉ", "ེ", "ར", "ཏ", "ཡ", "ུ", "ི", "ོ", "པ"), 1.0, 0.0),
+        Row(listOf("འ", "ས", "ད", "ང", "ག", "ཧ", "ཇ", "ཀ", "ལ"), 1.0, 0.5),
+        Row(listOf("ཟ", "ཛ", "ཅ", "ཙ", "བ", "ན", "མ"), 1.03, 1.395)
     )
 
-    private val positions: Map<Int, DoubleArray> = LinkedHashMap<Int, DoubleArray>().apply {
-        rows.forEachIndexed { y, row ->
-            row.keys.forEachIndexed { i, key ->
-                if (key.codePointCount(0, key.length) != 1) return@forEachIndexed
-                put(key.codePointAt(0), doubleArrayOf(row.x0 + (i + 0.5) * row.width, y.toDouble()))
-            }
+    /** The Shift page's letters on the same keys; "" where it has a vowel, a mark or the same letter. */
+    val shiftedLetters: List<List<String>> = listOf(
+        listOf("", "ཝ", "", "", "ཐ", "", "", "", "", "ཕ"),
+        listOf("ཨ", "ཤ", "ཌ", "ཋ", "ཊ", "", "", "ཁ", ""),
+        listOf("ཞ", "ཥ", "ཆ", "ཚ", "", "ཎ", "")
+    )
+
+    private class Key(val cp: Int, val x: Double, val y: Double)
+
+    private fun page(names: (Int) -> List<String>): List<Key> = rows.flatMapIndexed { y, row ->
+        names(y).mapIndexedNotNull { i, name ->
+            if (name.codePointCount(0, name.length) != 1) null
+            else Key(name.codePointAt(0), row.x0 + (i + 0.5) * row.width, y.toDouble())
         }
     }
 
-    private val neighbourMap: Map<Int, List<Int>> = HashMap<Int, List<Int>>().apply {
-        val keys = positions.keys.toList()
-        for (a in keys) {
-            val p = positions[a]!!
-            val list = ArrayList<Int>()
-            for (b in keys) {
-                if (b == a) continue
-                val q = positions[b]!!
-                val dx = p[0] - q[0]; val dy = p[1] - q[1]
-                if (dx * dx + dy * dy <= 1.3 * 1.3) list.add(b)
-            }
-            if (list.isNotEmpty()) put(a, list)
+    private val neighbourMap: Map<Int, List<Int>> = HashMap<Int, MutableList<Int>>().apply {
+        val letters = page { rows[it].keys }
+        val upper = page { shiftedLetters[it] }
+        fun add(a: Int, b: Int) {
+            val list = getOrPut(a) { ArrayList() }
+            if (a != b && b !in list) list.add(b)
         }
+        for (keys in listOf(letters, upper)) for (a in keys) for (b in keys) {
+            val dx = a.x - b.x; val dy = a.y - b.y
+            if (dx * dx + dy * dy <= 1.3 * 1.3) add(a.cp, b.cp)
+        }
+        for (a in letters) for (b in upper) if (a.x == b.x && a.y == b.y) { add(a.cp, b.cp); add(b.cp, a.cp) }
     }
 
     /** Keys next to [s] (same form: subjoined letters map to subjoined neighbours). */

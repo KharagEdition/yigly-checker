@@ -30,7 +30,7 @@ public enum AiAction: String, CaseIterable, Sendable {
 /// suggestions, no second row. Port of Android's `AiBar`; plain Swift so the rules are unit-tested:
 ///
 /// - nothing is sent until the user taps a button. A tap opens the ✨ panel on that tab;
-/// - the buttons are hidden in password, no-suggestion and number fields (`FieldPrivacy.maySend`:
+/// - the buttons are hidden in password and number fields (`FieldPrivacy.maySendOnTap`:
 ///   the panel may not read those fields anyway), and while a Wylie syllable is being typed (the
 ///   bar shows its preview);
 /// - with no words in the bar they show their names (if there is room); with words, icons only.
@@ -60,7 +60,7 @@ public enum AiBar {
 
     /// The buttons to draw now.
     public static func shown(_ saved: [AiAction], privacy: FieldPrivacy, typingWylie: Bool) -> [AiAction] {
-        guard privacy.maySend, !typingWylie else { return [] }
+        guard privacy.maySendOnTap, !typingWylie else { return [] }
         return Array(saved.prefix(max))
     }
 

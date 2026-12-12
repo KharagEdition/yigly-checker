@@ -6,8 +6,7 @@ package com.kharagedition.yiglychecker.keyboard.core
  * Extra characters a key offers when it is held down.
  *
  * English follows the usual phone-keyboard set (accented Latin letters and punctuation variants).
- * Tibetan puts each Sanskrit letter or mark on the key it is related to, using only the Unicode
- * character names and decompositions. Aspirated Sanskrit letters are typed decomposed, because the
+ * Tibetan follows the Monlam keyboard's lists. Aspirated Sanskrit letters are typed decomposed, because the
  * precomposed forms are composition exclusions. Wylie mode has no alternates.
  */
 object LongPressAlternates {
@@ -67,32 +66,50 @@ object LongPressAlternates {
         "%" to listOf("‰")
     )
 
+    /**
+     * The lists of the Monlam keyboard, then the few characters its pages leave out, each on the
+     * key it is related to. Digits offer their Latin digit.
+     */
     internal val tibetan: Map<String, List<String>> = mapOf(
-        // Retroflex and Sanskrit letters on their plain counterparts.
-        "ཀ" to listOf("ཀྵ"),                                   // ཀ: ཀྵ KSSA
-        "ག" to listOf("གྷ"),                                   // ག: གྷ GHA
-        "ཏ" to listOf("ཊ"),                                         // ཏ: ཊ TTA
-        "ཐ" to listOf("ཋ"),                                         // ཐ: ཋ TTHA
-        "ད" to listOf("ཌ", "དྷ", "ཌྷ"),         // ད: ཌ DDA, དྷ DHA, ཌྷ DDHA
-        "ན" to listOf("ཎ"),                                         // ན: ཎ NNA
-        "བ" to listOf("བྷ"),                                   // བ: བྷ BHA
-        "ཛ" to listOf("ཛྷ"),                                   // ཛ: ཛྷ DZHA
-        "ཤ" to listOf("ཥ"),                                         // ཤ: ཥ SSA
-        "ཧ" to listOf("ཿ"),                                         // ཧ: ཿ visarga
-        "མ" to listOf("ཾ", "ྃ", "ྂ"),                     // མ: ཾ anusvara, ྃ sna ldan, ྂ nada
-        "ར" to listOf("ཪ", "རྀ", "རཱྀ"),   // ར: ཪ fixed-form, vocalic r, rr
-        "ལ" to listOf("ལྀ", "ལཱྀ"),             // ལ: vocalic l, ll
-        "ཨ" to listOf("ༀ"),                                         // ཨ: ༀ om
-        "འ" to listOf("ཱ"),                                         // འ: ཱ a-chung
-        // Long and Sanskrit vowels on their short forms.
-        "ི" to listOf("ཱི", "ྀ", "ཱྀ"),         // ི: ཱི, ྀ, ཱྀ
-        "ུ" to listOf("ཱུ"),                                   // ུ: ཱུ
-        "ེ" to listOf("ཻ"),                                         // ེ: ཻ
-        "ོ" to listOf("ཽ"),                                         // ོ: ཽ
-        // Punctuation: tsheg and shad variants, head marks.
-        "་" to listOf("༌", "༔", "྄"),                     // ་: ༌ non-breaking, ༔ gter tsheg, ྄ halanta
-        "།" to listOf("༎", "༑", "༏", "༐", "༈", "༄", "༅")
+        "ར" to listOf("\u0FBC", "\u0F6C"),                             // fixed-form subjoined ra, RRA
+        "ད" to listOf("\u0F51\u0FB7"),                                 // DHA
+        "ག" to listOf("\u0F42\u0FB7"),                                 // GHA
+        "ཀ" to listOf("\u0F40\u0FB5", "\u0F6B"),                       // KSSA, KKA
+        "ཛ" to listOf("\u0F5B\u0FB7"),                                 // DZHA
+        "བ" to listOf("\u0F56\u0FB7"),                                 // BHA
+        "ཌ" to listOf("\u0F4C\u0FB7"),                                 // DDHA
+        "་" to listOf("\u0F0C", "\u0FD2"),                             // non-breaking tsheg, nyis tsheg
+        "\u0F7E" to listOf("\u0F83", "\u0F82", "\u0F86", "\u0F87", "\u0F88", "\u0F89", "\u0F8A", "\u0F85", "\u0F8B"),
+        "།" to listOf("༎", "༏", "༐", "༑", "༒", "༓", "༔"),
+        "༄" to listOf("༅", "༆", "\u0FD3", "\u0FD4", "༇", "\u0FD1", "༈", "༁", "༂", "༃"),
+        "༼" to listOf("(", "༺"),
+        "༽" to listOf(")", "༻"),
+        "༕" to listOf("༖", "༗", "\u0F18", "\u0F19", "\u0F3E", "\u0F3F"),
+        "࿂" to listOf("\u0FC0", "\u0FC1", "\u0FC3", "\u0FC4", "\u0FC5", "\u0FC6", "\u0FC7", "\u0FC8"),
+        "༜" to listOf("༛", "༚", "༟", "\u0FCE", "༝", "༞", "\u0FCF"),
+        "༴" to listOf("\u0F35", "\u0F37", "\u0FBE", "༶", "༸"),
+        "”" to listOf("\"", "“", "„", "«", "»"),
+        "-" to listOf("–", "—", "•"),
+        "/" to listOf("\\"),
+        "$" to listOf("€", "£", "¥", "₩", "₽", "¢", "₹"),
+        "༡" to listOf("1"), "༢" to listOf("2"), "༣" to listOf("3"), "༤" to listOf("4"), "༥" to listOf("5"),
+        "༦" to listOf("6"), "༧" to listOf("7"), "༨" to listOf("8"), "༩" to listOf("9"), "༠" to listOf("0"),
+        // Not on Monlam's pages.
+        "ཨ" to listOf("ༀ"),                                          // om
+        "འ" to listOf("\u0F71"),                                     // a-chung sign
+        "ལ" to listOf("\u0F63\u0F80", "\u0F63\u0F71\u0F80"),          // vocalic l, ll
+        "\u0F72" to listOf("\u0F71\u0F72", "\u0F71\u0F80"),           // ii, long reversed i
+        "\u0F74" to listOf("\u0F71\u0F74"),                          // uu
+        "\u0F84" to listOf("\u0F39"),                                // tsa -phru
+        "\u0FB1" to listOf("\u0FBB"),                                // fixed-form subjoined ya
+        "\u0FB2" to listOf("\u0F6A", "\u0F62\u0F80", "\u0F62\u0F71\u0F80") // fixed-form ra, vocalic r, rr
     )
+
+    /**
+     * Tibetan strips show the key's own character too, under the finger when the strip opens, as
+     * Monlam's do: holding a key and letting go types that key. English strips only show the others.
+     */
+    fun showsBase(layout: Layout): Boolean = layout == Layout.TIBETAN
 }
 
 /**
@@ -143,5 +160,21 @@ class AlternatesStrip(
             val raw = Math.floor((x - origin) / cell).toInt()
             return minOf(maxOf(raw, 0), count - 1)
         }
+    }
+}
+
+/**
+ * One hold on a key with a strip: which cell is chosen as the finger moves. Until the finger has
+ * moved [slop] from [startX], where it went down, the key's own cell stays chosen: a key wider than a
+ * cell (the ་ bar) is often held off its centre, and a trembling finger must not pick the neighbour.
+ * From then on it is the cell under the finger, also when the finger comes back.
+ */
+class AlternatesHold(private val strip: AlternatesStrip, private val startX: Double, private val slop: Double = 9.0) {
+    private var moved = false
+
+    fun selection(atX: Double, belowKeyBottomBy: Double, cancelDistance: Double): Int? {
+        if (Math.abs(atX - startX) >= slop) moved = true
+        val under = strip.selection(atX, belowKeyBottomBy, cancelDistance) ?: return null
+        return if (moved) under else strip.initialIndex
     }
 }

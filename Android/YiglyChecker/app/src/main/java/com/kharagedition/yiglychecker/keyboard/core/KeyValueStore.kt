@@ -31,6 +31,8 @@ class KeyboardSettings(val store: KeyValueStore) {
         const val AUTOCORRECT = "autocorrect"
         const val KEY_SOUND = "soundEnabled"
         const val HAPTICS = "hapticsEnabled"
+        /** How strong the key vibration is ([KeyVibration]): "light", "medium" or "strong". */
+        const val HAPTIC_STRENGTH = "hapticStrength"
         const val SAVE_HISTORY = "saveHistory"
         // Android first (the iOS keyboard reads the same keys once it has these options).
         const val NUMBER_ROW = "numberRow"
@@ -59,6 +61,8 @@ class KeyboardSettings(val store: KeyValueStore) {
         const val KEY_SOUND_STYLE = "keySoundStyle"
         /** How the keys are laid out in landscape ([LandscapeLayout]): "full", "split" or "splitNumbers". */
         const val LANDSCAPE_LAYOUT = "landscapeLayout"
+        /** The room between the halves of the split keyboard, in percent of the width ([SplitGap]). */
+        const val SPLIT_GAP = "splitGap"
     }
 
     /** The script the keyboard opens with. The keyboard also saves the last one used here. */
@@ -90,9 +94,19 @@ class KeyboardSettings(val store: KeyValueStore) {
         get() = LandscapeLayout.fromRaw(store.getString(Key.LANDSCAPE_LAYOUT))
         set(value) = store.putString(Key.LANDSCAPE_LAYOUT, value.raw)
 
+    /** The room between the halves of the split keyboard, in percent of the width. */
+    var splitGap: Int
+        get() = store.getString(Key.SPLIT_GAP)?.toIntOrNull()?.let(SplitGap::clamp) ?: SplitGap.DEFAULT
+        set(value) = store.putString(Key.SPLIT_GAP, SplitGap.clamp(value).toString())
+
     var haptics: Boolean
         get() = store.getBoolean(Key.HAPTICS) ?: true
         set(value) = store.putBoolean(Key.HAPTICS, value)
+
+    /** How strong the keys vibrate while [haptics] is on. */
+    var hapticStrength: KeyVibration
+        get() = KeyVibration.fromRaw(store.getString(Key.HAPTIC_STRENGTH))
+        set(value) = store.putString(Key.HAPTIC_STRENGTH, value.raw)
 
     var saveHistory: Boolean
         get() = store.getBoolean(Key.SAVE_HISTORY) ?: true
@@ -212,6 +226,20 @@ enum class LandscapeLayout(val raw: String) {
         /** A saved value; anything unknown (or never set) is [DEFAULT]. */
         fun fromRaw(raw: String?): LandscapeLayout = entries.firstOrNull { it.raw == raw } ?: DEFAULT
     }
+}
+
+/**
+ * The room between the halves of the split landscape keyboard (setting "Space between the halves"),
+ * in percent of the keyboard's width, from a slider in steps of [STEP]. Thumbs and phones differ:
+ * the fixed 28 % it had before was too wide for many (user report, 2026-12-12).
+ */
+object SplitGap {
+    const val MIN = 4
+    const val MAX = 40
+    const val STEP = 2
+    const val DEFAULT = 16
+
+    fun clamp(value: Int): Int = value.coerceIn(MIN, MAX)
 }
 
 /** How long the 📋 list keeps an unpinned clip; null [millis] = until the user deletes it. */

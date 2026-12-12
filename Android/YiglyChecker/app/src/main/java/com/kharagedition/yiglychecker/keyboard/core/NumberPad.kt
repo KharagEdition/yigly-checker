@@ -4,7 +4,7 @@ package com.kharagedition.yiglychecker.keyboard.core
 enum class NumberPadKind(val raw: String) {
     /** A plain number: digits, and `-` / `.` when the field allows a sign or a decimal. */
     NUMBER("number"),
-    /** A number password (PIN, M-PIN): digits only. */
+    /** A number password (PIN, M-PIN): digits only, shown as 123 or ༡༢༣, typed as 0–9. */
     PIN("pin"),
     /** A phone number: the dial pad's digits with `*`, `#`, `+`, `-`, `,` (pause) and `;` (wait). */
     PHONE("phone"),
@@ -24,9 +24,13 @@ enum class NumberPadKind(val raw: String) {
  * - `TYPE_CLASS_DATETIME` (any variation): [NumberPadKind.DATETIME].
  * - Every other class (text, and fields that state no type): no pad, the usual keyboard.
  *
- * Tibetan digits (༠–༩): offered, through a key that switches between 123 and ༡༢༣, only when the
- * keyboard's language is Tibetan and only in number and date fields. PIN and phone fields always
- * type ASCII digits and have no such key: banking apps and diallers accept nothing else.
+ * Tibetan digits (༠–༩): typed, through a key that switches between 123 and ༡༢༣, only when the
+ * keyboard's language is Tibetan and only in number and date fields. A phone field types ASCII
+ * digits and has no such key: diallers accept nothing else.
+ *
+ * A PIN field has the key on every keyboard (the owner's decision, 2026-12-12), for people who read
+ * ༡༢༣ more easily, but only the keys' faces change: ༡ still types 1. A PIN is hidden as it is
+ * typed and banking apps accept only 0–9, so a Tibetan digit would be a wrong PIN nobody can see.
  *
  * Which digits a number or date pad opens on (the owner's decision, 2026-12-10): Tibetan when the
  * keyboard's language is Tibetan ("Open with: Tibetan" in the keyboard settings, which is also the
@@ -44,18 +48,26 @@ data class NumberPad(
     val allowsTibetanDigits: Boolean
         get() = kind == NumberPadKind.NUMBER || kind == NumberPadKind.DATETIME
 
-    /** The 123 ⇄ ༡༢༣ key shows: the field allows Tibetan digits and the keyboard's language is Tibetan. */
-    fun showsDigitToggle(keyboardIsTibetan: Boolean): Boolean = allowsTibetanDigits && keyboardIsTibetan
+    /**
+     * The 123 ⇄ ༡༢༣ key shows: in a PIN field always, elsewhere when the field allows Tibetan digits
+     * and the keyboard's language is Tibetan.
+     */
+    fun showsDigitToggle(keyboardIsTibetan: Boolean): Boolean =
+        kind == NumberPadKind.PIN || (allowsTibetanDigits && keyboardIsTibetan)
 
     /**
      * The pad opens on Tibetan digits: a number or date field on a Tibetan keyboard. Never a PIN or
      * phone field, and never an English keyboard.
      */
-    fun opensOnTibetanDigits(keyboardIsTibetan: Boolean): Boolean = showsDigitToggle(keyboardIsTibetan)
+    fun opensOnTibetanDigits(keyboardIsTibetan: Boolean): Boolean = allowsTibetanDigits && keyboardIsTibetan
 
-    /** The digits the pad types now: Tibetan only where the key shows and they are the ones chosen. */
-    fun typesTibetanDigits(keyboardIsTibetan: Boolean, chosen: Boolean): Boolean =
+    /** The digits on the keys now: Tibetan only where the key shows and they are the ones chosen. */
+    fun showsTibetanDigits(keyboardIsTibetan: Boolean, chosen: Boolean): Boolean =
         chosen && showsDigitToggle(keyboardIsTibetan)
+
+    /** The digits the pad types now: the ones on its keys, except that a PIN is always typed in 0–9. */
+    fun typesTibetanDigits(keyboardIsTibetan: Boolean, chosen: Boolean): Boolean =
+        allowsTibetanDigits && showsTibetanDigits(keyboardIsTibetan, chosen)
 
     companion object {
         // android.text.InputType

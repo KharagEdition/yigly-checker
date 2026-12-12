@@ -87,7 +87,7 @@ final class WordReplaceTests: XCTestCase {
         let doc = ScalarDeleteDocument("བོད་")
         let typing = tibetanTyping(doc)
         for key in ["ཀ", "ཡ", "\u{0F72}"] { typing.handle(.text(key)) }
-        typing.handle(.space)
+        typing.handle(.text(TibetanScript.tsheg))
         XCTAssertEqual(doc.text, "བོད་ཀྱི་")
         typing.handle(.backspace)
         XCTAssertEqual(doc.text, "བོད་ཀཡི", "backspace undoes the autocorrection")

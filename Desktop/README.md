@@ -53,6 +53,22 @@ and `YIGLY_DEV_SIGNIN=1` to get a "Dev sign-in" button that uses the backend's `
 ignores `.env`, never shows dev sign-in, ignores run-time overrides, and refuses an endpoint in the
 build environment that is not `https://` on a public host.
 
+## Releases
+
+- **Windows:** the installer is built on a maintainer's PC and published with the website
+  (`scripts/deploy-local/deploy-web.ps1 -WindowsInstaller`); CI carries it forward
+  ([`.github/README.md`](../.github/README.md)).
+- **Mac:** the **Release** workflow (`.github/workflows/_mac.yml`) builds one universal app (Apple
+  silicon + Intel) on a GitHub macOS runner, signs it with the team's Developer ID certificate, has Apple
+  notarize the app and the DMG, and attaches `Yigly-1.<n>.0-universal.dmg` and its SHA-256 to the GitHub
+  Release `mac/v1.<n>.0`. A push to `main` that changes `Desktop/` makes a **draft** release; a manual
+  run with `mac` = `publish` publishes it. The version is `1.<n>.0` (n = the newest `mac/v*` tag + 1),
+  passed to `tauri build --config`; `tauri.conf.json` keeps `0.1.0` for local builds. DMG only, no Mac
+  App Store (its sandbox forbids reading other apps' text). One-time setup:
+  [`docs/engineering/STORE-RELEASE-SETUP.md` §C](../docs/engineering/STORE-RELEASE-SETUP.md#c-mac-signed-notarized-dmg).
+  **Until the macOS adapter lands** (`text_access/macos.rs` is a stub), the DMG holds an app that signs
+  in and opens its windows but cannot read or fix text in other apps: keep Mac releases as drafts until then.
+
 ## Privacy
 
 Yigly reads only the focused field, twice a second, and sends its text only when the pill is clicked,

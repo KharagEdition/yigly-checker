@@ -38,8 +38,6 @@ class TypingEngine(
         private set
     var shift: Shift = Shift.OFF
         private set
-    var subjoinArmed: Boolean = false
-        private set
     var suggestions: List<Suggestion> = emptyList()
         private set
     /** Latin keys typed in Wylie mode that haven't been committed yet. */
@@ -53,14 +51,24 @@ class TypingEngine(
      * fields nothing is learned; in password and no-suggestion fields the bar and autocorrect are off.
      */
     var privacy: FieldPrivacy = FieldPrivacy.NORMAL
+        set(value) {
+            // A field with other rules: an unfinished Wylie syllable belongs to the last field, and
+            // the next key would type it here (letters of a message inside a PIN).
+            if (value != field) dropUnfinishedWylie()
+            field = value
+            // Another field: a capital meant for the last one's empty start is not for this one (a
+            // password, or an app that does not answer). `refresh` turns it on again where it belongs.
+            if (shiftIsAuto && shift == Shift.ONCE) shift = Shift.OFF
+            shiftIsAuto = false
+        }
     /** Called for the 🌐 key. */
     var onNextKeyboard: (() -> Unit)? = null
 
     private val doubleTapInterval = 0.35
     private var lastShiftTap = Double.NEGATIVE_INFINITY
-    private var lastStackTap = Double.NEGATIVE_INFINITY
-    private var subjoinLocked = false
-    /** The last space typed a tsheg (a second space turns it into a real space). */
+    /** Shift is on because a sentence starts here, not because the user pressed it ([autoShift]). */
+    private var shiftIsAuto = false
+    /** Wylie: the last space typed a tsheg (a second space turns it into a real space). */
     private var spaceTypedTsheg = false
     /** Set right after an autocorrection so the next backspace can undo it. */
     private var undoableAutocorrect: Undo? = null
@@ -89,12 +97,12 @@ class TypingEngine(
                 val time = now()
                 shift = if (shift == Shift.ONCE && time - lastShiftTap < doubleTapInterval) Shift.LOCKED
                 else if (shift == Shift.OFF) Shift.ONCE else Shift.OFF
+                shiftIsAuto = false
                 lastShiftTap = time
             }
             KeyAction.Space -> space()
             KeyAction.Return -> {
                 commitWylie()
-                resetStack()
                 document?.insertText("\n")
             }
             KeyAction.NextKeyboard -> {
@@ -110,33 +118,41 @@ class TypingEngine(
                 script = if (script == Script.ENGLISH) Script.TIBETAN else Script.ENGLISH
                 page = KeyboardPage.LETTERS
                 shift = Shift.OFF
-                resetStack()
                 settings.putString(KeyboardSettings.Key.SCRIPT, script.raw)
             }
-            KeyAction.ToggleWylie -> {
+            KeyAction.ToggleWylie -> if (wylie && page != KeyboardPage.LETTERS) {
+                // "wylie" chosen on the numbers page while Wylie is on already: its letters, not the
+                // Tibetan ones.
+                page = KeyboardPage.LETTERS
+                shift = Shift.OFF
+            } else {
                 commitWylie()
                 wylie = !wylie
                 page = KeyboardPage.LETTERS
                 shift = Shift.OFF
-                resetStack()
                 settings.putBoolean(KeyboardSettings.Key.WYLIE, wylie)
-            }
-            KeyAction.Subjoin -> {
-                // Tap: the next consonant stacks. Double-tap: keep stacking until a non-consonant.
-                val time = now()
-                if (subjoinArmed && time - lastStackTap < doubleTapInterval) {
-                    subjoinLocked = true
-                } else {
-                    subjoinArmed = !subjoinArmed
-                    subjoinLocked = false
-                }
-                lastStackTap = time
             }
             // The number pad's digit choice lives in the keyboard model, not here.
             KeyAction.ToggleDigits -> {}
         }
         // Don't let auto-capitalization undo a Shift the user just turned off.
         refresh(autoCapitalize = action != KeyAction.Shift)
+    }
+
+    /** Another field has the keyboard: the letters typed in the last one are not for this one. */
+    fun dropUnfinishedWylie() { wylieBuffer = "" }
+
+    /**
+     * The keyboard opens (or goes away): whatever page and Shift it was left on, it shows the
+     * letters again, with Shift off until the text says a sentence starts here ([refresh]).
+     */
+    fun reopen() {
+        commitWylie()
+        page = KeyboardPage.LETTERS
+        shift = Shift.OFF
+        shiftIsAuto = false
+        undoableAutocorrect = null
+        spaceTypedTsheg = false
     }
 
     /**
@@ -148,7 +164,6 @@ class TypingEngine(
         undoableAutocorrect = null
         spaceTypedTsheg = false
         commitWylie()
-        resetStack()
         doc.insertText(text)
         refresh()
     }
@@ -159,7 +174,6 @@ class TypingEngine(
         undoableAutocorrect = null
         spaceTypedTsheg = false
         commitWylie()
-        resetStack()
         doc.moveCursor(offset)
         refresh()
     }
@@ -192,6 +206,12 @@ class TypingEngine(
     /** The syllable before the cursor is complete: autocorrect it if that's on and the engine is sure, then learn it. */
     private fun commitTibetanSyllable(doc: TextDocument, separator: String) {
         val before = doc.textBeforeCursor
+        if (before.endsWith(TibetanScript.HALANTA)) {
+            // ྄ is still there: a Sanskrit final (ཏ྄), or a stack left unfinished. The syllable rules
+            // know neither, so it stays exactly as typed, and is not learned.
+            doc.insertText(separator)
+            return
+        }
         val context = TibetanText.typingContext(before)
         var committed = context.currentWord
         if (autocorrectOn() && context.currentWord.isNotEmpty()) {
@@ -251,38 +271,37 @@ class TypingEngine(
             val shad = TibetanScript.shadInsertion(before)
             repeat(shad.deleteBackward) { doc.deleteBackward() }
             doc.insertText(shad.insert)
-            resetStack()
             return
         }
         if (text == TibetanScript.TSHEG && TibetanScript.isAfterSyllable(before)) {
-            resetStack()
             commitTibetanSyllable(doc, TibetanScript.TSHEG)
             return
         }
-        val first = if (text.isEmpty()) null else text.codePointAt(0)
-        val isConsonantKey = first != null && TibetanScript.isConsonant(first)
-        if (subjoinArmed) {
-            if (!TibetanScript.canStack(before)) {
-                // Nothing to stack under: a stray Stack tap does nothing, and doesn't linger.
-                resetStack()
-            } else if (isConsonantKey || !subjoinLocked) {
-                val stacked = stacked(text)
-                if (stacked != null) {
-                    doc.insertText(stacked)
-                    if (!subjoinLocked) subjoinArmed = false
-                    return
-                }
+        // After ྄ (the stack key) a consonant goes under the letter before it: ས྄ + ག = སྒ. With
+        // nothing to stack under, ྄ stays as it was typed.
+        if (before.endsWith(TibetanScript.HALANTA) && TibetanScript.canStack(before.dropLast(1))) {
+            val stacked = stacked(text)
+            if (stacked != null) {
+                // Typing over a selection: the first delete only removes that.
+                if (doc.hasSelection) doc.deleteBackward()
+                doc.deleteBackward()
+                doc.insertText(stacked)
+                return
             }
         }
         doc.insertText(text)
-        // A vowel, tsheg or mark ends a locked stack.
-        if (first != null && !TibetanScript.isConsonant(first)) resetStack()
     }
 
-    /** The Stack form of a key's text. Long-press alternates can be several code points (གྷ = ག + ྷ): the first is stacked. */
+    /**
+     * A consonant in the form it takes under another letter. Long-press alternates can be several
+     * code points (གྷ = ག + ྷ): the first is stacked. A subjoined letter (the ྲ key) is in that form
+     * already. Null for anything else.
+     */
     private fun stacked(text: String): String? {
         if (text.isEmpty()) return null
         val first = text.codePointAt(0)
+        if (TibetanScript.isSubjoined(first)) return text
+        if (!TibetanScript.isConsonant(first)) return null
         val head = TibetanScript.subjoined(String(Character.toChars(first))) ?: return null
         return head + text.substring(Character.charCount(first))
     }
@@ -290,8 +309,12 @@ class TypingEngine(
     private fun space() {
         val doc = document ?: return
         if (script == Script.TIBETAN) {
-            resetStack()
-            if (wylie && wylieBuffer.isNotEmpty()) {
+            if (!wylie) {
+                // The Tibetan letters have a ་ key of their own: ␣ is a real space. It ends a syllable
+                // too. With Wylie on there is no ་ key on any page, so there space still types it.
+                if (TibetanScript.isAfterSyllable(doc.textBeforeCursor)) commitTibetanSyllable(doc, " ")
+                else doc.insertText(" ")
+            } else if (wylieBuffer.isNotEmpty()) {
                 commitWylie(TibetanScript.TSHEG)
                 spaceTypedTsheg = true
             } else if (spaceTypedTsheg && doc.textBeforeCursor.endsWith(TibetanScript.TSHEG)) {
@@ -315,7 +338,7 @@ class TypingEngine(
             if (previous.isLetter() || previous.isDigit()) {
                 doc.deleteBackward()
                 doc.insertText(". ")
-                if (switchOn(KeyboardSettings.Key.AUTO_CAPITALIZE)) shift = Shift.ONCE
+                // refresh() turns Shift on for the new sentence.
                 return
             }
         }
@@ -356,11 +379,6 @@ class TypingEngine(
         doc.insertText(replacement)
     }
 
-    private fun resetStack() {
-        subjoinArmed = false
-        subjoinLocked = false
-    }
-
     private fun commitWylie(separator: String = "") {
         val doc = document ?: return
         if (wylieBuffer.isEmpty()) return
@@ -375,24 +393,45 @@ class TypingEngine(
 
     // MARK: - Refresh
 
+    /**
+     * English: Shift goes on by itself where a sentence starts, and off again when the cursor is no
+     * longer there (the full stop was deleted, the cursor moved into a word). It only takes back a
+     * Shift it turned on itself, never the user's. When the app does not say what is before the
+     * cursor, nothing changes: "no answer" is not an empty field (it put capitals inside a word when
+     * the keyboard was closed and opened again). Never in a password, email or web address field.
+     */
+    private fun autoShift(doc: TextDocument, before: String) {
+        if (script != Script.ENGLISH || page != KeyboardPage.LETTERS || shift == Shift.LOCKED) return
+        if (!privacy.mayCapitalize || !switchOn(KeyboardSettings.Key.AUTO_CAPITALIZE)) return
+        if (before.isEmpty() && !doc.isEmptyBeforeCursor) return
+        val last = before.trim { it == ' ' || it == '\t' || it == '\u00A0' }.lastOrNull()
+        val sentenceStart = before.isEmpty() || before.endsWith("\n") ||
+            (before.endsWith(" ") && (last == null || last == '\n' || last == '.' || last == '!' || last == '?'))
+        if (sentenceStart && shift == Shift.OFF) {
+            shift = Shift.ONCE
+            shiftIsAuto = true
+        } else if (!sentenceStart && shift == Shift.ONCE && shiftIsAuto) {
+            shift = Shift.OFF
+            shiftIsAuto = false
+        }
+    }
+
+    /** The text without a ྄ that waits for the letter to stack: the words are for what is before it. */
+    private fun withoutPendingStack(before: String): String =
+        if (before.endsWith(TibetanScript.HALANTA) && TibetanScript.canStack(before.dropLast(1))) before.dropLast(1) else before
+
     /** Called after every key and when the host app's text changes. */
     fun refresh(autoCapitalize: Boolean = true) {
         val doc = document ?: return
         val before = doc.textBeforeCursor
 
-        if (autoCapitalize && switchOn(KeyboardSettings.Key.AUTO_CAPITALIZE) && script == Script.ENGLISH && page == KeyboardPage.LETTERS && shift != Shift.LOCKED) {
-            val trimmed = before.trim { it == ' ' || it == '\t' || it == ' ' }
-            val last = trimmed.lastOrNull()
-            val sentenceStart = before.isEmpty() || before.endsWith("\n") ||
-                (before.endsWith(" ") && (last == '.' || last == '!' || last == '?'))
-            if (sentenceStart) shift = Shift.ONCE
-        }
+        if (autoCapitalize) autoShift(doc, before)
 
         val found = when {
             !privacy.maySuggest -> emptyList()
             script == Script.ENGLISH -> english.suggestions(TypingContext.of(before))
             page == KeyboardPage.LETTERS && wylieBuffer.isEmpty() ->
-                tibetan?.suggestions(TibetanText.typingContext(before)) ?: emptyList()
+                tibetan?.suggestions(TibetanText.typingContext(withoutPendingStack(before))) ?: emptyList()
             else -> emptyList()
         }
         // Where autocorrect is off for the field (no-suggestions flag), no word is marked as the

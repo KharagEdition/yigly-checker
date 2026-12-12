@@ -1,9 +1,14 @@
 {
-  "_comment": "The landscape split keyboard. 'rule': how a row is cut. 'shares': each half's and the middle's share of the keyboard's width, and a numeric field's centred number pad's. 'pages': for every page of layout.json (same names; globe shown, return label 'return') the 'left' and 'right' rows after the cut, in layout.json's key format; a half-row's widths add up to 10 (it is stretched to fill its half, keys keeping their proportions; widths are rounded to six decimals); the space bar is on both sides. 'noGlobe': Android's letter pages, which have no globe key. 'middlePad': the number pad between the halves for each keyboard language (keyboardTibetan) and digit choice (tibetanDigits; it starts as keyboardTibetan, the toggleDigits key flips it), three keys of width 10/3 per row; action 'none' with style 'spacer' is an empty slot.",
-  "rule": "A key goes left when its centre is at or before the middle of its row (a centre exactly on the middle goes left), right otherwise. A space key is cut in two: each half keeps a space key of half its width. Then each half-row is stretched so its widths add up to 10.",
+  "_comment": "The landscape split keyboard. 'rule': how a row is cut. 'shares': gapPercent is the room between the halves the user chooses, in percent of the width (with the number pad never less than minWithNumberPad), each half gets half of the rest; centredNumberPad is a numeric field's pad's share. 'pages': for every page of layout.json (same names; globe shown, return label 'return') the 'left' and 'right' rows after the cut, in layout.json's key format; a half-row's widths add up to 10 (it is stretched to fill its half, keys keeping their proportions; widths are rounded to six decimals); the wide bar is on both sides. 'noGlobe': Android's letter pages, which have no globe key. 'middlePad': the number pad between the halves for each keyboard language (keyboardTibetan) and digit choice (tibetanDigits; it starts as keyboardTibetan, the toggleDigits key flips it), three keys of width 10/3 per row; action 'none' with style 'spacer' is an empty slot.",
+  "rule": "A key goes left when its centre is at or before the middle of its row (a centre exactly on the middle goes left), right otherwise. The wide bar (a space or ་ key at least 2 units wide) is cut in two: each half keeps a bar of half its width. Then each half-row is stretched so its widths add up to 10.",
   "shares": {
-    "half": 0.36,
-    "middle": 0.28,
+    "gapPercent": {
+      "min": 4,
+      "max": 40,
+      "step": 2,
+      "default": 16,
+      "minWithNumberPad": 22
+    },
     "centredNumberPad": 0.5
   },
   "pages": {
@@ -951,46 +956,16 @@
         "left": [
           [
             {
-              "label": "ཨ",
+              "label": "◌྄",
               "action": "text",
-              "text": "ཨ",
-              "width": 2.5,
-              "style": "character"
-            },
-            {
-              "label": "ཙ",
-              "action": "text",
-              "text": "ཙ",
-              "width": 2.5,
-              "style": "character"
-            },
-            {
-              "label": "ཚ",
-              "action": "text",
-              "text": "ཚ",
-              "width": 2.5,
-              "style": "character"
-            },
-            {
-              "label": "ཛ",
-              "action": "text",
-              "text": "ཛ",
-              "width": 2.5,
-              "style": "character"
-            }
-          ],
-          [
-            {
-              "label": "ཅ",
-              "action": "text",
-              "text": "ཅ",
+              "text": "྄",
               "width": 2.0,
               "style": "character"
             },
             {
-              "label": "ཆ",
+              "label": "ཉ",
               "action": "text",
-              "text": "ཆ",
+              "text": "ཉ",
               "width": 2.0,
               "style": "character"
             },
@@ -1039,16 +1014,16 @@
               "style": "character"
             },
             {
-              "label": "བ",
+              "label": "ང",
               "action": "text",
-              "text": "བ",
+              "text": "ང",
               "width": 2.0,
               "style": "character"
             },
             {
-              "label": "ང",
+              "label": "ག",
               "action": "text",
-              "text": "ང",
+              "text": "ག",
               "width": 2.0,
               "style": "character"
             }
@@ -1057,42 +1032,35 @@
             {
               "label": "⇧",
               "action": "shift",
-              "width": 2.0,
+              "width": 2.529465,
               "style": "function"
             },
             {
               "label": "ཟ",
               "action": "text",
               "text": "ཟ",
-              "width": 1.6,
+              "width": 1.867634,
               "style": "character"
             },
             {
-              "label": "ཤ",
+              "label": "ཛ",
               "action": "text",
-              "text": "ཤ",
-              "width": 1.6,
+              "text": "ཛ",
+              "width": 1.867634,
               "style": "character"
             },
             {
-              "label": "ཀ",
+              "label": "ཅ",
               "action": "text",
-              "text": "ཀ",
-              "width": 1.6,
+              "text": "ཅ",
+              "width": 1.867634,
               "style": "character"
             },
             {
-              "label": "ཁ",
+              "label": "ཙ",
               "action": "text",
-              "text": "ཁ",
-              "width": 1.6,
-              "style": "character"
-            },
-            {
-              "label": "པ",
-              "action": "text",
-              "text": "པ",
-              "width": 1.6,
+              "text": "ཙ",
+              "width": 1.867634,
               "style": "character"
             }
           ],
@@ -1101,66 +1069,37 @@
               "label": "༡༢༣",
               "action": "page",
               "page": "numbers",
-              "width": 1.886792,
+              "width": 2.25,
               "style": "function"
             },
             {
               "label": "🌐",
               "action": "nextKeyboard",
-              "width": 1.886792,
+              "width": 1.666667,
               "style": "function"
             },
             {
               "label": "ABC",
               "action": "switchScript",
-              "width": 1.886792,
+              "width": 1.666667,
               "style": "function"
             },
             {
-              "label": "wylie",
-              "action": "toggleWylie",
-              "width": 1.886792,
-              "style": "function"
-            },
-            {
-              "label": "space ་",
+              "label": "space",
               "action": "space",
-              "width": 2.45283,
+              "width": 1.666667,
+              "style": "character"
+            },
+            {
+              "label": "་",
+              "action": "text",
+              "text": "་",
+              "width": 2.75,
               "style": "character"
             }
           ]
         ],
         "right": [
-          [
-            {
-              "label": "ཝ",
-              "action": "text",
-              "text": "ཝ",
-              "width": 2.5,
-              "style": "character"
-            },
-            {
-              "label": "ཧ",
-              "action": "text",
-              "text": "ཧ",
-              "width": 2.5,
-              "style": "character"
-            },
-            {
-              "label": "ཞ",
-              "action": "text",
-              "text": "ཞ",
-              "width": 2.5,
-              "style": "character"
-            },
-            {
-              "label": "།",
-              "action": "text",
-              "text": "།",
-              "width": 2.5,
-              "style": "character"
-            }
-          ],
           [
             {
               "label": "ཡ",
@@ -1191,32 +1130,32 @@
               "style": "character"
             },
             {
-              "label": "ཕ",
+              "label": "པ",
               "action": "text",
-              "text": "ཕ",
+              "text": "པ",
               "width": 2.0,
               "style": "character"
             }
           ],
           [
             {
-              "label": "མ",
+              "label": "ཧ",
               "action": "text",
-              "text": "མ",
+              "text": "ཧ",
               "width": 2.5,
               "style": "character"
             },
             {
-              "label": "་",
+              "label": "ཇ",
               "action": "text",
-              "text": "་",
+              "text": "ཇ",
               "width": 2.5,
               "style": "character"
             },
             {
-              "label": "ག",
+              "label": "ཀ",
               "action": "text",
-              "text": "ག",
+              "text": "ཀ",
               "width": 2.5,
               "style": "character"
             },
@@ -1230,58 +1169,53 @@
           ],
           [
             {
+              "label": "བ",
+              "action": "text",
+              "text": "བ",
+              "width": 2.296544,
+              "style": "character"
+            },
+            {
               "label": "ན",
               "action": "text",
               "text": "ན",
-              "width": 1.6,
+              "width": 2.296544,
               "style": "character"
             },
             {
-              "label": "◌ྐ",
-              "action": "subjoin",
-              "width": 1.6,
-              "style": "function"
-            },
-            {
-              "label": "ཐ",
+              "label": "མ",
               "action": "text",
-              "text": "ཐ",
-              "width": 1.6,
-              "style": "character"
-            },
-            {
-              "label": "ཇ",
-              "action": "text",
-              "text": "ཇ",
-              "width": 1.6,
-              "style": "character"
-            },
-            {
-              "label": "ཉ",
-              "action": "text",
-              "text": "ཉ",
-              "width": 1.6,
+              "text": "མ",
+              "width": 2.296544,
               "style": "character"
             },
             {
               "label": "⌫",
               "action": "backspace",
-              "width": 2.0,
+              "width": 3.110368,
               "style": "function"
             }
           ],
           [
             {
-              "label": "space ་",
-              "action": "space",
-              "width": 4.814815,
+              "label": "་",
+              "action": "text",
+              "text": "་",
+              "width": 4.125,
+              "style": "character"
+            },
+            {
+              "label": "།",
+              "action": "text",
+              "text": "།",
+              "width": 2.5,
               "style": "character"
             },
             {
               "label": "return",
               "action": "return",
-              "width": 5.185185,
-              "style": "primary"
+              "width": 3.375,
+              "style": "function"
             }
           ]
         ]
@@ -1290,46 +1224,53 @@
         "left": [
           [
             {
-              "label": "༄",
+              "label": "◌྄",
               "action": "text",
-              "text": "༄",
-              "width": 2.5,
+              "text": "྄",
+              "width": 2.0,
               "style": "character"
             },
             {
-              "label": "༅",
+              "label": "ཝ",
               "action": "text",
-              "text": "༅",
-              "width": 2.5,
+              "text": "ཝ",
+              "width": 2.0,
               "style": "character"
             },
             {
-              "label": "༔",
+              "label": "◌ཻ",
               "action": "text",
-              "text": "༔",
-              "width": 2.5,
+              "text": "ཻ",
+              "width": 2.0,
               "style": "character"
             },
             {
-              "label": "༑",
+              "label": "◌ྲ",
               "action": "text",
-              "text": "༑",
-              "width": 2.5,
+              "text": "ྲ",
+              "width": 2.0,
+              "style": "character"
+            },
+            {
+              "label": "ཐ",
+              "action": "text",
+              "text": "ཐ",
+              "width": 2.0,
               "style": "character"
             }
           ],
           [
             {
-              "label": "ཊ",
+              "label": "ཨ",
               "action": "text",
-              "text": "ཊ",
+              "text": "ཨ",
               "width": 2.0,
               "style": "character"
             },
             {
-              "label": "ཋ",
+              "label": "ཤ",
               "action": "text",
-              "text": "ཋ",
+              "text": "ཤ",
               "width": 2.0,
               "style": "character"
             },
@@ -1341,39 +1282,104 @@
               "style": "character"
             },
             {
-              "label": "ཎ",
+              "label": "ཋ",
               "action": "text",
-              "text": "ཎ",
+              "text": "ཋ",
               "width": 2.0,
               "style": "character"
             },
             {
-              "label": "ཥ",
+              "label": "ཊ",
               "action": "text",
-              "text": "ཥ",
+              "text": "ཊ",
               "width": 2.0,
               "style": "character"
             }
           ],
           [
             {
-              "label": "◌ཿ",
+              "label": "⇧",
+              "action": "shift",
+              "width": 2.529465,
+              "style": "function"
+            },
+            {
+              "label": "ཞ",
               "action": "text",
-              "text": "ཿ",
+              "text": "ཞ",
+              "width": 1.867634,
+              "style": "character"
+            },
+            {
+              "label": "ཥ",
+              "action": "text",
+              "text": "ཥ",
+              "width": 1.867634,
+              "style": "character"
+            },
+            {
+              "label": "ཆ",
+              "action": "text",
+              "text": "ཆ",
+              "width": 1.867634,
+              "style": "character"
+            },
+            {
+              "label": "ཚ",
+              "action": "text",
+              "text": "ཚ",
+              "width": 1.867634,
+              "style": "character"
+            }
+          ],
+          [
+            {
+              "label": "༡༢༣",
+              "action": "page",
+              "page": "numbers",
+              "width": 2.25,
+              "style": "function"
+            },
+            {
+              "label": "🌐",
+              "action": "nextKeyboard",
+              "width": 1.666667,
+              "style": "function"
+            },
+            {
+              "label": "ABC",
+              "action": "switchScript",
+              "width": 1.666667,
+              "style": "function"
+            },
+            {
+              "label": "space",
+              "action": "space",
+              "width": 1.666667,
+              "style": "character"
+            },
+            {
+              "label": "་",
+              "action": "text",
+              "text": "་",
+              "width": 2.75,
+              "style": "character"
+            }
+          ]
+        ],
+        "right": [
+          [
+            {
+              "label": "◌ྱ",
+              "action": "text",
+              "text": "ྱ",
               "width": 2.0,
               "style": "character"
             },
             {
-              "label": "◌ྃ",
+              "label": "◌ྭ",
               "action": "text",
-              "text": "ྃ",
-              "width": 2.0,
-              "style": "character"
-            },
-            {
-              "label": "◌྄",
-              "action": "text",
-              "text": "྄",
+              "text": "ྭ",
               "width": 2.0,
               "style": "character"
             },
@@ -1385,242 +1391,99 @@
               "style": "character"
             },
             {
-              "label": "◌ཻ",
-              "action": "text",
-              "text": "ཻ",
-              "width": 2.0,
-              "style": "character"
-            }
-          ],
-          [
-            {
-              "label": "⇧",
-              "action": "shift",
-              "width": 2.0,
-              "style": "function"
-            },
-            {
-              "label": "ཟ",
-              "action": "text",
-              "text": "ཟ",
-              "width": 1.6,
-              "style": "character"
-            },
-            {
-              "label": "ཤ",
-              "action": "text",
-              "text": "ཤ",
-              "width": 1.6,
-              "style": "character"
-            },
-            {
-              "label": "ཀ",
-              "action": "text",
-              "text": "ཀ",
-              "width": 1.6,
-              "style": "character"
-            },
-            {
-              "label": "ཁ",
-              "action": "text",
-              "text": "ཁ",
-              "width": 1.6,
-              "style": "character"
-            },
-            {
-              "label": "པ",
-              "action": "text",
-              "text": "པ",
-              "width": 1.6,
-              "style": "character"
-            }
-          ],
-          [
-            {
-              "label": "༡༢༣",
-              "action": "page",
-              "page": "numbers",
-              "width": 1.886792,
-              "style": "function"
-            },
-            {
-              "label": "🌐",
-              "action": "nextKeyboard",
-              "width": 1.886792,
-              "style": "function"
-            },
-            {
-              "label": "ABC",
-              "action": "switchScript",
-              "width": 1.886792,
-              "style": "function"
-            },
-            {
-              "label": "wylie",
-              "action": "toggleWylie",
-              "width": 1.886792,
-              "style": "function"
-            },
-            {
-              "label": "space ་",
-              "action": "space",
-              "width": 2.45283,
-              "style": "character"
-            }
-          ]
-        ],
-        "right": [
-          [
-            {
-              "label": "༈",
-              "action": "text",
-              "text": "༈",
-              "width": 2.5,
-              "style": "character"
-            },
-            {
-              "label": "༎",
-              "action": "text",
-              "text": "༎",
-              "width": 2.5,
-              "style": "character"
-            },
-            {
-              "label": "༼",
-              "action": "text",
-              "text": "༼",
-              "width": 2.5,
-              "style": "character"
-            },
-            {
-              "label": "༽",
-              "action": "text",
-              "text": "༽",
-              "width": 2.5,
-              "style": "character"
-            }
-          ],
-          [
-            {
-              "label": "ཀྵ",
-              "action": "text",
-              "text": "ཀྵ",
-              "width": 2.0,
-              "style": "character"
-            },
-            {
-              "label": "◌ཱ",
-              "action": "text",
-              "text": "ཱ",
-              "width": 2.0,
-              "style": "character"
-            },
-            {
-              "label": "◌ྻ",
-              "action": "text",
-              "text": "ྻ",
-              "width": 2.0,
-              "style": "character"
-            },
-            {
-              "label": "◌ྼ",
-              "action": "text",
-              "text": "ྼ",
-              "width": 2.0,
-              "style": "character"
-            },
-            {
-              "label": "◌ཾ",
-              "action": "text",
-              "text": "ཾ",
-              "width": 2.0,
-              "style": "character"
-            }
-          ],
-          [
-            {
               "label": "◌ཽ",
               "action": "text",
               "text": "ཽ",
-              "width": 2.5,
+              "width": 2.0,
               "style": "character"
             },
             {
-              "label": "◌༹",
+              "label": "ཕ",
               "action": "text",
-              "text": "༹",
-              "width": 2.5,
-              "style": "character"
-            },
-            {
-              "label": "ཪ",
-              "action": "text",
-              "text": "ཪ",
-              "width": 2.5,
-              "style": "character"
-            },
-            {
-              "label": "༌",
-              "action": "text",
-              "text": "༌",
-              "width": 2.5,
+              "text": "ཕ",
+              "width": 2.0,
               "style": "character"
             }
           ],
           [
             {
-              "label": "ན",
+              "label": "◌ཿ",
               "action": "text",
-              "text": "ན",
-              "width": 1.6,
-              "style": "character"
-            },
-            {
-              "label": "◌ྐ",
-              "action": "subjoin",
-              "width": 1.6,
-              "style": "function"
-            },
-            {
-              "label": "ཐ",
-              "action": "text",
-              "text": "ཐ",
-              "width": 1.6,
+              "text": "ཿ",
+              "width": 2.5,
               "style": "character"
             },
             {
               "label": "ཇ",
               "action": "text",
               "text": "ཇ",
-              "width": 1.6,
+              "width": 2.5,
               "style": "character"
             },
             {
-              "label": "ཉ",
+              "label": "ཁ",
               "action": "text",
-              "text": "ཉ",
-              "width": 1.6,
+              "text": "ཁ",
+              "width": 2.5,
+              "style": "character"
+            },
+            {
+              "label": "◌ླ",
+              "action": "text",
+              "text": "ླ",
+              "width": 2.5,
+              "style": "character"
+            }
+          ],
+          [
+            {
+              "label": "བ",
+              "action": "text",
+              "text": "བ",
+              "width": 2.296544,
+              "style": "character"
+            },
+            {
+              "label": "ཎ",
+              "action": "text",
+              "text": "ཎ",
+              "width": 2.296544,
+              "style": "character"
+            },
+            {
+              "label": "◌ཾ",
+              "action": "text",
+              "text": "ཾ",
+              "width": 2.296544,
               "style": "character"
             },
             {
               "label": "⌫",
               "action": "backspace",
-              "width": 2.0,
+              "width": 3.110368,
               "style": "function"
             }
           ],
           [
             {
-              "label": "space ་",
-              "action": "space",
-              "width": 4.814815,
+              "label": "་",
+              "action": "text",
+              "text": "་",
+              "width": 4.125,
+              "style": "character"
+            },
+            {
+              "label": "།",
+              "action": "text",
+              "text": "།",
+              "width": 2.5,
               "style": "character"
             },
             {
               "label": "return",
               "action": "return",
-              "width": 5.185185,
-              "style": "primary"
+              "width": 3.375,
+              "style": "function"
             }
           ]
         ]
@@ -1666,119 +1529,74 @@
           ],
           [
             {
-              "label": "།",
-              "action": "text",
-              "text": "།",
-              "width": 2.0,
-              "style": "character"
-            },
-            {
-              "label": "༎",
-              "action": "text",
-              "text": "༎",
-              "width": 2.0,
-              "style": "character"
-            },
-            {
-              "label": "༔",
-              "action": "text",
-              "text": "༔",
-              "width": 2.0,
-              "style": "character"
-            },
-            {
-              "label": "༑",
-              "action": "text",
-              "text": "༑",
-              "width": 2.0,
-              "style": "character"
-            },
-            {
-              "label": "༏",
-              "action": "text",
-              "text": "༏",
-              "width": 2.0,
-              "style": "character"
-            }
-          ],
-          [
-            {
               "label": "-",
               "action": "text",
               "text": "-",
-              "width": 1.666667,
+              "width": 2.0,
               "style": "character"
             },
             {
               "label": "/",
               "action": "text",
               "text": "/",
-              "width": 1.666667,
+              "width": 2.0,
               "style": "character"
             },
             {
               "label": ":",
               "action": "text",
               "text": ":",
-              "width": 1.666667,
+              "width": 2.0,
               "style": "character"
             },
             {
-              "label": "(",
+              "label": ";",
               "action": "text",
-              "text": "(",
-              "width": 1.666667,
+              "text": ";",
+              "width": 2.0,
               "style": "character"
             },
             {
-              "label": ")",
+              "label": "༼",
               "action": "text",
-              "text": ")",
-              "width": 1.666667,
-              "style": "character"
-            },
-            {
-              "label": ".",
-              "action": "text",
-              "text": ".",
-              "width": 1.666667,
+              "text": "༼",
+              "width": 2.0,
               "style": "character"
             }
           ],
           [
             {
-              "label": "@",
+              "label": "#+=",
+              "action": "page",
+              "page": "symbols",
+              "width": 2.601626,
+              "style": "function"
+            },
+            {
+              "label": "",
+              "action": "none",
+              "width": 1.598916,
+              "style": "spacer"
+            },
+            {
+              "label": "࿂",
               "action": "text",
-              "text": "@",
-              "width": 2.0,
+              "text": "࿂",
+              "width": 1.933153,
               "style": "character"
             },
             {
-              "label": "#",
+              "label": "༜",
               "action": "text",
-              "text": "#",
-              "width": 2.0,
+              "text": "༜",
+              "width": 1.933153,
               "style": "character"
             },
             {
-              "label": "&",
+              "label": "༴",
               "action": "text",
-              "text": "&",
-              "width": 2.0,
-              "style": "character"
-            },
-            {
-              "label": "%",
-              "action": "text",
-              "text": "%",
-              "width": 2.0,
-              "style": "character"
-            },
-            {
-              "label": "*",
-              "action": "text",
-              "text": "*",
-              "width": 2.0,
+              "text": "༴",
+              "width": 1.933153,
               "style": "character"
             }
           ],
@@ -1787,31 +1605,25 @@
               "label": "ཀཁག",
               "action": "page",
               "page": "letters",
-              "width": 1.886792,
+              "width": 2.313433,
               "style": "function"
             },
             {
               "label": "🌐",
               "action": "nextKeyboard",
-              "width": 1.886792,
+              "width": 1.708126,
               "style": "function"
             },
             {
               "label": "ABC",
               "action": "switchScript",
-              "width": 1.886792,
+              "width": 1.708126,
               "style": "function"
             },
             {
-              "label": "wylie",
-              "action": "toggleWylie",
-              "width": 1.886792,
-              "style": "function"
-            },
-            {
-              "label": "space ་",
+              "label": "space",
               "action": "space",
-              "width": 2.45283,
+              "width": 4.270315,
               "style": "character"
             }
           ]
@@ -1856,20 +1668,6 @@
           ],
           [
             {
-              "label": "༈",
-              "action": "text",
-              "text": "༈",
-              "width": 2.0,
-              "style": "character"
-            },
-            {
-              "label": "༼",
-              "action": "text",
-              "text": "༼",
-              "width": 2.0,
-              "style": "character"
-            },
-            {
               "label": "༽",
               "action": "text",
               "text": "༽",
@@ -1877,75 +1675,136 @@
               "style": "character"
             },
             {
-              "label": "༺",
+              "label": "$",
               "action": "text",
-              "text": "༺",
+              "text": "$",
               "width": 2.0,
               "style": "character"
             },
             {
-              "label": "༻",
+              "label": "༕",
               "action": "text",
-              "text": "༻",
+              "text": "༕",
+              "width": 2.0,
+              "style": "character"
+            },
+            {
+              "label": "@",
+              "action": "text",
+              "text": "@",
+              "width": 2.0,
+              "style": "character"
+            },
+            {
+              "label": "”",
+              "action": "text",
+              "text": "”",
               "width": 2.0,
               "style": "character"
             }
           ],
           [
             {
-              "label": ",",
+              "label": "།",
               "action": "text",
-              "text": ",",
-              "width": 1.956522,
+              "text": "།",
+              "width": 2.396417,
               "style": "character"
             },
             {
-              "label": "?",
+              "label": "༄",
               "action": "text",
-              "text": "?",
-              "width": 1.956522,
+              "text": "༄",
+              "width": 2.396417,
               "style": "character"
             },
             {
-              "label": "!",
-              "action": "text",
-              "text": "!",
-              "width": 1.956522,
-              "style": "character"
+              "label": "",
+              "action": "none",
+              "width": 1.982083,
+              "style": "spacer"
             },
             {
               "label": "⌫",
               "action": "backspace",
-              "width": 4.130435,
+              "width": 3.225084,
               "style": "function"
             }
           ],
           [
             {
-              "label": "\"",
+              "label": "space",
+              "action": "space",
+              "width": 6.486146,
+              "style": "character"
+            },
+            {
+              "label": "return",
+              "action": "return",
+              "width": 3.513854,
+              "style": "function"
+            }
+          ]
+        ]
+      },
+      "symbols": {
+        "left": [
+          [
+            {
+              "label": "[",
               "action": "text",
-              "text": "\"",
+              "text": "[",
               "width": 2.0,
               "style": "character"
             },
             {
-              "label": "'",
+              "label": "]",
               "action": "text",
-              "text": "'",
+              "text": "]",
               "width": 2.0,
               "style": "character"
             },
             {
-              "label": ";",
+              "label": "{",
               "action": "text",
-              "text": ";",
+              "text": "{",
               "width": 2.0,
               "style": "character"
             },
             {
-              "label": "=",
+              "label": "}",
               "action": "text",
-              "text": "=",
+              "text": "}",
+              "width": 2.0,
+              "style": "character"
+            },
+            {
+              "label": "#",
+              "action": "text",
+              "text": "#",
+              "width": 2.0,
+              "style": "character"
+            }
+          ],
+          [
+            {
+              "label": "_",
+              "action": "text",
+              "text": "_",
+              "width": 2.0,
+              "style": "character"
+            },
+            {
+              "label": "\\",
+              "action": "text",
+              "text": "\\",
+              "width": 2.0,
+              "style": "character"
+            },
+            {
+              "label": "|",
+              "action": "text",
+              "text": "|",
               "width": 2.0,
               "style": "character"
             },
@@ -1955,20 +1814,194 @@
               "text": "~",
               "width": 2.0,
               "style": "character"
+            },
+            {
+              "label": "<",
+              "action": "text",
+              "text": "<",
+              "width": 2.0,
+              "style": "character"
             }
           ],
           [
             {
-              "label": "space ་",
+              "label": "༡༢༣",
+              "action": "page",
+              "page": "numbers",
+              "width": 2.601626,
+              "style": "function"
+            },
+            {
+              "label": "",
+              "action": "none",
+              "width": 1.598916,
+              "style": "spacer"
+            },
+            {
+              "label": ".",
+              "action": "text",
+              "text": ".",
+              "width": 1.933153,
+              "style": "character"
+            },
+            {
+              "label": ",",
+              "action": "text",
+              "text": ",",
+              "width": 1.933153,
+              "style": "character"
+            },
+            {
+              "label": "?",
+              "action": "text",
+              "text": "?",
+              "width": 1.933153,
+              "style": "character"
+            }
+          ],
+          [
+            {
+              "label": "ཀཁག",
+              "action": "page",
+              "page": "letters",
+              "width": 2.313433,
+              "style": "function"
+            },
+            {
+              "label": "🌐",
+              "action": "nextKeyboard",
+              "width": 1.708126,
+              "style": "function"
+            },
+            {
+              "label": "ABC",
+              "action": "switchScript",
+              "width": 1.708126,
+              "style": "function"
+            },
+            {
+              "label": "space",
               "action": "space",
-              "width": 4.814815,
+              "width": 4.270315,
+              "style": "character"
+            }
+          ]
+        ],
+        "right": [
+          [
+            {
+              "label": "%",
+              "action": "text",
+              "text": "%",
+              "width": 2.0,
+              "style": "character"
+            },
+            {
+              "label": "^",
+              "action": "text",
+              "text": "^",
+              "width": 2.0,
+              "style": "character"
+            },
+            {
+              "label": "*",
+              "action": "text",
+              "text": "*",
+              "width": 2.0,
+              "style": "character"
+            },
+            {
+              "label": "+",
+              "action": "text",
+              "text": "+",
+              "width": 2.0,
+              "style": "character"
+            },
+            {
+              "label": "=",
+              "action": "text",
+              "text": "=",
+              "width": 2.0,
+              "style": "character"
+            }
+          ],
+          [
+            {
+              "label": ">",
+              "action": "text",
+              "text": ">",
+              "width": 2.0,
+              "style": "character"
+            },
+            {
+              "label": "(",
+              "action": "text",
+              "text": "(",
+              "width": 2.0,
+              "style": "character"
+            },
+            {
+              "label": ")",
+              "action": "text",
+              "text": ")",
+              "width": 2.0,
+              "style": "character"
+            },
+            {
+              "label": "&",
+              "action": "text",
+              "text": "&",
+              "width": 2.0,
+              "style": "character"
+            },
+            {
+              "label": "•",
+              "action": "text",
+              "text": "•",
+              "width": 2.0,
+              "style": "character"
+            }
+          ],
+          [
+            {
+              "label": "!",
+              "action": "text",
+              "text": "!",
+              "width": 2.396417,
+              "style": "character"
+            },
+            {
+              "label": "'",
+              "action": "text",
+              "text": "'",
+              "width": 2.396417,
+              "style": "character"
+            },
+            {
+              "label": "",
+              "action": "none",
+              "width": 1.982083,
+              "style": "spacer"
+            },
+            {
+              "label": "⌫",
+              "action": "backspace",
+              "width": 3.225084,
+              "style": "function"
+            }
+          ],
+          [
+            {
+              "label": "space",
+              "action": "space",
+              "width": 6.486146,
               "style": "character"
             },
             {
               "label": "return",
               "action": "return",
-              "width": 5.185185,
-              "style": "primary"
+              "width": 3.513854,
+              "style": "function"
             }
           ]
         ]
@@ -2521,46 +2554,16 @@
       "left": [
         [
           {
-            "label": "ཨ",
+            "label": "◌྄",
             "action": "text",
-            "text": "ཨ",
-            "width": 2.5,
-            "style": "character"
-          },
-          {
-            "label": "ཙ",
-            "action": "text",
-            "text": "ཙ",
-            "width": 2.5,
-            "style": "character"
-          },
-          {
-            "label": "ཚ",
-            "action": "text",
-            "text": "ཚ",
-            "width": 2.5,
-            "style": "character"
-          },
-          {
-            "label": "ཛ",
-            "action": "text",
-            "text": "ཛ",
-            "width": 2.5,
-            "style": "character"
-          }
-        ],
-        [
-          {
-            "label": "ཅ",
-            "action": "text",
-            "text": "ཅ",
+            "text": "྄",
             "width": 2.0,
             "style": "character"
           },
           {
-            "label": "ཆ",
+            "label": "ཉ",
             "action": "text",
-            "text": "ཆ",
+            "text": "ཉ",
             "width": 2.0,
             "style": "character"
           },
@@ -2609,16 +2612,16 @@
             "style": "character"
           },
           {
-            "label": "བ",
+            "label": "ང",
             "action": "text",
-            "text": "བ",
+            "text": "ང",
             "width": 2.0,
             "style": "character"
           },
           {
-            "label": "ང",
+            "label": "ག",
             "action": "text",
-            "text": "ང",
+            "text": "ག",
             "width": 2.0,
             "style": "character"
           }
@@ -2627,42 +2630,35 @@
           {
             "label": "⇧",
             "action": "shift",
-            "width": 2.0,
+            "width": 2.529465,
             "style": "function"
           },
           {
             "label": "ཟ",
             "action": "text",
             "text": "ཟ",
-            "width": 1.6,
+            "width": 1.867634,
             "style": "character"
           },
           {
-            "label": "ཤ",
+            "label": "ཛ",
             "action": "text",
-            "text": "ཤ",
-            "width": 1.6,
+            "text": "ཛ",
+            "width": 1.867634,
             "style": "character"
           },
           {
-            "label": "ཀ",
+            "label": "ཅ",
             "action": "text",
-            "text": "ཀ",
-            "width": 1.6,
+            "text": "ཅ",
+            "width": 1.867634,
             "style": "character"
           },
           {
-            "label": "ཁ",
+            "label": "ཙ",
             "action": "text",
-            "text": "ཁ",
-            "width": 1.6,
-            "style": "character"
-          },
-          {
-            "label": "པ",
-            "action": "text",
-            "text": "པ",
-            "width": 1.6,
+            "text": "ཙ",
+            "width": 1.867634,
             "style": "character"
           }
         ],
@@ -2671,60 +2667,31 @@
             "label": "༡༢༣",
             "action": "page",
             "page": "numbers",
-            "width": 2.083333,
+            "width": 2.454545,
             "style": "function"
           },
           {
-            "label": "ABC",
+            "label": "🌐",
             "action": "switchScript",
-            "width": 2.083333,
+            "width": 1.818182,
             "style": "function"
           },
           {
-            "label": "wylie",
-            "action": "toggleWylie",
-            "width": 2.083333,
-            "style": "function"
-          },
-          {
-            "label": "space ་",
+            "label": "space",
             "action": "space",
-            "width": 3.75,
+            "width": 1.818182,
+            "style": "character"
+          },
+          {
+            "label": "་",
+            "action": "text",
+            "text": "་",
+            "width": 3.909091,
             "style": "character"
           }
         ]
       ],
       "right": [
-        [
-          {
-            "label": "ཝ",
-            "action": "text",
-            "text": "ཝ",
-            "width": 2.5,
-            "style": "character"
-          },
-          {
-            "label": "ཧ",
-            "action": "text",
-            "text": "ཧ",
-            "width": 2.5,
-            "style": "character"
-          },
-          {
-            "label": "ཞ",
-            "action": "text",
-            "text": "ཞ",
-            "width": 2.5,
-            "style": "character"
-          },
-          {
-            "label": "།",
-            "action": "text",
-            "text": "།",
-            "width": 2.5,
-            "style": "character"
-          }
-        ],
         [
           {
             "label": "ཡ",
@@ -2755,32 +2722,32 @@
             "style": "character"
           },
           {
-            "label": "ཕ",
+            "label": "པ",
             "action": "text",
-            "text": "ཕ",
+            "text": "པ",
             "width": 2.0,
             "style": "character"
           }
         ],
         [
           {
-            "label": "མ",
+            "label": "ཧ",
             "action": "text",
-            "text": "མ",
+            "text": "ཧ",
             "width": 2.5,
             "style": "character"
           },
           {
-            "label": "་",
+            "label": "ཇ",
             "action": "text",
-            "text": "་",
+            "text": "ཇ",
             "width": 2.5,
             "style": "character"
           },
           {
-            "label": "ག",
+            "label": "ཀ",
             "action": "text",
-            "text": "ག",
+            "text": "ཀ",
             "width": 2.5,
             "style": "character"
           },
@@ -2794,58 +2761,53 @@
         ],
         [
           {
+            "label": "བ",
+            "action": "text",
+            "text": "བ",
+            "width": 2.296544,
+            "style": "character"
+          },
+          {
             "label": "ན",
             "action": "text",
             "text": "ན",
-            "width": 1.6,
+            "width": 2.296544,
             "style": "character"
           },
           {
-            "label": "◌ྐ",
-            "action": "subjoin",
-            "width": 1.6,
-            "style": "function"
-          },
-          {
-            "label": "ཐ",
+            "label": "མ",
             "action": "text",
-            "text": "ཐ",
-            "width": 1.6,
-            "style": "character"
-          },
-          {
-            "label": "ཇ",
-            "action": "text",
-            "text": "ཇ",
-            "width": 1.6,
-            "style": "character"
-          },
-          {
-            "label": "ཉ",
-            "action": "text",
-            "text": "ཉ",
-            "width": 1.6,
+            "text": "མ",
+            "width": 2.296544,
             "style": "character"
           },
           {
             "label": "⌫",
             "action": "backspace",
-            "width": 2.0,
+            "width": 3.110368,
             "style": "function"
           }
         ],
         [
           {
-            "label": "space ་",
-            "action": "space",
-            "width": 5.625,
+            "label": "་",
+            "action": "text",
+            "text": "་",
+            "width": 4.777778,
+            "style": "character"
+          },
+          {
+            "label": "།",
+            "action": "text",
+            "text": "།",
+            "width": 2.222222,
             "style": "character"
           },
           {
             "label": "return",
             "action": "return",
-            "width": 4.375,
-            "style": "primary"
+            "width": 3.0,
+            "style": "function"
           }
         ]
       ]

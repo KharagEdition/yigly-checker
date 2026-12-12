@@ -346,9 +346,9 @@ jobs:
         working-directory: .
         run: git show "$BASE:.github/scripts/pr-gate.sh" > "$RUNNER_TEMP/pr-gate.sh" && bash "$RUNNER_TEMP/pr-gate.sh" audit backend "$BASE"
 
-  # The app jobs run for every area the promotion PR changes. They are all Linux: macOS bills 10x and
-  # Windows 2x on the free plan, so the iOS app targets build in Xcode Cloud and Desktop is tested in
-  # the author's local gate (`bash .github/scripts/pr-gate.sh local`).
+  # The app jobs run for every area the promotion PR changes. They are all Linux: a full Xcode build of
+  # the iOS app happens only in Release (_ios.yml), and Desktop (Windows bills 2x) is tested in the
+  # author's local gate (`bash .github/scripts/pr-gate.sh local`).
   web:
     name: Web — lint, unit tests, build, links, audit
     needs: changes

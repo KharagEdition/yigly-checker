@@ -191,43 +191,55 @@ public struct TibetanErrorModel: Sendable {
     }
 }
 
-/// Key positions of the Tibetan letter page (Keyboard/Layout/TibetanLayout.swift,
-/// adapted from the Windows "Tibetan (PRC) - Updated" layout). x is in key
-/// widths from the left edge, y in rows. Subjoined letters are typed on the
-/// same key as their full form (after Stack), so they share its position.
+/// Key positions of the Tibetan letter pages (Keyboard/Layout/TibetanLayout.swift, the Monlam
+/// keyboard's). x is in key widths from the left edge, y in rows. Subjoined letters are typed on
+/// the same key as their full form (after ྄), so they share its position. A letter's neighbours are
+/// the keys around it on its own page, and the letter on the same key of the other page (Shift
+/// missed, or pressed by mistake: ཀ/ཁ, ས/ཤ, ཅ/ཆ).
 public enum TibetanKeyGrid {
-    // Keep in sync with TibetanLayout.letters(): row strings and key widths.
+    // Keep in sync with TibetanLayout: row strings and key widths. "STACK" is the ྄ key.
     static let rows: [(keys: [String], width: Double, x0: Double)] = [
-        (["ཨ", "ཙ", "ཚ", "ཛ", "ཝ", "ཧ", "ཞ", "།"], 1.25, 0),
-        (["ཅ", "ཆ", "\u{0F7A}", "ར", "ཏ", "ཡ", "\u{0F74}", "\u{0F72}", "\u{0F7C}", "ཕ"], 1, 0),
-        (["འ", "ས", "ད", "བ", "ང", "མ", "་", "ག", "ལ"], 1, 0.5),
-        (["ཟ", "ཤ", "ཀ", "ཁ", "པ", "ན", "STACK", "ཐ", "ཇ", "ཉ"], 0.8, 1),
+        (["STACK", "ཉ", "\u{0F7A}", "ར", "ཏ", "ཡ", "\u{0F74}", "\u{0F72}", "\u{0F7C}", "པ"], 1, 0),
+        (["འ", "ས", "ད", "ང", "ག", "ཧ", "ཇ", "ཀ", "ལ"], 1, 0.5),
+        (["ཟ", "ཛ", "ཅ", "ཙ", "བ", "ན", "མ"], 1.03, 1.395),
     ]
 
-    static let positions: [Unicode.Scalar: (x: Double, y: Double)] = {
-        var map: [Unicode.Scalar: (Double, Double)] = [:]
+    /// The Shift page's letters on the same keys; "" where it has a vowel, a mark or the same letter.
+    static let shiftedLetters: [[String]] = [
+        ["", "ཝ", "", "", "ཐ", "", "", "", "", "ཕ"],
+        ["ཨ", "ཤ", "ཌ", "ཋ", "ཊ", "", "", "ཁ", ""],
+        ["ཞ", "ཥ", "ཆ", "ཚ", "", "ཎ", ""],
+    ]
+
+    private static func page(_ names: [[String]]) -> [(scalar: Unicode.Scalar, x: Double, y: Double)] {
+        var keys: [(Unicode.Scalar, Double, Double)] = []
         for (y, row) in rows.enumerated() {
-            for (i, key) in row.keys.enumerated() {
-                guard key.unicodeScalars.count == 1, let s = key.unicodeScalars.first else { continue }
-                map[s] = (row.x0 + (Double(i) + 0.5) * row.width, Double(y))
+            for (i, name) in names[y].enumerated() {
+                guard name.unicodeScalars.count == 1, let s = name.unicodeScalars.first else { continue }
+                keys.append((s, row.x0 + (Double(i) + 0.5) * row.width, Double(y)))
             }
         }
-        return map
-    }()
-
-    static func position(_ s: Unicode.Scalar) -> (x: Double, y: Double)? {
-        positions[s] ?? TibetanErrorModel.fullForm(s).flatMap { positions[$0] }
+        return keys
     }
 
     static let neighbourMap: [Unicode.Scalar: [Unicode.Scalar]] = {
         var map: [Unicode.Scalar: [Unicode.Scalar]] = [:]
-        let keys = Array(positions.keys)
-        for a in keys {
-            guard let p = positions[a] else { continue }
-            for b in keys where b != a {
-                guard let q = positions[b] else { continue }
-                let dx = p.x - q.x, dy = p.y - q.y
-                if dx * dx + dy * dy <= 1.3 * 1.3 { map[a, default: []].append(b) }
+        func add(_ a: Unicode.Scalar, _ b: Unicode.Scalar) {
+            if a != b, !(map[a] ?? []).contains(b) { map[a, default: []].append(b) }
+        }
+        let letters = page(rows.map(\.keys)), upper = page(shiftedLetters)
+        for keys in [letters, upper] {
+            for a in keys {
+                for b in keys {
+                    let dx = a.x - b.x, dy = a.y - b.y
+                    if dx * dx + dy * dy <= 1.3 * 1.3 { add(a.scalar, b.scalar) }
+                }
+            }
+        }
+        for a in letters {
+            for b in upper where a.x == b.x && a.y == b.y {
+                add(a.scalar, b.scalar)
+                add(b.scalar, a.scalar)
             }
         }
         return map

@@ -31,11 +31,16 @@ class AiBarTest {
     }
 
     @Test
-    fun hiddenInIncognitoNoSuggestionAndNumberFields() {
+    fun hiddenInIncognitoAndNumberFields() {
         assertTrue(AiBar.shown(AiBar.DEFAULT, incognito, typingWylie = false).isEmpty())
-        assertTrue(AiBar.shown(AiBar.DEFAULT, noSuggestions, typingWylie = false).isEmpty())
         val pin = FieldPrivacy.of(inputType = FieldPrivacy.TYPE_CLASS_NUMBER)
         assertTrue(AiBar.shown(AiBar.DEFAULT, pin, typingWylie = false).isEmpty())
+    }
+
+    /** Regression: a game's chat box sets the no-suggestions flag; the AI was off there. */
+    @Test
+    fun shownInNoSuggestionFields() {
+        assertEquals(AiBar.DEFAULT, AiBar.shown(AiBar.DEFAULT, noSuggestions, typingWylie = false))
     }
 
     @Test

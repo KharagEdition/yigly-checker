@@ -16,9 +16,9 @@ enum class AiAction(val raw: String) {
  * - nothing is sent until the user taps a button. A tap opens the ✨ panel on that action, which
  *   then starts on the field's text (Check checks, Rewrite rewrites, Translate translates), as
  *   opening ✨ starts Review today;
- * - the buttons are hidden in password, incognito, no-suggestion and number fields
- *   ([FieldPrivacy.maySend]: the panel may not read those fields anyway), and while a Wylie
- *   syllable is being typed (the bar shows its preview);
+ * - the buttons are hidden in password, incognito and number fields ([FieldPrivacy.maySendOnTap]:
+ *   the panel may not read those fields anyway), and while a Wylie syllable is being typed (the bar
+ *   shows its preview);
  * - with no words in the bar they show their names; with words, icons only.
  *
  * The user picks and orders them ([KeyboardSettings.aiButtons]); at most [MAX] show.
@@ -52,7 +52,7 @@ object AiBar {
 
     /** The buttons to draw now. */
     fun shown(saved: List<AiAction>, privacy: FieldPrivacy, typingWylie: Boolean): List<AiAction> =
-        if (!privacy.maySend || typingWylie) emptyList() else saved.take(MAX)
+        if (!privacy.maySendOnTap || typingWylie) emptyList() else saved.take(MAX)
 
     /** Names next to the icons only when the bar has no words to show. */
     fun showsLabels(suggestionCount: Int): Boolean = suggestionCount == 0

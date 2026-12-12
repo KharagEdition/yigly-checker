@@ -71,7 +71,11 @@ Open `Android/YiglyChecker` in Android Studio (JDK 17+, Android SDK; minSdk 26).
 - **API:** a Docker image on **Heroku** (`yiglychecker-api`).
 - **Web:** `Web/landing` on Netlify.
 - **Android:** a signed bundle to the Play internal track, version numbered automatically; promoted to alpha, beta or production by hand from the same workflow.
-- **iOS:** Xcode Cloud to TestFlight ([`docs/engineering/IOS-RELEASE.md`](docs/engineering/IOS-RELEASE.md)).
+- **iOS:** a signed build to TestFlight, built on GitHub Actions; App Store review from a manual run ([`docs/engineering/IOS-RELEASE.md`](docs/engineering/IOS-RELEASE.md)).
+- **Browser extension:** each release uploads a Chrome Web Store draft; review from a manual run.
+- **Mac:** a signed, notarized universal DMG in a draft GitHub Release; published from a manual run.
+- **Windows:** the installer is built on a maintainer's PC and published with the website.
+- One-time store setup: [`docs/engineering/STORE-RELEASE-SETUP.md`](docs/engineering/STORE-RELEASE-SETUP.md).
 
 ## Privacy
 

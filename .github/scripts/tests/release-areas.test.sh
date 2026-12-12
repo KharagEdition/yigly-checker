@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
-# Tests for .github/scripts/release-areas.sh: which of backend / web / android a push to main must
-# release. A throwaway git repository stands in for main; nothing talks to GitHub.
+# Tests for .github/scripts/release-areas.sh: which areas a release ships, and in which mode (backend,
+# web, android: true/false; ios, extension, mac: a mode or none). A throwaway git repository stands in
+# for main; nothing talks to GitHub.
 # Run: bash .github/scripts/tests/release-areas.test.sh
 set -uo pipefail
 HERE=$(cd "$(dirname "$0")" && pwd)
@@ -32,7 +33,12 @@ removal() { tick; git rm -q "$1" && git commit -qm "remove $1" && git rev-parse 
 # areas EVENT SHA BEFORE [VAR=VALUE...] → "backend=… web=… android=…" on one line
 areas() {
   local event=$1 sha=$2 before=$3; shift 3
-  env -u GITHUB_OUTPUT EVENT="$event" SHA="$sha" BEFORE="$before" "$@" bash "$SCRIPT" 2>/dev/null | grep -v '^guard=' | tr '\n' ' ' | sed 's/ $//'
+  env -u GITHUB_OUTPUT EVENT="$event" SHA="$sha" BEFORE="$before" "$@" bash "$SCRIPT" 2>/dev/null | grep -E '^(backend|web|android)=' | tr '\n' ' ' | sed 's/ $//'
+}
+# modes EVENT SHA BEFORE [VAR=VALUE...] → "ios=… extension=… mac=…" on one line
+modes() {
+  local event=$1 sha=$2 before=$3; shift 3
+  env -u GITHUB_OUTPUT EVENT="$event" SHA="$sha" BEFORE="$before" "$@" bash "$SCRIPT" 2>/dev/null | grep -E '^(ios|extension|mac)=' | tr '\n' ' ' | sed 's/ $//'
 }
 # guard EVENT SHA BEFORE [VAR=VALUE...] → the guard=… value (does the deploy guard have to run?)
 guard() {
@@ -136,15 +142,60 @@ pre2=$(git rev-parse HEAD)
 tick; git merge -q --no-ff promo2 -m "Merge develop again" && m2=$(git rev-parse HEAD)
 expect "a release tag on the develop side of a merge does not hide a release" "backend=true web=false android=false" "$(areas push "$m2" "$pre2")"
 
+# ── iOS, extension and Mac: a push ships them to testers or drafts only, a manual run picks the mode ──
+expect "dispatch: no store area chosen → none" "ios=none extension=none mac=none" "$(modes workflow_dispatch "$q" "")"
+expect "dispatch: the chosen modes pass through" "ios=submit extension=submit mac=publish" \
+  "$(modes workflow_dispatch "$q" "" IN_IOS=submit IN_EXTENSION=submit IN_MAC=publish)"
+expect "dispatch: testflight / draft / draft" "ios=testflight extension=draft mac=draft" \
+  "$(modes workflow_dispatch "$q" "" IN_IOS=testflight IN_EXTENSION=draft IN_MAC=draft)"
+expect "dispatch: an iOS submit needs the guard" "true" "$(guard workflow_dispatch "$q" "" IN_IOS=submit)"
+expect "dispatch: an extension draft needs the guard (it holds store secrets)" "true" "$(guard workflow_dispatch "$q" "" IN_EXTENSION=draft)"
+expect "dispatch: a Mac draft needs the guard" "true" "$(guard workflow_dispatch "$q" "" IN_MAC=draft)"
+expect "dispatch: none everywhere needs no guard" "false" "$(guard workflow_dispatch "$q" "" IN_IOS=none IN_EXTENSION=none IN_MAC=none)"
+env -u GITHUB_OUTPUT EVENT=workflow_dispatch SHA="$q" IN_IOS=production bash "$SCRIPT" >/dev/null 2>&1; code=$?
+expect "dispatch: an iOS mode that is not on the list is refused" "2" "$code"
+env -u GITHUB_OUTPUT EVENT=workflow_dispatch SHA="$q" IN_MAC=submit bash "$SCRIPT" >/dev/null 2>&1; code=$?
+expect "dispatch: another area's mode is refused (mac has no submit)" "2" "$code"
+env -u GITHUB_OUTPUT EVENT=workflow_dispatch SHA="$q" 'IN_EXTENSION=draft
+guard=false' bash "$SCRIPT" >/dev/null 2>&1; code=$?
+expect "dispatch: a value with a newline (a forged output line) is refused" "2" "$code"
+env -u GITHUB_OUTPUT EVENT=workflow_dispatch SHA="$q" IN_BACKEND=yes bash "$SCRIPT" >/dev/null 2>&1; code=$?
+expect "dispatch: a box that is neither true nor false is refused" "2" "$code"
+
+# backend, web and android are released at HEAD, so the cases below only move the store areas.
+git tag backend/eeeeeee HEAD; git tag web/2026-12-10-eeeeeee HEAD; git tag android/v1.10 HEAD
+io=$(commit "iOS app" iOS/App/Main.swift)
+expect "an iOS file → TestFlight only" "ios=testflight extension=none mac=none" "$(modes push "$io" "$q")"
+expect "  ...and no other area" "backend=false web=false android=false" "$(areas push "$io" "$q")"
+ex=$(commit "extension" Extension/src/content.ts)
+expect "an extension file → a Web Store draft only" "ios=none extension=draft mac=none" "$(modes push "$ex" "$io")"
+dk=$(commit "desktop" Desktop/src-tauri/src/main.rs)
+expect "a Desktop file → a Mac draft (the gate calls the area desktop, the tag says mac)" "ios=none extension=none mac=draft" "$(modes push "$dk" "$ex")"
+sh=$(commit "shared fixture" shared/keyboard-fixtures/keys.json)
+expect "shared/ → Android and iOS (the gate's catch-all)" "ios=testflight extension=none mac=none" "$(modes push "$sh" "$dk")"
+expect "a push that only changes iOS needs the guard" "true" "$(guard push "$io" "$q")"
+
+# The store areas compare with their own tags: ios/v1.<build>, extension/v1.<n>.0, mac/v1.<n>.0.
+git tag ios/v1.7 "$sh"; git tag extension/v1.2.0 "$sh"; git tag mac/v1.3.0 "$sh"
+expect "store areas tagged at HEAD → none" "ios=none extension=none mac=none" "$(modes push "$sh" "$dk")"
+git tag -d ios/v1.7 extension/v1.2.0 mac/v1.3.0 >/dev/null
+git tag ios/v1.6 "$q"; git tag extension/v1.1.0 "$q"; git tag mac/v1.2.0 "$q"
+dd=$(commit "docs only" docs/notes2.md)
+expect "an iOS, extension and Mac release that never happened is retried by the next push" "ios=testflight extension=draft mac=draft" "$(modes push "$dd" "$sh")"
+git tag desktop/v9.9.9 "$dd"
+expect "a desktop/* tag is not a Mac release (the tag prefix is mac/)" "mac=draft" "$(modes push "$dd" "$sh" | grep -o 'mac=[a-z]*')"
+
 # ── misuse ──
 env -u GITHUB_OUTPUT EVENT=schedule SHA="$q" bash "$SCRIPT" >/dev/null 2>&1; code=$?
 expect "an unknown event is refused" "2" "$code"
 env -u GITHUB_OUTPUT EVENT=push SHA=nonexistent BEFORE="$z" bash "$SCRIPT" >/dev/null 2>&1; code=$?
 expect "a commit the checkout does not have is refused (shallow clone)" "2" "$code"
 
-# ── $GITHUB_OUTPUT gets the three lines and nothing else ──
+# ── $GITHUB_OUTPUT gets one line per area plus guard, and nothing else ──
 env EVENT=push SHA="$q" BEFORE="$z" GITHUB_OUTPUT="$WORK/out.txt" bash "$SCRIPT" >/dev/null 2>&1
-expect "GITHUB_OUTPUT carries exactly backend, web, android and guard" "backend=true web=false android=false guard=true" "$(tr '\n' ' ' < "$WORK/out.txt" | sed 's/ $//')"
+expect "GITHUB_OUTPUT carries exactly the six areas and guard" "backend=true web=false android=false ios=none extension=none mac=none guard=true" "$(tr '\n' ' ' < "$WORK/out.txt" | sed 's/ $//')"
+env EVENT=workflow_dispatch SHA="$q" IN_IOS=submit GITHUB_OUTPUT="$WORK/out2.txt" bash "$SCRIPT" >/dev/null 2>&1
+expect "GITHUB_OUTPUT on a manual run" "backend=false web=false android=false ios=submit extension=none mac=none guard=true" "$(tr '\n' ' ' < "$WORK/out2.txt" | sed 's/ $//')"
 
 echo "$PASS passed, $FAILN failed"
 [ "$FAILN" = 0 ]

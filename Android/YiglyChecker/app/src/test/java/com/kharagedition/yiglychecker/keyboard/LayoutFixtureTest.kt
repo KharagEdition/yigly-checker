@@ -6,8 +6,11 @@ import com.google.gson.JsonObject
 import com.kharagedition.yiglychecker.keyboard.core.KeyAction
 import com.kharagedition.yiglychecker.keyboard.core.KeyboardPage
 import com.kharagedition.yiglychecker.keyboard.core.english.KeyboardGeometry
+import com.kharagedition.yiglychecker.keyboard.core.predict.TibetanKeyGrid
+import com.kharagedition.yiglychecker.keyboard.core.tibetan.TibetanScript
 import com.kharagedition.yiglychecker.keyboard.layout.EnglishLayout
 import com.kharagedition.yiglychecker.keyboard.layout.KeyRows
+import com.kharagedition.yiglychecker.keyboard.layout.KeyStyle
 import com.kharagedition.yiglychecker.keyboard.layout.TibetanLayout
 import com.kharagedition.yiglychecker.keyboard.predict.TibetanKeyGridAccess
 import org.junit.Assert.assertEquals
@@ -31,7 +34,9 @@ class LayoutFixtureTest {
                 val o = JsonObject()
                 o.addProperty("label", key.label)
                 when (val a = key.action) {
-                    is KeyAction.Text -> { o.addProperty("action", "text"); o.addProperty("text", a.text) }
+                    is KeyAction.Text -> if (key.style == KeyStyle.SPACER) o.addProperty("action", "none") else {
+                        o.addProperty("action", "text"); o.addProperty("text", a.text)
+                    }
                     is KeyAction.Page -> { o.addProperty("action", "page"); o.addProperty("page", a.page.name.lowercase()) }
                     KeyAction.Backspace -> o.addProperty("action", "backspace")
                     KeyAction.Shift -> o.addProperty("action", "shift")
@@ -40,11 +45,11 @@ class LayoutFixtureTest {
                     KeyAction.NextKeyboard -> o.addProperty("action", "nextKeyboard")
                     KeyAction.SwitchScript -> o.addProperty("action", "switchScript")
                     KeyAction.ToggleWylie -> o.addProperty("action", "toggleWylie")
-                    KeyAction.Subjoin -> o.addProperty("action", "subjoin")
                     // Only on the number pad (number-pad.json, NumberPadTest); no page here has it.
                     KeyAction.ToggleDigits -> o.addProperty("action", "toggleDigits")
                 }
-                o.addProperty("width", key.width)
+                // Six decimals: some widths are sums of fractions of a unit.
+                o.addProperty("width", Math.round(key.width * 1e6) / 1e6)
                 o.addProperty("style", key.style.name.lowercase())
                 r.add(o)
             }
@@ -54,7 +59,7 @@ class LayoutFixtureTest {
 
     private fun current(): JsonObject {
         val root = JsonObject()
-        root.addProperty("_comment", "Key rows of every layout page, as the iOS keyboard defines them (label, action, width in tenths of the row, style). Globe shown, return label 'return'. 'tibetanLetterGrid' is the letter page as TibetanKeyGrid sees it (key strings, width, left offset), the part YiglyCore holds and the Swift tests check.")
+        root.addProperty("_comment", "Key rows of every layout page, as the iOS keyboard defines them (label, action, width in tenths of the row, style). Globe shown, return label 'return'. 'tibetanLetterGrid' is the letter page as TibetanKeyGrid sees it (key strings, width, left offset), the part YiglyCore holds and the Swift tests check ('tibetanShiftedLetters': the Shift page's letters on the same keys). Action 'none' with style 'spacer' is an empty slot.")
         val english = JsonObject()
         for (page in KeyboardPage.entries) english.add(page.name.lowercase(), describe(EnglishLayout.rows(page, showGlobe = true, returnLabel = "return")))
         root.add("english", english)
@@ -62,6 +67,8 @@ class LayoutFixtureTest {
         tibetan.add("letters", describe(TibetanLayout.rows(KeyboardPage.LETTERS, shifted = false, showGlobe = true, returnLabel = "return")))
         tibetan.add("shifted", describe(TibetanLayout.rows(KeyboardPage.LETTERS, shifted = true, showGlobe = true, returnLabel = "return")))
         tibetan.add("numbers", describe(TibetanLayout.rows(KeyboardPage.NUMBERS, shifted = false, showGlobe = true, returnLabel = "return")))
+        tibetan.add("symbols", describe(TibetanLayout.rows(KeyboardPage.SYMBOLS, shifted = false, showGlobe = true, returnLabel = "return")))
+        tibetan.add("lettersNoGlobe", describe(TibetanLayout.rows(KeyboardPage.LETTERS, shifted = false, showGlobe = false, returnLabel = "return")))
         tibetan.add("wylie", describe(TibetanLayout.wylieRows(showGlobe = true, returnLabel = "return")))
         root.add("tibetan", tibetan)
         root.add("noGlobe", describe(EnglishLayout.rows(KeyboardPage.LETTERS, showGlobe = false, returnLabel = "go")).get(3))
@@ -74,6 +81,9 @@ class LayoutFixtureTest {
             grid.add(o)
         }
         root.add("tibetanLetterGrid", grid)
+        root.add("tibetanShiftedLetters", JsonArray().also { out ->
+            TibetanKeyGrid.shiftedLetters.forEach { row -> out.add(JsonArray().also { a -> row.forEach { a.add(it) } }) }
+        })
         val qwerty = JsonArray()
         for (key in KeyboardGeometry.qwerty.keys) {
             val o = JsonObject()
@@ -102,16 +112,45 @@ class LayoutFixtureTest {
     fun errorModelGridMatchesTheLetterPage() {
         val rows = TibetanLayout.rows(KeyboardPage.LETTERS, shifted = false, showGlobe = true, returnLabel = "return")
         val grid = TibetanKeyGridAccess.rows()
+        val shifted = TibetanLayout.rows(KeyboardPage.LETTERS, shifted = true, showGlobe = true, returnLabel = "return")
         for ((i, gridRow) in grid.withIndex()) {
-            // The grid lists the letter keys (and the Stack key); Shift and Backspace only shift its origin.
-            val letterKeys = rows[i].filter { it.action is KeyAction.Text || it.action == KeyAction.Subjoin }
-            val keys = letterKeys.map { key -> if (key.action == KeyAction.Subjoin) "STACK" else (key.action as KeyAction.Text).text }
+            // The grid lists the letter keys ("STACK" is ྄); Shift and Backspace only shift its origin.
+            val letterKeys = rows[i].filter { it.action is KeyAction.Text }
+            val keys = letterKeys.map { key -> (key.action as KeyAction.Text).text.let { if (it == "\u0F84") "STACK" else it } }
             assertEquals("row $i", gridRow.first, keys)
             assertEquals("row $i width", gridRow.second, letterKeys.first().width, 1e-9)
             // Rows are centred in the 10-unit width; function keys before the first letter shift it further.
             val centring = (10.0 - rows[i].sumOf { it.width }) / 2
-            val x0 = centring + rows[i].takeWhile { it.action !is KeyAction.Text && it.action != KeyAction.Subjoin }.sumOf { it.width }
+            val x0 = centring + rows[i].takeWhile { it.action !is KeyAction.Text }.sumOf { it.width }
             assertEquals("row $i x0", gridRow.third, x0, 1e-9)
+            // The Shift page: its consonants, where they differ from the letter on the same key.
+            val upper = shifted[i].filter { it.action is KeyAction.Text }.map { (it.action as KeyAction.Text).text }
+            val expected = upper.mapIndexed { j, t -> if (TibetanScript.isConsonant(t.codePointAt(0)) && t != keys[j]) t else "" }
+            assertEquals("shifted row $i", expected, TibetanKeyGrid.shiftedLetters[i])
+        }
+    }
+
+    /** Every row of the Monlam pages fills the width, except the two that Monlam centres (9 letters, 10 narrow signs). */
+    @Test
+    fun tibetanRowsFillTheWidth() {
+        for (globe in listOf(true, false)) for (page in KeyboardPage.entries) for (shifted in listOf(false, true)) {
+            val rows = TibetanLayout.rows(page, shifted, globe, "return")
+            assertEquals(4, rows.size)
+            for ((i, row) in rows.withIndex()) {
+                val expected = if (i != 1) 10.0 else if (page == KeyboardPage.LETTERS) 9.0 else 9.1
+                assertEquals("$page row $i", expected, row.sumOf { it.width }, 1e-9)
+            }
+            val ids = rows.flatten().map { it.id }
+            assertEquals(page.name, ids.size, ids.toSet().size)
+        }
+    }
+
+    /** Shift changes what a letter key types, not which key it is: a finger on it keeps its press (two-thumb typing). */
+    @Test
+    fun lettersAndUpperLettersAreTheSameKeys() {
+        for (globe in listOf(true, false)) {
+            fun ids(shifted: Boolean) = TibetanLayout.rows(KeyboardPage.LETTERS, shifted, globe, "return").map { row -> row.map { it.id } }
+            assertEquals(ids(false), ids(true))
         }
     }
 }

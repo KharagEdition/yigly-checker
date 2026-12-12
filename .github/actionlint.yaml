@@ -1,0 +1,5 @@
+# actionlint settings. xcode-27 is a GitHub-hosted macOS runner (the Xcode 27 image, used by _ios.yml and
+# _mac.yml), newer than the runner list built into actionlint 1.7.12 and older; it is not self-hosted.
+self-hosted-runner:
+  labels:
+    - xcode-27

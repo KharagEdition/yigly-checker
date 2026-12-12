@@ -6,7 +6,6 @@ import android.content.Intent
 import android.content.res.Configuration
 import android.inputmethodservice.InputMethodService
 import android.os.Build
-import android.view.HapticFeedbackConstants
 import android.view.View
 import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputMethodManager
@@ -42,6 +41,7 @@ import com.kharagedition.yiglychecker.keyboard.core.KeyboardSettings
 import com.kharagedition.yiglychecker.keyboard.core.KeyboardColorTheme
 import com.kharagedition.yiglychecker.keyboard.core.KeyboardLookSettings
 import com.kharagedition.yiglychecker.keyboard.core.KeyboardPhoto
+import com.kharagedition.yiglychecker.keyboard.core.KeyVibration
 import com.kharagedition.yiglychecker.keyboard.core.KeyboardTheme
 import com.kharagedition.yiglychecker.keyboard.core.NumberPad
 import com.kharagedition.yiglychecker.keyboard.core.ReturnKey
@@ -88,10 +88,10 @@ class YiglyInputMethodService : InputMethodService(), LifecycleOwner, ViewModelS
     private var photoStamp = 0L
     /** Bumped on every [applyPhoto], so a slow decode from an earlier opening is dropped. */
     private var photoRequest = 0
-    private var feedback = KeyFeedback(sound = false, style = KeySoundStyle.DEFAULT, haptics = true)
+    private var feedback = KeyFeedback(sound = false, style = KeySoundStyle.DEFAULT, vibration = KeyVibration.DEFAULT)
     /** The key sounds, made the first time the keys open with "Key sound" on; released in [onDestroy]. */
     private var keySounds: KeySoundPlayer? = null
-    private var composeView: ComposeView? = null
+    private val vibrator by lazy { KeyVibrator(this) }
 
     /** The app language the keyboard view was built with (null until it is built). */
     private var builtForLanguage: String? = null
@@ -107,7 +107,7 @@ class YiglyInputMethodService : InputMethodService(), LifecycleOwner, ViewModelS
     /** `keyboard_opened` at most once per [OPENED_EVENT_INTERVAL_MS]. */
     private val openedEvent = Throttle(OPENED_EVENT_INTERVAL_MS)
 
-    private class KeyFeedback(val sound: Boolean, val style: KeySoundStyle, val haptics: Boolean)
+    private class KeyFeedback(val sound: Boolean, val style: KeySoundStyle, /** null = off. */ val vibration: KeyVibration?)
 
     override fun onCreate() {
         super.onCreate()
@@ -150,14 +150,13 @@ class YiglyInputMethodService : InputMethodService(), LifecycleOwner, ViewModelS
                 KeyboardScreen(model, assistant, dark, onUpgrade = ::openAccountInApp, theme = colorTheme, photo = photo, photoDim = photoDim)
             }
         }
-        composeView = view
         lifecycleRegistry.currentState = Lifecycle.State.STARTED
         return view
     }
 
     /**
      * Every new field, before its keys show: password, incognito and no-suggestion fields turn off
-     * learning, suggestions and the ✨ panel's server features (see [FieldPrivacy]).
+     * learning, and the first two the ✨ panel's server features (see [FieldPrivacy]).
      */
     override fun onStartInput(attribute: EditorInfo?, restarting: Boolean) {
         super.onStartInput(attribute, restarting)
@@ -175,7 +174,7 @@ class YiglyInputMethodService : InputMethodService(), LifecycleOwner, ViewModelS
         model.fieldStarted(attribute?.let { NumberPad.of(it.inputType) }, restarting)
         KeyboardField.started(attribute?.packageName, privacy)
         model.showsVoiceKey = VoiceInput.showsKey(voiceTarget, privacy)
-        if (!privacy.maySend && model.showingAssistant) {
+        if (!privacy.maySendOnTap && model.showingAssistant) {
             model.showingAssistant = false
             assistant.panelClosed(UploadTrigger.BLUR)
         }
@@ -191,7 +190,7 @@ class YiglyInputMethodService : InputMethodService(), LifecycleOwner, ViewModelS
         lifecycleRegistry.currentState = Lifecycle.State.RESUMED
         // The switches may have changed in the app while the keyboard was hidden.
         val settings = KeyboardEngines.settings(this)
-        feedback = KeyFeedback(settings.keySound, settings.keySoundStyle, settings.haptics)
+        feedback = KeyFeedback(settings.keySound, settings.keySoundStyle, settings.hapticStrength.takeIf { settings.haptics })
         // The chosen sound is loaded before the first key, and the ringer (silent, vibrate) read.
         if (feedback.sound) (keySounds ?: KeySoundPlayer(this).also { keySounds = it }).prepare(listOf(feedback.style))
         applyTheme()
@@ -211,6 +210,9 @@ class YiglyInputMethodService : InputMethodService(), LifecycleOwner, ViewModelS
         voiceTarget = findVoiceInput()
         model.showsVoiceKey = VoiceInput.showsKey(voiceTarget, engine.privacy)
         model.applySettings()
+        // Always the letters, never the numbers or symbols it was left on. The same field starting
+        // again while the keys are up (a chat box after Send) keeps its page.
+        if (!restarting) model.reopen()
         model.refresh()
         if (openedEvent.tryFire()) Analytics.track("keyboard_opened", emptyMap(), "keyboard")
     }
@@ -223,6 +225,7 @@ class YiglyInputMethodService : InputMethodService(), LifecycleOwner, ViewModelS
     override fun onFinishInputView(finishingInput: Boolean) {
         super.onFinishInputView(finishingInput)
         model.stopRepeating()
+        model.reopen()
         stopClipboardListener()
         if (model.showingAssistant) {
             model.showingAssistant = false
@@ -416,7 +419,7 @@ class YiglyInputMethodService : InputMethodService(), LifecycleOwner, ViewModelS
     }
 
     override fun playHaptic() {
-        if (feedback.haptics) composeView?.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
+        feedback.vibration?.let(vibrator::vibrate)
     }
 
     /** Stand-in when the English dictionary could not be loaded: typing works, the bar stays empty. */

@@ -156,7 +156,6 @@ final class TypingFixtureTests: XCTestCase {
         case "space": return .space
         case "backspace": return .backspace
         case "shift": return .shift
-        case "subjoin": return .subjoin
         case "switchScript": return .switchScript
         case "toggleWylie": return .toggleWylie
         case "return": return .returnKey
@@ -207,7 +206,6 @@ final class TypingFixtureTests: XCTestCase {
             }
             if let script = expect["script"]?.string { XCTAssertEqual(run.engine.script.rawValue, script, "\(name): script") }
             if let wylie = expect["wylie"]?.bool { XCTAssertEqual(run.engine.wylie, wylie, "\(name): wylie") }
-            if let armed = expect["subjoinArmed"]?.bool { XCTAssertEqual(run.engine.subjoinArmed, armed, "\(name): subjoinArmed") }
             if let buffer = expect["wylieBuffer"]?.string { XCTAssertEqual(run.engine.wylieBuffer, buffer, "\(name): wylieBuffer") }
             if let preview = expect["wyliePreview"]?.string { assertScalarsEqual(run.engine.wyliePreview, preview, "\(name): wyliePreview") }
             if let learned = expect["learned"]?.strings { XCTAssertEqual(run.english.learned, learned, "\(name): learned") }
@@ -493,6 +491,8 @@ final class LayoutFixtureTests: XCTestCase {
             XCTAssertEqual(TibetanKeyGrid.rows[i].width, row["width"]!.double!, accuracy: 1e-9, "row \(i) width")
             XCTAssertEqual(TibetanKeyGrid.rows[i].x0, row["x0"]!.double!, accuracy: 1e-9, "row \(i) x0")
         }
+        let shifted = try SharedFixtures.json("layout.json")["tibetanShiftedLetters"]!.array.map { $0.strings! }
+        XCTAssertEqual(TibetanKeyGrid.shiftedLetters, shifted)
     }
 
     func testQwertyGeometryMatchesTheFixture() throws {

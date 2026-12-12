@@ -3,7 +3,8 @@
 Read this before changing anything. Full rules: [`docs/engineering/PR-RULES.md`](docs/engineering/PR-RULES.md).
 
 **`main` deploys to production on every push** (backend → Heroku, web → Netlify, Android → Play
-internal; iOS builds in Xcode Cloud). Merging into `main` is releasing. Work lands on `develop`
+internal, iOS → TestFlight, extension → Chrome Web Store draft, Mac → draft GitHub Release). Merging
+into `main` is releasing. Store review and publishing happen only in a manual Release run. Work lands on `develop`
 first, and only the `develop → main` pull request runs CI ([PR-RULES §8](docs/engineering/PR-RULES.md)).
 
 ## Must do
@@ -65,6 +66,6 @@ ask a maintainer for a narrow, commented exception. Never disable the check.
 
 `backend/` API · `Web/landing/` website · `Android/YiglyChecker/` Android app + keyboard ·
 `iOS/` iOS app + keyboard (`iOS/Packages/YiglyCore` testable on Linux) · `Desktop/` Tauri app ·
-`Extension/` browser extension (merging publishes nothing; store release is manual) ·
+`Extension/` browser extension (merging uploads a Web Store draft; review only by a manual Release run) ·
 `shared/keyboard-fixtures/` test vectors both mobile apps must pass · `.github/` CI/CD
 (see `.github/README.md`).

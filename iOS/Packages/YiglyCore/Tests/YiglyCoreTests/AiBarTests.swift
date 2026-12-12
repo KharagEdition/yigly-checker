@@ -27,9 +27,13 @@ final class AiBarTests: XCTestCase {
         XCTAssertTrue(AiBar.shown(AiBar.defaultButtons, privacy: oneTimeCode, typingWylie: false).isEmpty)
     }
 
-    func testHiddenInNoSuggestionAndNumberFields() {
-        XCTAssertTrue(AiBar.shown(AiBar.defaultButtons, privacy: noSuggestions, typingWylie: false).isEmpty)
+    func testHiddenInNumberFields() {
         XCTAssertTrue(AiBar.shown(AiBar.defaultButtons, privacy: pin, typingWylie: false).isEmpty)
+    }
+
+    /// Regression: a chat box with autocorrection off (games) had no AI.
+    func testShownInNoSuggestionFields() {
+        XCTAssertEqual(AiBar.shown(AiBar.defaultButtons, privacy: noSuggestions, typingWylie: false), AiBar.defaultButtons)
     }
 
     func testHiddenWhileAWylieSyllableIsBeingTyped() {

@@ -22,6 +22,9 @@ final class KeyPressState: ObservableObject {
         var strip: AlternatesStrip?
         /// nil once the finger has slid away below the key (release cancels).
         var selected: Int?
+        /// False for keys without the enlarged preview (the wide bar, the key to English): nothing
+        /// shows until the strip opens.
+        var balloon = true
 
         var isShowingAlternates: Bool { strip != nil }
     }
@@ -30,26 +33,39 @@ final class KeyPressState: ObservableObject {
     /// Setting "Key preview": off hides the enlarged balloon (the long-press strip still opens).
     @Published var previewVisible = true
     private var longPress: DispatchWorkItem?
+    /// Where the finger is while no strip is open; the hold starts from there.
+    private var fingerX: CGFloat = 0
+    private var hold: AlternatesHold?
 
-    func showPreview(keyID: String, label: String, keyFrame: CGRect, containerWidth: CGFloat) {
+    func showPreview(keyID: String, label: String, keyFrame: CGRect, containerWidth: CGFloat, balloon: Bool = true,
+                     fingerX: CGFloat? = nil) {
         cancelLongPress()
-        popup = Popup(keyID: keyID, keyFrame: keyFrame, containerWidth: containerWidth, label: label)
+        self.fingerX = fingerX ?? keyFrame.midX
+        hold = nil
+        popup = Popup(keyID: keyID, keyFrame: keyFrame, containerWidth: containerWidth, label: label, balloon: balloon)
     }
 
-    /// Opens the strip after the hold delay, if `keyID` is still the key shown.
-    func scheduleAlternates(keyID: String, alternates: [String], after delay: TimeInterval = 0.4,
+    /// Opens the strip after the hold delay, if `keyID` is still the key shown. `base`, the key's own
+    /// character, takes the cell over the key: the one chosen if the finger does not move.
+    func scheduleAlternates(keyID: String, alternates: [String], base: String? = nil, after delay: TimeInterval = 0.4,
                             opened: @escaping () -> Void) {
         cancelLongPress()
         let work = DispatchWorkItem { [weak self] in
             guard let self, var popup = self.popup, popup.keyID == keyID else { return }
             let frame = popup.keyFrame
-            let strip = AlternatesStrip(count: alternates.count, keyMinX: Double(frame.minX),
+            // Words (ABC and wylie) need wider cells than letters.
+            let words = alternates.contains { $0.count > 2 && $0.unicodeScalars.allSatisfy(\.isASCII) }
+            let cell = words ? 64 : min(max(frame.width, 30), 48)
+            let strip = AlternatesStrip(count: alternates.count + (base == nil ? 0 : 1), keyMinX: Double(frame.minX),
                                         keyWidth: Double(frame.width),
-                                        preferredCellWidth: Double(max(frame.width, 30)),
+                                        preferredCellWidth: Double(cell),
                                         containerWidth: Double(popup.containerWidth))
-            popup.alternates = alternates
-            popup.alternateLabels = alternates.map(LongPressAlternates.label(for:))
+            var cells = alternates
+            if let base { cells.insert(base, at: strip.initialIndex) }
+            popup.alternates = cells
+            popup.alternateLabels = cells.map(LongPressAlternates.label(for:))
             popup.strip = strip
+            self.hold = AlternatesHold(strip: strip, startX: Double(self.fingerX))
             popup.selected = strip.initialIndex
             self.popup = popup
             opened()
@@ -60,8 +76,12 @@ final class KeyPressState: ObservableObject {
 
     /// Follows the finger while the strip is open.
     func track(keyID: String, location: CGPoint) {
-        guard var popup, popup.keyID == keyID, let strip = popup.strip else { return }
-        let selected = strip.selection(atX: Double(location.x),
+        guard var popup, popup.keyID == keyID else { return }
+        guard popup.strip != nil, hold != nil else {
+            fingerX = location.x
+            return
+        }
+        let selected = hold?.selection(atX: Double(location.x),
                                        belowKeyBottomBy: Double(location.y - popup.keyFrame.maxY),
                                        cancelDistance: Double(popup.keyFrame.height))
         guard selected != popup.selected else { return }
@@ -79,6 +99,12 @@ final class KeyPressState: ObservableObject {
         return (true, popup.selected.map { popup.alternates[$0] })
     }
 
+    /// Drops whatever is showing (the keys under it are being replaced).
+    func cancel() {
+        cancelLongPress()
+        if popup != nil { popup = nil }
+    }
+
     private func cancelLongPress() {
         longPress?.cancel()
         longPress = nil
@@ -91,7 +117,7 @@ struct KeyPopupOverlay: View {
     @ObservedObject var press: KeyPressState
 
     var body: some View {
-        if let popup = press.popup, popup.strip != nil || press.previewVisible {
+        if let popup = press.popup, popup.strip != nil || (press.previewVisible && popup.balloon) {
             let geometry = BalloonGeometry(popup: popup)
             ZStack(alignment: .topLeading) {
                 Group {

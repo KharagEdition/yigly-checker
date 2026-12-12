@@ -8,6 +8,7 @@ import com.kharagedition.yiglychecker.keyboard.core.KeyAction
 import com.kharagedition.yiglychecker.keyboard.core.KeyboardPage
 import com.kharagedition.yiglychecker.keyboard.core.KeyboardSettings
 import com.kharagedition.yiglychecker.keyboard.core.LandscapeLayout
+import com.kharagedition.yiglychecker.keyboard.core.SplitGap
 import com.kharagedition.yiglychecker.keyboard.layout.EnglishLayout
 import com.kharagedition.yiglychecker.keyboard.layout.KeyRows
 import com.kharagedition.yiglychecker.keyboard.layout.KeySpec
@@ -38,7 +39,6 @@ class SplitLayoutTest {
         is KeyAction.Page -> "page"
         KeyAction.SwitchScript -> "script"
         KeyAction.ToggleWylie -> "wylie"
-        KeyAction.Subjoin -> "stack"
         KeyAction.ToggleDigits -> "digits:${key.label}"
     }
 
@@ -58,6 +58,7 @@ class SplitLayoutTest {
             pages["tibetan.letters.$g"] = TibetanLayout.rows(KeyboardPage.LETTERS, false, globe, "return")
             pages["tibetan.shifted.$g"] = TibetanLayout.rows(KeyboardPage.LETTERS, true, globe, "return")
             pages["tibetan.numbers.$g"] = TibetanLayout.rows(KeyboardPage.NUMBERS, false, globe, "return")
+            pages["tibetan.symbols.$g"] = TibetanLayout.rows(KeyboardPage.SYMBOLS, false, globe, "return")
             pages["tibetan.wylie.$g"] = TibetanLayout.wylieRows(globe, "return")
         }
         pages["english.letters.numberRow"] = listOf(NumberRow.keys(false)) + englishLetters
@@ -89,9 +90,32 @@ class SplitLayoutTest {
     }
 
     @Test
-    fun theHalvesAndTheMiddleFillTheWidth() {
-        assertEquals(1f, SplitLayout.HALF_SHARE * 2 + SplitLayout.GAP_SHARE, 1e-6f)
-        assertTrue(SplitLayout.GAP_SHARE > 0.2f)
+    fun theHalvesAndTheMiddleFillTheWidthAtEveryGap() {
+        for (gap in SplitGap.MIN..SplitGap.MAX) for (pad in listOf(false, true)) {
+            val shares = SplitLayout.shares(gap, pad)
+            assertEquals("gap $gap", 1f, shares.half * 2 + shares.middle, 1e-6f)
+            assertTrue("gap $gap: a half keeps at least 30 %", shares.half >= 0.3f - 1e-6f)
+        }
+        assertEquals(0.16f, SplitLayout.shares(16, withNumberPad = false).middle, 1e-6f)
+    }
+
+    @Test
+    fun theMiddleNumberPadIsNeverSquashed() {
+        assertEquals(0.22f, SplitLayout.shares(SplitGap.MIN, withNumberPad = true).middle, 1e-6f)
+        assertEquals(0.30f, SplitLayout.shares(30, withNumberPad = true).middle, 1e-6f)
+    }
+
+    @Test
+    fun theGapIsKeptWithinItsRange() {
+        val store = InMemoryKeyValueStore()
+        val settings = KeyboardSettings(store)
+        assertEquals("narrower than the 28 % it had", 16, settings.splitGap)
+        settings.splitGap = 30
+        assertEquals(30, KeyboardSettings(store).splitGap)
+        settings.splitGap = 90
+        assertEquals(SplitGap.MAX, settings.splitGap)
+        store.putString(KeyboardSettings.Key.SPLIT_GAP, "wide")
+        assertEquals(SplitGap.DEFAULT, settings.splitGap)
     }
 
     // Where the rows are cut
@@ -108,11 +132,11 @@ class SplitLayoutTest {
     fun tibetanLettersAreCutAtTheMiddleOfEachRow() {
         val split = SplitLayout.split(tibetanLetters)
         assertEquals(
-            listOf("ཨ ཙ ཚ ཛ", "ཅ ཆ ེ ར ཏ", "འ ས ད བ ང", "⇧ ཟ ཤ ཀ ཁ པ", "page script wylie space"),
+            listOf("྄ ཉ ེ ར ཏ", "འ ས ད ང ག", "⇧ ཟ ཛ ཅ ཙ", "page script space ་"),
             names(split.left)
         )
         assertEquals(
-            listOf("ཝ ཧ ཞ །", "ཡ ུ ི ོ ཕ", "མ ་ ག ལ", "ན stack ཐ ཇ ཉ ⌫", "space ⏎"),
+            listOf("ཡ ུ ི ོ པ", "ཧ ཇ ཀ ལ", "བ ན མ ⌫", "་ ། ⏎"),
             names(split.right)
         )
     }
@@ -123,10 +147,10 @@ class SplitLayoutTest {
         assertEquals(listOf("q w e r t", "a s d f g", "⇧ z x c v", "page script wylie space"), names(wylie.left))
         assertEquals(listOf("y u i o p", "h j k l '", "b n m . / ⌫", "space ⏎"), names(wylie.right))
         val shifted = SplitLayout.split(TibetanLayout.rows(KeyboardPage.LETTERS, shifted = true, showGlobe = false, returnLabel = "return"))
-        assertEquals(4, shifted.left[0].size)
-        assertEquals(4, shifted.right[0].size)
-        assertEquals("⇧", name(shifted.left[3].first()))
-        assertEquals("⌫", name(shifted.right[3].last()))
+        assertEquals(5, shifted.left[0].size)
+        assertEquals(5, shifted.right[0].size)
+        assertEquals("⇧", name(shifted.left[2].first()))
+        assertEquals("⌫", name(shifted.right[2].last()))
     }
 
     @Test
@@ -143,9 +167,9 @@ class SplitLayoutTest {
         assertEquals("⌫", name(symbols.right[3].last()))
     }
 
-    /** No key is lost, repeated or moved out of order; only the space bar is on both sides. */
+    /** No key is lost, repeated or moved out of order; only the page's wide bar (space, or ་ on the Tibetan letters) is on both sides. */
     @Test
-    fun everyPageKeepsEveryKeyInOrderWithSpaceOnBothSides() {
+    fun everyPageKeepsEveryKeyInOrderWithTheBarOnBothSides() {
         for ((page, rows) in everyPage()) {
             val split = SplitLayout.split(rows)
             assertEquals(page, rows.size, split.left.size)
@@ -153,16 +177,16 @@ class SplitLayoutTest {
             for (i in rows.indices) {
                 val original = rows[i].map(::name)
                 val both = (split.left[i] + split.right[i]).map(::name)
-                val hasSpace = "space" in original
-                // Put the two halves of the space bar back together.
-                val joined = if (hasSpace) both.filterIndexed { index, n -> n != "space" || both.indexOf("space") == index } else both
+                val bar = rows[i].singleOrNull { it.isBar }?.let(::name)
+                assertEquals("$page row $i", i == rows.lastIndex, bar != null)
+                // Put the two halves of the bar back together.
+                val joined = if (bar == null) both else both.toMutableList().apply { removeAt(split.left[i].lastIndex) }
                 assertEquals("$page row $i", original, joined)
-                assertEquals("$page row $i", if (hasSpace) 2 else 0, both.count { it == "space" })
                 assertTrue("$page row $i left", split.left[i].isNotEmpty())
                 assertTrue("$page row $i right", split.right[i].isNotEmpty())
-                if (hasSpace) {
-                    assertEquals("$page row $i", "space", name(split.left[i].last()))
-                    assertEquals("$page row $i", "space", name(split.right[i].first()))
+                if (bar != null) {
+                    assertEquals("$page row $i", bar, name(split.left[i].last()))
+                    assertEquals("$page row $i", bar, name(split.right[i].first()))
                 }
             }
         }
@@ -254,7 +278,6 @@ class SplitLayoutTest {
                     KeyAction.NextKeyboard -> o.addProperty("action", "nextKeyboard")
                     KeyAction.SwitchScript -> o.addProperty("action", "switchScript")
                     KeyAction.ToggleWylie -> o.addProperty("action", "toggleWylie")
-                    KeyAction.Subjoin -> o.addProperty("action", "subjoin")
                     KeyAction.ToggleDigits -> o.addProperty("action", "toggleDigits")
                 }
                 // Six decimals: widths are fractions (a half-row is stretched to ten units).
@@ -270,11 +293,12 @@ class SplitLayoutTest {
         val root = JsonObject()
         root.addProperty(
             "_comment",
-            "The landscape split keyboard. 'rule': how a row is cut. 'shares': each half's and the middle's share of " +
-                "the keyboard's width, and a numeric field's centred number pad's. 'pages': for every page of layout.json " +
+            "The landscape split keyboard. 'rule': how a row is cut. 'shares': gapPercent is the room " +
+                "between the halves the user chooses, in percent of the width (with the number pad never less than " +
+                "minWithNumberPad), each half gets half of the rest; centredNumberPad is a numeric field's pad's share. 'pages': for every page of layout.json " +
                 "(same names; globe shown, return label 'return') the 'left' and 'right' rows after the cut, in " +
                 "layout.json's key format; a half-row's widths add up to 10 (it is stretched to fill its half, keys " +
-                "keeping their proportions; widths are rounded to six decimals); the space bar is on both sides. " +
+                "keeping their proportions; widths are rounded to six decimals); the wide bar is on both sides. " +
                 "'noGlobe': Android's letter pages, which have no globe key. 'middlePad': the number pad between the " +
                 "halves for each keyboard language (keyboardTibetan) and digit choice (tibetanDigits; it starts as " +
                 "keyboardTibetan, the toggleDigits key flips it), three keys of width 10/3 per row; action 'none' with " +
@@ -283,12 +307,17 @@ class SplitLayoutTest {
         root.addProperty(
             "rule",
             "A key goes left when its centre is at or before the middle of its row (a centre exactly on the middle goes left), " +
-                "right otherwise. A space key is cut in two: each half keeps a space key of half its width. Then each half-row " +
+                "right otherwise. The wide bar (a space or ་ key at least 2 units wide) is cut in two: each half keeps a bar of half its width. Then each half-row " +
                 "is stretched so its widths add up to 10."
         )
         val shares = JsonObject()
-        shares.addProperty("half", SplitLayout.HALF_SHARE)
-        shares.addProperty("middle", Math.round(SplitLayout.GAP_SHARE * 100) / 100.0)
+        val gap = JsonObject()
+        gap.addProperty("min", SplitGap.MIN)
+        gap.addProperty("max", SplitGap.MAX)
+        gap.addProperty("step", SplitGap.STEP)
+        gap.addProperty("default", SplitGap.DEFAULT)
+        gap.addProperty("minWithNumberPad", SplitLayout.MIN_PAD_PERCENT)
+        shares.add("gapPercent", gap)
         shares.addProperty("centredNumberPad", SplitLayout.CENTRED_PAD_SHARE)
         root.add("shares", shares)
 
@@ -305,6 +334,7 @@ class SplitLayoutTest {
         tibetan.add("letters", halves(TibetanLayout.rows(KeyboardPage.LETTERS, shifted = false, showGlobe = true, returnLabel = "return")))
         tibetan.add("shifted", halves(TibetanLayout.rows(KeyboardPage.LETTERS, shifted = true, showGlobe = true, returnLabel = "return")))
         tibetan.add("numbers", halves(TibetanLayout.rows(KeyboardPage.NUMBERS, shifted = false, showGlobe = true, returnLabel = "return")))
+        tibetan.add("symbols", halves(TibetanLayout.rows(KeyboardPage.SYMBOLS, shifted = false, showGlobe = true, returnLabel = "return")))
         tibetan.add("wylie", halves(TibetanLayout.wylieRows(showGlobe = true, returnLabel = "return")))
         pages.add("tibetan", tibetan)
         root.add("pages", pages)

@@ -163,7 +163,7 @@ final class TibetanPredictionTests: XCTestCase {
 
     // MARK: - Keyboard integration
 
-    @MainActor func testSpaceAutocorrectsAndBackspaceUndoes() async {
+    @MainActor func testTshegAutocorrectsAndBackspaceUndoes() async {
         let defaults = freshDefaults()
         defaults.set("tibetan", forKey: "script")
         let typing = TypingEngine(english: NoEnglish(), tibetan: engine(), settings: defaults)
@@ -172,11 +172,11 @@ final class TibetanPredictionTests: XCTestCase {
         for key in ["ཀ", "ཡ", "\u{0F72}"] { typing.handle(.text(key)) }
         XCTAssertEqual(typing.suggestions.first?.text, "ཀྱི")
         XCTAssertEqual(typing.suggestions.first?.isAutocorrect, true)
-        typing.handle(.space)
+        typing.handle(.text(TibetanScript.tsheg))
         XCTAssertEqual(doc.text, "བོད་ཀྱི་")
         typing.handle(.backspace)
         XCTAssertEqual(doc.text, "བོད་ཀཡི")
-        typing.handle(.space)  // insisted: left alone now
+        typing.handle(.text(TibetanScript.tsheg))  // insisted: left alone now
         XCTAssertEqual(doc.text, "བོད་ཀཡི་")
     }
 
@@ -188,7 +188,7 @@ final class TibetanPredictionTests: XCTestCase {
         let doc = FakeDocument("བོད་")
         typing.document = doc
         for key in ["ཀ", "ཡ", "\u{0F72}"] { typing.handle(.text(key)) }
-        typing.handle(.space)
+        typing.handle(.text(TibetanScript.tsheg))
         XCTAssertEqual(doc.text, "བོད་ཀཡི་")
     }
 

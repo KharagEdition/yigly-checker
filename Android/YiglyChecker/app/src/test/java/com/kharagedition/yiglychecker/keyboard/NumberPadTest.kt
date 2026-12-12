@@ -139,17 +139,27 @@ class NumberPadTest {
     }
 
     @Test
-    fun aPinPadTypesTenDigitsDeleteAndTheActionOnly() {
-        val keys = pad(InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_VARIATION_PASSWORD, tibetanKeyboard = true, tibetanDigits = true)
-        assertEquals(
+    fun aPinPadHasTenDigitsDeleteTheDigitKeyAndTheActionOnly() {
+        for (tibetanKeyboard in listOf(false, true)) assertEquals(
             listOf(
                 listOf("1", "2", "3", "⌫"),
                 listOf("4", "5", "6", ""),
                 listOf("7", "8", "9", ""),
-                listOf("", "0", "", "⏎")
+                listOf("toggle:༡༢༣", "0", "", "⏎")
             ),
-            keys
+            pad(InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_VARIATION_PASSWORD, tibetanKeyboard)
         )
+    }
+
+    /** ༡༢༣ in a PIN field is only what the keys show: a PIN in Tibetan digits would be a wrong PIN. */
+    @Test
+    fun aPinPadShowsTibetanDigitsAndStillTypesAsciiOnes() {
+        for (tibetanKeyboard in listOf(false, true)) {
+            val keys = NumberPadLayout.rows(NumberPad(NumberPadKind.PIN), tibetanKeyboard, true, "done").flatten()
+                .filter { it.action is KeyAction.Text && it.style != KeyStyle.SPACER }
+            assertEquals(listOf("༡", "༢", "༣", "༤", "༥", "༦", "༧", "༨", "༩", "༠"), keys.map { it.label })
+            assertEquals("1234567890", keys.joinToString("") { (it.action as KeyAction.Text).text })
+        }
     }
 
     @Test
@@ -207,15 +217,16 @@ class NumberPadTest {
     // Tibetan digits
 
     @Test
-    fun theDigitKeyShowsOnlyOnATibetanKeyboardInNumberAndDateFields() {
+    fun theDigitKeyShowsInPinFieldsAndOnATibetanKeyboardInNumberAndDateFields() {
         for (kind in NumberPadKind.entries) {
             val pad = NumberPad(kind)
-            val allowed = kind == NumberPadKind.NUMBER || kind == NumberPadKind.DATETIME
+            val pin = kind == NumberPadKind.PIN
+            val allowed = pin || kind == NumberPadKind.NUMBER || kind == NumberPadKind.DATETIME
             assertEquals(kind.name, allowed, pad.showsDigitToggle(keyboardIsTibetan = true))
-            assertFalse(kind.name, pad.showsDigitToggle(keyboardIsTibetan = false))
+            assertEquals(kind.name, pin, pad.showsDigitToggle(keyboardIsTibetan = false))
             val toggles = NumberPadLayout.rows(pad, true, false, "done").flatten().count { it.action == KeyAction.ToggleDigits }
             assertEquals(kind.name, if (allowed) 1 else 0, toggles)
-            assertEquals(kind.name, 0, NumberPadLayout.rows(pad, false, false, "done").flatten().count { it.action == KeyAction.ToggleDigits })
+            assertEquals(kind.name, if (pin) 1 else 0, NumberPadLayout.rows(pad, false, false, "done").flatten().count { it.action == KeyAction.ToggleDigits })
         }
     }
 
@@ -240,11 +251,11 @@ class NumberPadTest {
         val english = texts(NumberPadLayout.rows(number, false, number.opensOnTibetanDigits(false), "done"))
         assertEquals(listOf("1", "2", "3", "⌫"), english[0])
         assertEquals(listOf("", "0", "", "⏎"), english[3])
-        // A PIN on a Tibetan keyboard: ASCII digits and no key.
+        // A PIN on a Tibetan keyboard: ASCII digits, and the key offers ༡༢༣.
         val pin = NumberPad(NumberPadKind.PIN)
         val pinRows = texts(NumberPadLayout.rows(pin, true, pin.opensOnTibetanDigits(true), "done"))
         assertEquals(listOf("1", "2", "3", "⌫"), pinRows[0])
-        assertEquals(listOf("", "0", "", "⏎"), pinRows[3])
+        assertEquals(listOf("toggle:༡༢༣", "0", "", "⏎"), pinRows[3])
     }
 
     @Test
@@ -268,15 +279,12 @@ class NumberPadTest {
     }
 
     @Test
-    fun pinAndPhoneFieldsAlwaysTypeAsciiDigits() {
-        val digits = "1234567890".map { it.toString() }.toSet()
-        for (type in listOf(InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_VARIATION_PASSWORD, InputType.TYPE_CLASS_PHONE)) {
-            // Even on a Tibetan keyboard with ༡༢༣ chosen in an earlier field.
-            val typed = pad(type, tibetanKeyboard = true, tibetanDigits = true).flatten()
-            assertTrue(typed.containsAll(digits))
-            assertTrue(typed.none { it.any { c -> c in '༠'..'༳' } })
-            assertTrue(typed.none { it.startsWith("toggle") })
-        }
+    fun aPhoneFieldAlwaysTypesAsciiDigits() {
+        // Even on a Tibetan keyboard with ༡༢༣ chosen in an earlier field.
+        val typed = pad(InputType.TYPE_CLASS_PHONE, tibetanKeyboard = true, tibetanDigits = true).flatten()
+        assertTrue(typed.containsAll("1234567890".map { it.toString() }))
+        assertTrue(typed.none { it.any { c -> c in '༠'..'༳' } })
+        assertTrue(typed.none { it.startsWith("toggle") })
     }
 
     @Test
@@ -407,7 +415,7 @@ class NumberPadTest {
                 "language is Tibetan (keyboardTibetan) and whether Tibetan digits are the ones chosen now " +
                 "(tibetanDigitsChosen), then what must follow: defaultTibetan (the value tibetanDigitsChosen starts " +
                 "with when such a field opens: true only for number and datetime on a Tibetan keyboard; the 123 / ༡༢༣ " +
-                "key flips it for that field), showsDigitToggle, typesTibetanDigits and the key rows, " +
+                "key flips it for that field), showsDigitToggle, typesTibetanDigits (a PIN shows ༡ and types 1) and the key rows, " +
                 "in layout.json's key format (label, action, text, width in tenths of the row, style) plus action " +
                 "'toggleDigits' (the 123 / ༡༢༣ key; its label names the digits it switches to) and action 'none' with " +
                 "style 'spacer' (an empty slot: nothing drawn, nothing pressed). Return label 'return'. " +
@@ -423,7 +431,7 @@ class NumberPadTest {
             NumberPad(NumberPadKind.PHONE),
             NumberPad(NumberPadKind.DATETIME)
         )
-        for (pad in fields) for ((tibetanKeyboard, chosen) in listOf(false to false, true to false, true to true)) {
+        for (pad in fields) for ((tibetanKeyboard, chosen) in listOf(false to false, false to true, true to false, true to true)) {
             val o = JsonObject()
             o.addProperty("kind", pad.kind.raw)
             o.addProperty("signed", pad.signed)
@@ -483,5 +491,19 @@ class NumberPadTest {
             file.writeText(gson.toJson(now) + "\n", Charsets.UTF_8)
         }
         assertEquals(gson.toJson(SharedFixtures.json("number-pad.json")), gson.toJson(now))
+    }
+
+    /** The view keeps a key's press while its id stays the same, so one id may never type two things. */
+    @Test
+    fun keysWithTheSameIdTypeTheSame() {
+        val typed = HashMap<String, KeyAction>()
+        val pads = listOf(InputType.TYPE_CLASS_NUMBER, InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_VARIATION_PASSWORD,
+            InputType.TYPE_CLASS_PHONE, InputType.TYPE_CLASS_DATETIME).mapNotNull { NumberPad.of(it) }
+        assertEquals(4, pads.size)
+        for (pad in pads) for (tibetan in listOf(true, false)) for (chosen in listOf(true, false)) {
+            for (key in NumberPadLayout.rows(pad, tibetan, chosen, "return").flatten()) {
+                assertEquals(key.id, typed.getOrPut(key.id) { key.action }, key.action)
+            }
+        }
     }
 }
