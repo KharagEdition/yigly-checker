@@ -52,6 +52,9 @@ class TypingEngine(
      */
     var privacy: FieldPrivacy = FieldPrivacy.NORMAL
         set(value) {
+            // A field with other rules: an unfinished Wylie syllable belongs to the last field, and
+            // the next key would type it here (letters of a message inside a PIN).
+            if (value != field) wylieBuffer = ""
             field = value
             // Another field: a capital meant for the last one's empty start is not for this one (a
             // password, or an app that does not answer). `refresh` turns it on again where it belongs.
