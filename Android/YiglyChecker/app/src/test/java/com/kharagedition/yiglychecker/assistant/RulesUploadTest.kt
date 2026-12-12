@@ -12,6 +12,7 @@ import com.kharagedition.yiglychecker.data.remote.dto.QuickPossibleIssue
 import com.kharagedition.yiglychecker.keyboard.SharedFixtures
 import com.kharagedition.yiglychecker.keyboard.core.FieldPrivacy
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runCurrent
@@ -412,6 +413,28 @@ class RulesUploadTest {
             s.reset(UploadTrigger.CLOSE)
             runCurrent()
         }
+        assertTrue(net.batches.isEmpty())
+    }
+
+    /** Chrome restarts the input when focus moves to another field, so the session is not reset. */
+    @Test
+    fun `an answer that comes after the move to a normal field does not upload the private field's text`() = runTest {
+        val net = Net()
+        val slow = object : InstantCheck by Rules() {
+            override suspend fun run(text: String, words: List<String>): InstantRun? {
+                delay(1_000)
+                return Rules().run(text, words)
+            }
+        }
+        val s = CheckSession(FakeAssistantRepository(), backgroundScope, minChars = 1, instant = slow,
+            instantDelayMillis = 300, rulesUpload = uploader(net)).also { it.instantRules = true }
+        s.rulesUploadAllowed = false
+        s.setText("typed in a no-suggestion field")
+        after(400)
+        s.rulesUploadAllowed = true
+        after(RulesUpload.IDLE_MILLIS * 2)
+        s.reset()
+        runCurrent()
         assertTrue(net.batches.isEmpty())
     }
 

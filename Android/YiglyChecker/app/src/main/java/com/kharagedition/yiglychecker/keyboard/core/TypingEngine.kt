@@ -369,12 +369,12 @@ class TypingEngine(
      * longer there (the full stop was deleted, the cursor moved into a word). It only takes back a
      * Shift it turned on itself, never the user's. When the app does not say what is before the
      * cursor, nothing changes: "no answer" is not an empty field (it put capitals inside a word when
-     * the keyboard was closed and opened again).
+     * the keyboard was closed and opened again). Never in a password, email or web address field.
      */
     private fun autoShift(doc: TextDocument, before: String) {
         if (script != Script.ENGLISH || page != KeyboardPage.LETTERS || shift == Shift.LOCKED) return
-        if (!switchOn(KeyboardSettings.Key.AUTO_CAPITALIZE)) return
-        if (before.isEmpty() && !doc.knowsTextBeforeCursor) return
+        if (!privacy.mayCapitalize || !switchOn(KeyboardSettings.Key.AUTO_CAPITALIZE)) return
+        if (before.isEmpty() && !doc.isEmptyBeforeCursor) return
         val last = before.trim { it == ' ' || it == '\t' || it == '\u00A0' }.lastOrNull()
         val sentenceStart = before.isEmpty() || before.endsWith("\n") ||
             (before.endsWith(" ") && (last == null || last == '\n' || last == '.' || last == '!' || last == '?'))

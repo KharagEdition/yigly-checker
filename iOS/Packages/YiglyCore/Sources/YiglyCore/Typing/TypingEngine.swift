@@ -373,10 +373,11 @@ public final class TypingEngine {
     /// no longer there (the full stop was deleted, the cursor moved into a word). It only takes
     /// back a Shift it turned on itself, never the user's. When the app does not say what is before
     /// the cursor, nothing changes: "no answer" is not an empty field.
+    /// Never in a password, email or web address field.
     private func autoShift(_ doc: TextDocument, before: String) {
-        guard script == .english, page == .letters, shift != .locked,
+        guard script == .english, page == .letters, shift != .locked, privacy.mayCapitalize,
               switchOn(KeyboardSettings.Key.autoCapitalize) else { return }
-        if before.isEmpty && !doc.knowsTextBeforeCursor { return }
+        if before.isEmpty && !doc.isEmptyBeforeCursor { return }
         let last = before.trimmingCharacters(in: .whitespaces).last
         let sentenceStart = before.isEmpty || before.hasSuffix("\n")
             || (before.hasSuffix(" ") && (last.map { $0.isNewline || ".!?".contains($0) } ?? true))

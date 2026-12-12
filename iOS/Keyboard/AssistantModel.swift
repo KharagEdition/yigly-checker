@@ -252,10 +252,14 @@ final class AssistantModel: ObservableObject {
     /// "Check while typing" show them. The whole answer (sure fixes and unsure places) goes to the
     /// upload; `settle` sends it at once instead of after the idle time.
     private func rulesAnswer(_ text: String, settle trigger: RulesUpload.Trigger?) async -> GrammarCheckResponse? {
+        // The answer may come after the user moved to another field: the field the text is from
+        // decides whether it may be uploaded, not the one that has the keyboard by then.
+        let mayUpload = host?.fieldPrivacy.maySend == true
+        let field = fieldId
         guard let answer = await rules.quickCheck(text) else { return nil }
         let response = dictionary.filtered(TibetanRules.response(for: answer))
         // Never a private field (the callers already skip them; checked again here).
-        if host?.fieldPrivacy.maySend == true {
+        if mayUpload, field == fieldId, host?.fieldPrivacy.maySend == true {
             uploader.update(fieldId, text: text,
                             fixes: RulesUpload.fixes(corrections: response.corrections,
                                                      possibleIssues: answer.possibleIssues))
@@ -515,7 +519,8 @@ final class AssistantModel: ObservableObject {
     }
 
     func dismiss(_ correction: GrammarCorrection) {
-        dictionary.dismissed(correction)
+        // Counting dismissals remembers the word, so only where the field may be learned from.
+        if host?.fieldPrivacy.mayLearn == true { dictionary.dismissed(correction) }
         review.dismiss(correction)
     }
 
@@ -559,7 +564,7 @@ final class AssistantModel: ObservableObject {
     func answerOffer(_ correction: GrammarCorrection, _ answer: DictionaryDismissals.Answer) {
         if answer == .add {
             addToDictionary(correction)
-        } else {
+        } else if host?.fieldPrivacy.mayLearn == true {
             dictionary.answer(correction, answer)
             objectWillChange.send()
         }
