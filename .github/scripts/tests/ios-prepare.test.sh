@@ -37,7 +37,15 @@ expect "build number is the one passed in" 'CURRENT_PROJECT_VERSION: "42"' "$(gr
 expect "marketing version is 1.<build>" 'MARKETING_VERSION: "1.42"' "$(grep -E '^ *MARKETING_VERSION' "$WORK/c/iOS/project.yml" | sed 's/^ *//')"
 expect "Secrets.xcconfig carries the team and the Google ID" "YIGLY_TEAM_ID = ABCDE12345|GOOGLE_REVERSED_CLIENT_ID = com.googleusercontent.apps.123-abc_D" "$(paste -sd'|' "$WORK/c/iOS/Config/Secrets.xcconfig")"
 expect "GoogleService-Info.plist is restored where the app target reads it" "$RID" "$(sed -n 's|.*<string>\(.*\)</string>.*|\1|p' "$WORK/c/iOS/App/GoogleService-Info.plist")"
-expect "Secrets.xcconfig is private to its owner" "600" "$(stat -c %a "$WORK/c/iOS/Config/Secrets.xcconfig" 2>/dev/null || stat -f %Lp "$WORK/c/iOS/Config/Secrets.xcconfig")"
+# Narrow exception: Git Bash on Windows cannot store Unix permissions (chmod 600 reads back as 644), so
+# there this one check cannot pass whatever the script does. A probe file decides, never the OS name:
+# wherever permissions are kept (Linux, macOS, CI), the check runs and can fail.
+: > "$WORK/mode-probe"; chmod 600 "$WORK/mode-probe" 2>/dev/null
+if [ "$(stat -c %a "$WORK/mode-probe" 2>/dev/null || stat -f %Lp "$WORK/mode-probe")" = 600 ]; then
+  expect "Secrets.xcconfig is private to its owner" "600" "$(stat -c %a "$WORK/c/iOS/Config/Secrets.xcconfig" 2>/dev/null || stat -f %Lp "$WORK/c/iOS/Config/Secrets.xcconfig")"
+else
+  echo "SKIP - Secrets.xcconfig is private to its owner (this disk keeps no Unix permissions; Linux, macOS and CI check it)"
+fi
 expect "xcodegen generates the project" "xcodegen generate" "$(paste -sd'|' "$WORK/log")"
 bak=(); for f in "$WORK"/c/iOS/*.bak; do [ -e "$f" ] && bak+=("$f"); done
 expect "no backup file is left behind" "0" "${#bak[@]}"
