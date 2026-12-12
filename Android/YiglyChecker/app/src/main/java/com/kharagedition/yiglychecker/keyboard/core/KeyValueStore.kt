@@ -31,6 +31,8 @@ class KeyboardSettings(val store: KeyValueStore) {
         const val AUTOCORRECT = "autocorrect"
         const val KEY_SOUND = "soundEnabled"
         const val HAPTICS = "hapticsEnabled"
+        /** How strong the key vibration is ([KeyVibration]): "light", "medium" or "strong". */
+        const val HAPTIC_STRENGTH = "hapticStrength"
         const val SAVE_HISTORY = "saveHistory"
         // Android first (the iOS keyboard reads the same keys once it has these options).
         const val NUMBER_ROW = "numberRow"
@@ -93,6 +95,11 @@ class KeyboardSettings(val store: KeyValueStore) {
     var haptics: Boolean
         get() = store.getBoolean(Key.HAPTICS) ?: true
         set(value) = store.putBoolean(Key.HAPTICS, value)
+
+    /** How strong the keys vibrate while [haptics] is on. */
+    var hapticStrength: KeyVibration
+        get() = KeyVibration.fromRaw(store.getString(Key.HAPTIC_STRENGTH))
+        set(value) = store.putString(Key.HAPTIC_STRENGTH, value.raw)
 
     var saveHistory: Boolean
         get() = store.getBoolean(Key.SAVE_HISTORY) ?: true

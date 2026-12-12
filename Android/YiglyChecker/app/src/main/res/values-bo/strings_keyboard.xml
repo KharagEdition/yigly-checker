@@ -50,6 +50,10 @@
     <string name="kb_sound_pop">ལྦུ་བའི་སྒྲ།</string>
     <string name="kb_setting_sound_note">གཅིག་མནན་ནས་ཉོན་རོགས། ཁ་པར་སྒྲ་མེད་དམ་འདར་འགུལ། ཡང་ན་བར་ཆད་མི་བྱེད་པའི་རྣམ་པར་བཞག་ཡོད་ན་སྒྲ་མི་གྲག སྒྲ་ཤུགས་ནི་ཁ་པར་གྱི་མ་ལག་སྒྲ་ཤུགས་ལ་རག་ལས།</string>
     <string name="kb_setting_haptics">མཐེབ་འདར་འགུལ།</string>
+    <string name="kb_setting_haptic_strength">འདར་འགུལ་གྱི་ཤུགས།</string>
+    <string name="kb_haptic_light">ཆུང་བ།</string>
+    <string name="kb_haptic_medium">འབྲིང་།</string>
+    <string name="kb_haptic_strong">ཆེ་བ།</string>
     <string name="kb_layout_section">བཀོད་པ།</string>
     <string name="kb_setting_landscape_layout">འཕྲེད་ཕྱོགས་ཀྱི་བཀོད་པ།</string>
     <string name="kb_landscape_full">ཞེང་ཚད་ཆ་ཚང་།</string>

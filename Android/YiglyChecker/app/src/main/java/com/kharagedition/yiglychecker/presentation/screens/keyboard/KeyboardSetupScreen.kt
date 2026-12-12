@@ -79,7 +79,9 @@ import com.kharagedition.yiglychecker.keyboard.core.LandscapeLayout
 import com.kharagedition.yiglychecker.keyboard.layout.SplitLayout
 import com.kharagedition.yiglychecker.keyboard.core.KeySoundStyle
 import com.kharagedition.yiglychecker.keyboard.ime.KeyboardEngines
+import com.kharagedition.yiglychecker.keyboard.core.KeyVibration
 import com.kharagedition.yiglychecker.keyboard.ime.KeySoundPlayer
+import com.kharagedition.yiglychecker.keyboard.ime.KeyVibrator
 import com.kharagedition.yiglychecker.keyboard.ime.labelRes
 import com.kharagedition.yiglychecker.keyboard.ime.isYiglyKeyboardEnabled
 import com.kharagedition.yiglychecker.keyboard.ime.isYiglyKeyboardSelected
@@ -117,6 +119,8 @@ fun KeyboardSetupScreen(onBackClick: () -> Unit, onThemeClick: () -> Unit = {}) 
         soundPlayer.play(style, KeySoundKind.KEY)
     }
     var haptics by remember { mutableStateOf(settings.haptics) }
+    var hapticStrength by remember { mutableStateOf(settings.hapticStrength) }
+    val vibrator = remember { KeyVibrator(context) }
     var numberRow by remember { mutableStateOf(settings.numberRow) }
     var landscapeLayout by remember { mutableStateOf(settings.landscapeLayout) }
     var height by remember { mutableStateOf(settings.keyboardHeight) }
@@ -280,7 +284,25 @@ fun KeyboardSetupScreen(onBackClick: () -> Unit, onThemeClick: () -> Unit = {}) 
                             color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 12.dp))
                     }
                     Divider()
-                    SwitchRow(stringResource(R.string.kb_setting_haptics), null, haptics) { haptics = it; settings.haptics = it }
+                    SwitchRow(stringResource(R.string.kb_setting_haptics), null, haptics) {
+                        haptics = it; settings.haptics = it
+                        // Turning it on vibrates once, so the switch answers at once.
+                        if (it) vibrator.vibrate(hapticStrength)
+                    }
+                    if (haptics) {
+                        ChipRow(stringResource(R.string.kb_setting_haptic_strength)) {
+                            for ((value, label) in listOf(
+                                KeyVibration.LIGHT to R.string.kb_haptic_light,
+                                KeyVibration.MEDIUM to R.string.kb_haptic_medium,
+                                KeyVibration.STRONG to R.string.kb_haptic_strong
+                            )) {
+                                ScriptChip(stringResource(label), hapticStrength == value) {
+                                    hapticStrength = value; settings.hapticStrength = value
+                                    vibrator.vibrate(value)
+                                }
+                            }
+                        }
+                    }
                 }
             }
 
