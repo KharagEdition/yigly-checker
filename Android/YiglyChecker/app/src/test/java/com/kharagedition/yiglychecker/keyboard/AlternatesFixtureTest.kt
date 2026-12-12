@@ -1,5 +1,6 @@
 package com.kharagedition.yiglychecker.keyboard
 
+import com.kharagedition.yiglychecker.keyboard.core.AlternatesHold
 import com.kharagedition.yiglychecker.keyboard.core.AlternatesStrip
 import com.kharagedition.yiglychecker.keyboard.core.KeyboardTheme
 import com.kharagedition.yiglychecker.keyboard.core.LongPressAlternates
@@ -94,17 +95,38 @@ class AlternatesFixtureTest {
         }
     }
 
-    /** The ་ bar is three keys wide and its cell one: held near its end, it still types ་. */
+    /** A 360 dp phone: the ་ bar (5 cells), a letter, and ༄ near the edge (11 cells). */
+    private val held = listOf(
+        Triple(5, 120.0, 150.0), Triple(4, 150.0, 33.0), Triple(11, 260.0, 36.0)
+    )
+
+    private fun strip(count: Int, x: Double, width: Double) =
+        AlternatesStrip(count, x, width, width.coerceIn(30.0, 48.0), containerWidth = 360.0)
+
+    /** Held anywhere on the key, also with a trembling finger, it types the key's own character. */
     @Test
-    fun holdingAWideKeyOffItsCentreKeepsItsOwnCharacter() {
-        val strip = AlternatesStrip(count = 5, keyMinX = 128.0, keyWidth = 156.0, preferredCellWidth = 48.0, containerWidth = 375.0)
-        for (start in listOf(130.0, 150.0, 206.0, 280.0)) {
-            for (tremble in listOf(-8.0, 0.0, 8.0)) {
-                assertEquals("$start $tremble", strip.initialIndex, strip.selection(start + tremble, -20.0, 45.0, startX = start))
+    fun holdingAKeyKeepsItsOwnCharacter() {
+        for ((count, x, width) in held) for (start in listOf(x + 1, x + width / 3, x + width / 2, x + width - 1)) {
+            val strip = strip(count, x, width)
+            val hold = AlternatesHold(strip, start)
+            for (tremble in listOf(0.0, -8.0, 8.0, 0.0)) {
+                assertEquals("$count $start $tremble", strip.initialIndex, hold.selection(start + tremble, -20.0, 45.0))
+            }
+            assertEquals(null, hold.selection(start, 46.0, 45.0))
+        }
+    }
+
+    /** From every place on the key every cell can be chosen, at its centre. */
+    @Test
+    fun everyCellCanBeReachedFromEveryPlaceOnTheKey() {
+        for ((count, x, width) in held) for (start in listOf(x + 1, x + width / 3, x + width / 2, x + width - 1)) {
+            val strip = strip(count, x, width)
+            for (cell in 0 until count) {
+                val hold = AlternatesHold(strip, start)
+                // Out to the far end and back to the cell, as a finger that looks for it does.
+                hold.selection(if (start < 180) 350.0 else 10.0, -20.0, 45.0)
+                assertEquals("$count $start", cell, hold.selection(strip.cellMinX(cell) + strip.cellWidth / 2, -20.0, 45.0))
             }
         }
-        // A real slide picks the cell under the finger, and sliding down still cancels.
-        assertEquals(strip.index(250.0), strip.selection(250.0, -20.0, 45.0, startX = 206.0))
-        assertEquals(null, strip.selection(206.0, 46.0, 45.0, startX = 206.0))
     }
 }

@@ -44,19 +44,38 @@ public struct AlternatesStrip: Equatable, Sendable {
 
     /// The cell to insert on release, or nil when the finger has slid more
     /// than `cancelDistance` below the bottom of the key (the user backed out).
-    /// Until the finger has moved half a cell from `startX`, where it was when the strip opened, the
-    /// cell is `initialIndex`: a key wider than a cell (the ་ bar) is often held off its centre, and a
-    /// trembling finger must not pick the neighbour.
     public func selection(atX x: Double, belowKeyBottomBy distance: Double,
-                          cancelDistance: Double, startX: Double? = nil) -> Int? {
-        if distance > cancelDistance { return nil }
-        if let startX, abs(x - startX) < cellWidth / 2 { return initialIndex }
-        return index(atX: x)
+                          cancelDistance: Double) -> Int? {
+        distance > cancelDistance ? nil : index(atX: x)
     }
 
     private static func clampedIndex(x: Double, origin: Double, cell: Double, count: Int) -> Int {
         guard cell > 0 else { return 0 }
         let raw = Int(((x - origin) / cell).rounded(.down))
         return min(max(raw, 0), count - 1)
+    }
+}
+
+/// One hold on a key with a strip: which cell is chosen as the finger moves. Until the finger has
+/// moved `slop` from `startX`, where it went down, the key's own cell stays chosen: a key wider than
+/// a cell (the ་ bar) is often held off its centre, and a trembling finger must not pick the
+/// neighbour. From then on it is the cell under the finger, also when the finger comes back.
+public struct AlternatesHold: Equatable, Sendable {
+    private let strip: AlternatesStrip
+    private let startX: Double
+    private let slop: Double
+    private var moved = false
+
+    public init(strip: AlternatesStrip, startX: Double, slop: Double = 9) {
+        self.strip = strip
+        self.startX = startX
+        self.slop = slop
+    }
+
+    public mutating func selection(atX x: Double, belowKeyBottomBy distance: Double,
+                                   cancelDistance: Double) -> Int? {
+        if abs(x - startX) >= slop { moved = true }
+        guard let under = strip.selection(atX: x, belowKeyBottomBy: distance, cancelDistance: cancelDistance) else { return nil }
+        return moved ? under : strip.initialIndex
     }
 }

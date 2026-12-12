@@ -33,13 +33,15 @@ final class KeyPressState: ObservableObject {
     /// Setting "Key preview": off hides the enlarged balloon (the long-press strip still opens).
     @Published var previewVisible = true
     private var longPress: DispatchWorkItem?
-    /// Where the finger is while no strip is open; the strip starts from there.
-    private var fingerX: CGFloat?
+    /// Where the finger is while no strip is open; the hold starts from there.
+    private var fingerX: CGFloat = 0
+    private var hold: AlternatesHold?
 
     func showPreview(keyID: String, label: String, keyFrame: CGRect, containerWidth: CGFloat, balloon: Bool = true,
                      fingerX: CGFloat? = nil) {
         cancelLongPress()
-        self.fingerX = fingerX
+        self.fingerX = fingerX ?? keyFrame.midX
+        hold = nil
         popup = Popup(keyID: keyID, keyFrame: keyFrame, containerWidth: containerWidth, label: label, balloon: balloon)
     }
 
@@ -63,6 +65,7 @@ final class KeyPressState: ObservableObject {
             popup.alternates = cells
             popup.alternateLabels = cells.map(LongPressAlternates.label(for:))
             popup.strip = strip
+            self.hold = AlternatesHold(strip: strip, startX: Double(self.fingerX))
             popup.selected = strip.initialIndex
             self.popup = popup
             opened()
@@ -74,14 +77,13 @@ final class KeyPressState: ObservableObject {
     /// Follows the finger while the strip is open.
     func track(keyID: String, location: CGPoint) {
         guard var popup, popup.keyID == keyID else { return }
-        guard let strip = popup.strip else {
+        guard popup.strip != nil, hold != nil else {
             fingerX = location.x
             return
         }
-        let selected = strip.selection(atX: Double(location.x),
+        let selected = hold?.selection(atX: Double(location.x),
                                        belowKeyBottomBy: Double(location.y - popup.keyFrame.maxY),
-                                       cancelDistance: Double(popup.keyFrame.height),
-                                       startX: fingerX.map { Double($0) })
+                                       cancelDistance: Double(popup.keyFrame.height))
         guard selected != popup.selected else { return }
         popup.selected = selected
         self.popup = popup
