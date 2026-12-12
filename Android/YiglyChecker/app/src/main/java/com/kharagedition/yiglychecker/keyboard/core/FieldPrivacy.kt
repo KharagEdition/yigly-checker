@@ -9,9 +9,11 @@ package com.kharagedition.yiglychecker.keyboard.core
  *   or autocorrect, and nothing is read for or sent to the server.
  * - `IME_FLAG_NO_PERSONALIZED_LEARNING` (incognito tabs, banking apps): nothing is learned or sent;
  *   suggestions and autocorrect stay.
- * - `TYPE_TEXT_FLAG_NO_SUGGESTIONS` (chat boxes in games, some AI apps): nothing is learned or sent
- *   and nothing is autocorrected, but the suggestion bar still shows, as on Samsung's keyboard; its
- *   words come from the keyboard's own on-device dictionaries.
+ * - `TYPE_TEXT_FLAG_NO_SUGGESTIONS` (chat boxes in games, some AI apps): nothing is learned, nothing
+ *   is autocorrected and nothing is sent by itself, but the suggestion bar still shows, as on
+ *   Samsung's keyboard; its words come from the keyboard's own on-device dictionaries. The flag asks
+ *   for no suggestions, it does not mark a secret, so the AI actions work there when the user taps
+ *   one ([maySendOnTap]).
  * - Number and phone fields (PINs, one-time codes, card numbers, phone numbers): nothing is
  *   learned or sent, as iOS does for number pads.
  */
@@ -42,8 +44,17 @@ data class FieldPrivacy(
      */
     val mayRecordClipboard: Boolean get() = !isPassword
 
-    /** The field's text may be read and sent for a check, rewrite or translation. */
+    /**
+     * The field's text may be read and sent without a tap for it: checks while typing, the floating
+     * assistant, the rules' uploads.
+     */
     val maySend: Boolean get() = mayLearn
+
+    /**
+     * The field's text may be read and sent for the check, rewrite or translation the user just
+     * tapped for (the ✨ panel and the bar's AI buttons). Never a password, incognito or number field.
+     */
+    val maySendOnTap: Boolean get() = !isPassword && !noLearning
 
     companion object {
         val NORMAL = FieldPrivacy(isPassword = false, noLearning = false, noSuggestions = false)

@@ -52,6 +52,7 @@ class FieldPrivacyTest {
             assertFalse(p.maySuggest)
             assertFalse(p.mayAutocorrect)
             assertFalse(p.maySend)
+            assertFalse(p.maySendOnTap)
         }
     }
 
@@ -72,10 +73,11 @@ class FieldPrivacyTest {
         assertTrue(p.maySuggest)
         assertTrue(p.mayAutocorrect)
         assertFalse(p.maySend)
+        assertFalse(p.maySendOnTap)
     }
 
     @Test
-    fun noSuggestionsFlagKeepsTheBarButTurnsOffAutocorrectLearningAndSending() {
+    fun noSuggestionsFlagKeepsTheBarAndSendsOnlyOnATap() {
         // Game chat boxes and some AI apps set the flag; the bar still shows (on-device words only).
         for (type in listOf(
             InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS,
@@ -86,13 +88,14 @@ class FieldPrivacyTest {
             assertTrue(p.maySuggest)
             assertFalse(p.mayAutocorrect)
             assertFalse(p.mayLearn)
-            assertFalse(p.maySend)
+            assertFalse("nothing is sent by itself", p.maySend)
+            assertTrue("the user tapped an AI action", p.maySendOnTap)
         }
     }
 
     @Test
     fun aPasswordWithTheNoSuggestionsFlagStillShowsNothing() {
         val p = FieldPrivacy.of(InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS)
-        assertFalse(p.maySuggest || p.mayAutocorrect || p.mayLearn || p.maySend)
+        assertFalse(p.maySuggest || p.mayAutocorrect || p.mayLearn || p.maySend || p.maySendOnTap)
     }
 }

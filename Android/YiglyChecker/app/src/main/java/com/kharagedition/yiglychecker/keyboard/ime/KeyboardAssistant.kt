@@ -136,18 +136,18 @@ class KeyboardAssistant(
             field = value
             // No "Add to dictionary" and no dismissal counting where nothing may be learned.
             session.dictionaryActions = value.mayLearn
-            // Nothing uploaded from a password, incognito, no-learning or number field (drops anything pending).
+            // Nothing uploaded by itself from a password, incognito, no-suggestion or number field (drops anything pending).
             session.rulesUploadAllowed = value.maySend
         }
 
     /**
      * Why server features can't run right now, or null if they can: never on a password, incognito
-     * or no-suggestion field (nothing is read from it), and the app must be signed in.
+     * or number field (nothing is read from it), and the app must be signed in.
      */
     val blocker: String?
         get() = when {
             // The service's own context follows the phone's language; these follow the app's.
-            !privacy.maySend -> context.withAppLocale().getString(R.string.kb_private_field)
+            !privacy.maySendOnTap -> context.withAppLocale().getString(R.string.kb_private_field)
             tokenManager.hasValidToken() || (BuildConfig.DEBUG && overlayPrefs.useDemoBackend) -> null
             else -> context.withAppLocale().getString(R.string.kb_sign_in_first)
         }
@@ -200,14 +200,14 @@ class KeyboardAssistant(
     /** The field's text or cursor changed: undo stays only while the field is as the panel left it. */
     fun refreshUndo() {
         if (undo.change == null) { if (canUndo) canUndo = false; return }
-        val available = privacy.maySend && currentRevert() != null
+        val available = privacy.maySendOnTap && currentRevert() != null
         if (!available) undo.clear()
         if (canUndo != available) canUndo = available
     }
 
     /** The toolbar's undo: puts back what the user had before the panel's changes. */
     fun undoLast() {
-        val revert = if (privacy.maySend) currentRevert() else null
+        val revert = if (privacy.maySendOnTap) currentRevert() else null
         when (revert) {
             is AiUndo.Revert.Span -> document.replaceSpan(revert.edit)
             is AiUndo.Revert.Tail -> document.replaceBeforeCursor(revert.remove, revert.insert)
@@ -243,7 +243,7 @@ class KeyboardAssistant(
     }
 
     private fun currentSource(): Source? {
-        if (!privacy.maySend) return null
+        if (!privacy.maySendOnTap) return null
         document.selectedText?.takeIf { it.isNotBlank() }?.let { return Source(it, isSelection = true) }
         val text = document.visibleText()
         return if (text.isBlank()) null else Source(text, isSelection = false)

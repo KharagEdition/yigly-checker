@@ -298,7 +298,7 @@ final class AssistantModel: ObservableObject {
     }
 
     private func currentRevert() -> AiUndo.Revert? {
-        guard let host, host.fieldPrivacy.maySend else { return nil }
+        guard let host, host.fieldPrivacy.maySendOnTap else { return nil }
         let hasSelection = !(host.selectedText ?? "").isEmpty
         return undo.revert(fieldText: DocumentEditor.snapshot(of: host.document).text,
                            textBeforeCursor: host.document.textBeforeCursor, hasSelection: hasSelection)
@@ -390,7 +390,7 @@ final class AssistantModel: ObservableObject {
         case .reply:
             // The selection is the message received; without one the user pastes it. Sends nothing.
             replyNotice = nil
-            reply.open(selection: host.flatMap { $0.fieldPrivacy.maySend ? $0.selectedText : nil })
+            reply.open(selection: host.flatMap { $0.fieldPrivacy.maySendOnTap ? $0.selectedText : nil })
         case .more:
             moreNotice = nil
             more.open(text: host.flatMap { currentSource($0) }?.text)
@@ -460,7 +460,7 @@ final class AssistantModel: ObservableObject {
     /// code, card or other private field (nothing is read from it).
     var blocker: String? {
         guard let host else { return nil }
-        if !host.fieldPrivacy.maySend {
+        if !host.fieldPrivacy.maySendOnTap {
             return "Yigly is off in password and private fields. Nothing here is read or sent."
         }
         if !host.hasFullAccess {
@@ -698,7 +698,7 @@ final class AssistantModel: ObservableObject {
     /// Types the chosen reply: over the message if it was selected (and still is), else at the cursor.
     func useReply() {
         guard let text = reply.chosenText, let insertion = reply.insertion,
-              let host, host.fieldPrivacy.maySend else { return }
+              let host, host.fieldPrivacy.maySendOnTap else { return }
         switch insertion {
         case .replaceSelection(let expected):
             guard host.selectedText == expected else {
@@ -801,7 +801,7 @@ final class AssistantModel: ObservableObject {
     /// Summary and Honorific replace the text; Continue writing adds after it. Explain has no Use.
     func useMore() {
         guard let text = more.chosenText, let use = more.use, let source = sources[.more], let host,
-              host.fieldPrivacy.maySend else { return }
+              host.fieldPrivacy.maySendOnTap else { return }
         let done: Bool
         switch use {
         case .replace:
@@ -1189,7 +1189,7 @@ final class AssistantModel: ObservableObject {
     }
 
     private func currentSource(_ host: KeyboardHost) -> Source? {
-        guard host.fieldPrivacy.maySend else { return nil }
+        guard host.fieldPrivacy.maySendOnTap else { return nil }
         if let selected = host.selectedText, !selected.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
             return Source(text: selected, isSelection: true)
         }
@@ -1200,7 +1200,7 @@ final class AssistantModel: ObservableObject {
 
     /// Replaces the selection (typing over it) or the visible text. False if the text changed.
     private func replace(_ source: Source, with output: String) -> Bool {
-        guard let host, host.fieldPrivacy.maySend else { return false }
+        guard let host, host.fieldPrivacy.maySendOnTap else { return false }
         let doc = host.document
         let text = ModelText.clean(output, replacing: source.text)
         if source.isSelection {

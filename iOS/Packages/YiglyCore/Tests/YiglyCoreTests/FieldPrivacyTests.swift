@@ -25,13 +25,13 @@ final class FieldPrivacyTests: XCTestCase {
             XCTAssertTrue(p.isPassword, type)
             XCTAssertFalse(p.mayLearn, type)
             XCTAssertFalse(p.maySuggest, type)
-            XCTAssertFalse(p.maySend, type)
+            XCTAssertFalse(p.maySend || p.maySendOnTap, type)
         }
     }
 
     func testSecureEntryBlocksEverything() {
         let p = privacy(secure: true)
-        XCTAssertFalse(p.mayLearn || p.maySuggest || p.mayAutocorrect || p.maySend)
+        XCTAssertFalse(p.mayLearn || p.maySuggest || p.mayAutocorrect || p.maySend || p.maySendOnTap)
     }
 
     func testPasswordShownAsPlainTextIsStillAPassword() {
@@ -43,16 +43,17 @@ final class FieldPrivacyTests: XCTestCase {
         for keyboard in [4, 11] {  // .numberPad, .asciiCapableNumberPad
             let p = privacy(keyboard: keyboard)
             XCTAssertFalse(p.mayLearn)
-            XCTAssertFalse(p.maySend)
+            XCTAssertFalse(p.maySend || p.maySendOnTap)
             XCTAssertTrue(p.maySuggest)
         }
         XCTAssertEqual(privacy(keyboard: 7), .normal, ".emailAddress keyboard is ordinary")
     }
 
-    func testAutocorrectionOffKeepsTheBarButNeitherCorrectsLearnsNorSends() {
+    func testAutocorrectionOffKeepsTheBarAndSendsOnlyOnATap() {
         let p = privacy(noAutocorrect: true)
         XCTAssertTrue(p.maySuggest)
         XCTAssertFalse(p.mayAutocorrect || p.mayLearn || p.maySend)
+        XCTAssertTrue(p.maySendOnTap, "the user tapped an AI action")
         XCTAssertFalse(privacy(secure: true, noAutocorrect: true).maySuggest, "a password stays blank")
     }
 }
