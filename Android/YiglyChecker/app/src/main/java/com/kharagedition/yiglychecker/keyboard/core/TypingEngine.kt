@@ -52,6 +52,9 @@ class TypingEngine(
      */
     var privacy: FieldPrivacy = FieldPrivacy.NORMAL
         set(value) {
+            // A field with other rules: an unfinished Wylie syllable belongs to the last field, and
+            // the next key would type it here (letters of a message inside a PIN).
+            if (value != field) dropUnfinishedWylie()
             field = value
             // Another field: a capital meant for the last one's empty start is not for this one (a
             // password, or an app that does not answer). `refresh` turns it on again where it belongs.
@@ -135,6 +138,9 @@ class TypingEngine(
         // Don't let auto-capitalization undo a Shift the user just turned off.
         refresh(autoCapitalize = action != KeyAction.Shift)
     }
+
+    /** Another field has the keyboard: the letters typed in the last one are not for this one. */
+    fun dropUnfinishedWylie() { wylieBuffer = "" }
 
     /**
      * The keyboard opens (or goes away): whatever page and Shift it was left on, it shows the
