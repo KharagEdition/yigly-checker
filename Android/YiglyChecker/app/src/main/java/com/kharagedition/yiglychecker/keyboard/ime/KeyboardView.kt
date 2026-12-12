@@ -49,6 +49,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
@@ -68,6 +69,8 @@ import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
@@ -97,7 +100,10 @@ import com.kharagedition.yiglychecker.keyboard.core.TypingEngine
 import com.kharagedition.yiglychecker.keyboard.layout.KeyRows
 import com.kharagedition.yiglychecker.keyboard.layout.KeySpec
 import com.kharagedition.yiglychecker.keyboard.layout.KeyStyle
+import com.kharagedition.yiglychecker.keyboard.layout.NumberPadLayout
 import com.kharagedition.yiglychecker.keyboard.layout.SplitLayout
+import com.kharagedition.yiglychecker.keyboard.layout.TibetanLayout
+import com.kharagedition.yiglychecker.keyboard.core.LongPressAlternates
 import com.kharagedition.yiglychecker.presentation.assistant.labelRes
 import com.kharagedition.yiglychecker.presentation.components.BetaBadge
 import com.kharagedition.yiglychecker.presentation.components.betaDescription
@@ -730,13 +736,28 @@ private fun KeyButton(key: KeySpec, model: KeyboardModel, rootCoordinates: Layou
         key.style == KeyStyle.FUNCTION -> if (pressed) colors.characterKey else colors.functionKey
         else -> if (pressed) colors.yigly.copy(alpha = 0.7f) else colors.yigly
     }
+    /** What TalkBack says: the globe drawn on the key to English and ༡༢༣ say nothing to an English voice. */
+    val spoken = when {
+        key.action == KeyAction.SwitchScript && title == TibetanLayout.SWITCH_LABEL -> "ABC"
+        key.action == KeyAction.ToggleDigits ->
+            stringResource(if (title == NumberPadLayout.TO_TIBETAN_LABEL) R.string.kb_digits_to_tibetan else R.string.kb_digits_to_ascii)
+        else -> title
+    }
     val press = model.press
+    /**
+     * The key as it is now, not as it was when the gesture block started: a key keeps its id when
+     * Shift or the digits change what it types, also while a finger is on it.
+     */
+    val currentKey by rememberUpdatedState(key)
 
     Box(
         modifier
             .padding(horizontal = spacing / 2, vertical = verticalInset)
             .pointerInput(key.id) {
+                pressed = false
                 awaitEachGesture {
+                    @Suppress("NAME_SHADOWING")
+                    val key = currentKey
                     val down = awaitFirstDown(requireUnconsumed = false)
                     down.consume()
                     pressed = true
@@ -787,15 +808,24 @@ private fun KeyButton(key: KeySpec, model: KeyboardModel, rootCoordinates: Layou
                         press.release(key.id)
                     } else {
                         val release = press.release(key.id)
+                        // Typing with two thumbs: Shift goes off when the first key is lifted, so the
+                        // second one types what its place means then, not the capital it showed.
                         if (release.wasShowingAlternates) {
-                            release.text?.let { model.chooseAlternate(key, it) }
+                            release.text?.let { model.chooseAlternate(currentKey, it) }
                         } else {
-                            model.tap(key)
+                            model.tap(currentKey)
                         }
                     }
                 }
             }
-            .semantics { contentDescription = title; role = Role.Button }
+            .semantics {
+                contentDescription = spoken
+                role = Role.Button
+                // TalkBack can't hold and slide, so the choices of the hold strip are actions.
+                customActions = model.alternates(key).map { alternate ->
+                    CustomAccessibilityAction(LongPressAlternates.label(alternate)) { model.chooseAlternate(key, alternate); true }
+                }
+            }
     ) {
         Box(
             Modifier

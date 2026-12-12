@@ -19,6 +19,9 @@ class FieldPrivacyTest {
         assertEquals(InputType.TYPE_TEXT_VARIATION_PASSWORD, FieldPrivacy.TYPE_TEXT_VARIATION_PASSWORD)
         assertEquals(InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD, FieldPrivacy.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD)
         assertEquals(InputType.TYPE_TEXT_VARIATION_WEB_PASSWORD, FieldPrivacy.TYPE_TEXT_VARIATION_WEB_PASSWORD)
+        assertEquals(InputType.TYPE_TEXT_VARIATION_URI, FieldPrivacy.TYPE_TEXT_VARIATION_URI)
+        assertEquals(InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS, FieldPrivacy.TYPE_TEXT_VARIATION_EMAIL_ADDRESS)
+        assertEquals(InputType.TYPE_TEXT_VARIATION_WEB_EMAIL_ADDRESS, FieldPrivacy.TYPE_TEXT_VARIATION_WEB_EMAIL_ADDRESS)
         assertEquals(InputType.TYPE_NUMBER_VARIATION_PASSWORD, FieldPrivacy.TYPE_NUMBER_VARIATION_PASSWORD)
         assertEquals(InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS, FieldPrivacy.TYPE_TEXT_FLAG_NO_SUGGESTIONS)
         assertEquals(EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING, FieldPrivacy.IME_FLAG_NO_PERSONALIZED_LEARNING)
@@ -33,7 +36,9 @@ class FieldPrivacyTest {
             InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_SHORT_MESSAGE
         )) {
             val p = FieldPrivacy.of(type, EditorInfo.IME_ACTION_SEND)
-            assertEquals(FieldPrivacy.NORMAL, p)
+            // Only the automatic capital is different in an email field.
+            val email = type and InputType.TYPE_MASK_VARIATION == InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS
+            assertEquals(FieldPrivacy.NORMAL.copy(isAddress = email), p)
             assertTrue(p.mayLearn && p.maySuggest && p.mayAutocorrect && p.maySend)
         }
     }

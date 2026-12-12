@@ -99,6 +99,11 @@ public final class TypingEngine {
             page = .letters
             shift = .off
             settings.set(script.rawValue, forKey: "script")
+        case .toggleWylie where wylie && page != .letters:
+            // "wylie" chosen on the numbers page while Wylie is on already: its letters, not the
+            // Tibetan ones.
+            page = .letters
+            shift = .off
         case .toggleWylie:
             commitWylie()
             wylie.toggle()
@@ -177,6 +182,12 @@ public final class TypingEngine {
     /// it): autocorrect it if that's on and the engine is sure, then learn it.
     private func commitTibetanSyllable(in doc: TextDocument, separator: String) {
         let before = doc.textBeforeCursor
+        if before.unicodeScalars.last == TibetanScript.halanta.unicodeScalars.first {
+            // ྄ is still there: a Sanskrit final (ཏ྄), or a stack left unfinished. The syllable rules
+            // know neither, so it stays exactly as typed, and is not learned.
+            doc.insertText(separator)
+            return
+        }
         let context = TypingContext.tibetan(textBeforeCursor: before)
         var committed = context.currentWord
         if autocorrectOn, !context.currentWord.isEmpty,
@@ -247,6 +258,8 @@ public final class TypingEngine {
         // After ྄ (the stack key) a consonant goes under the letter before it: ས྄ + ག = སྒ. With
         // nothing to stack under, ྄ stays as it was typed.
         if let base = TibetanScript.beforePendingStack(before), let stacked = Self.stacked(text) {
+            // Typing over a selection: the first delete only removes that.
+            if doc.hasSelection { doc.deleteBackward() }
             doc.insertText(removePendingStack(after: base, in: doc) + stacked)
             return
         }
@@ -265,9 +278,10 @@ public final class TypingEngine {
     }
 
     /// A consonant in the form it takes under another letter. Long-press alternates can be several
-    /// scalars (གྷ = ག + ྷ): the first one is stacked and the rest follow it. Nil for anything but
-    /// a consonant.
+    /// scalars (གྷ = ག + ྷ): the first one is stacked and the rest follow it. A subjoined letter
+    /// (the ྲ key) is in that form already. Nil for anything else.
     private static func stacked(_ text: String) -> String? {
+        if let first = text.unicodeScalars.first, TibetanScript.isSubjoined(first) { return text }
         guard let first = text.unicodeScalars.first, TibetanScript.isConsonant(first),
               let head = TibetanScript.subjoined(String(first)) else { return nil }
         return head + String(String.UnicodeScalarView(text.unicodeScalars.dropFirst()))
@@ -276,8 +290,9 @@ public final class TypingEngine {
     private func space() {
         guard let doc = document else { return }
         if script == .tibetan {
-            if !(wylie && page == .letters) {
-                // The Tibetan pages have a ་ key of their own: ␣ is a real space. It ends a syllable too.
+            if !wylie {
+                // The Tibetan letters have a ་ key of their own: ␣ is a real space. It ends a syllable
+                // too. With Wylie on there is no ་ key on any page, so there space still types it.
                 if TibetanScript.isAfterSyllable(doc.textBeforeCursor) {
                     commitTibetanSyllable(in: doc, separator: " ")
                 } else {
@@ -373,10 +388,11 @@ public final class TypingEngine {
     /// no longer there (the full stop was deleted, the cursor moved into a word). It only takes
     /// back a Shift it turned on itself, never the user's. When the app does not say what is before
     /// the cursor, nothing changes: "no answer" is not an empty field.
+    /// Never in a password, email or web address field.
     private func autoShift(_ doc: TextDocument, before: String) {
-        guard script == .english, page == .letters, shift != .locked,
+        guard script == .english, page == .letters, shift != .locked, privacy.mayCapitalize,
               switchOn(KeyboardSettings.Key.autoCapitalize) else { return }
-        if before.isEmpty && !doc.knowsTextBeforeCursor { return }
+        if before.isEmpty && !doc.isEmptyBeforeCursor { return }
         let last = before.trimmingCharacters(in: .whitespaces).last
         let sentenceStart = before.isEmpty || before.hasSuffix("\n")
             || (before.hasSuffix(" ") && (last.map { $0.isNewline || ".!?".contains($0) } ?? true))

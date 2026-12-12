@@ -115,4 +115,7 @@
     <string name="kb_cd_move_down">Move down</string>
     <string name="kb_cd_undo_ai">Undo the assistant’s change</string>
     <string name="kb_cd_voice">Voice typing</string>
+    <!-- TalkBack: the number pad's ༡༢༣ / 123 key -->
+    <string name="kb_digits_to_tibetan">Switch to Tibetan digits</string>
+    <string name="kb_digits_to_ascii">Switch to 1 2 3</string>
 </resources>

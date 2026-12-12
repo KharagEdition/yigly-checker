@@ -618,7 +618,8 @@ private struct KeyButton: View {
                             let alternates = model.alternates(for: key)
                             if showsPreview || !alternates.isEmpty {
                                 press.showPreview(keyID: key.id, label: title, keyFrame: frame,
-                                                  containerWidth: containerWidth, balloon: showsPreview)
+                                                  containerWidth: containerWidth, balloon: showsPreview,
+                                                  fingerX: value.location.x)
                             }
                             if !alternates.isEmpty {
                                 press.scheduleAlternates(keyID: key.id, alternates: alternates,
@@ -647,7 +648,8 @@ private struct KeyButton: View {
                     }
             )
             .accessibilityElement()
-            .accessibilityLabel(title)
+            // The globe drawing of the key to English says nothing to VoiceOver; 🌐 alone is iOS's next keyboard.
+            .accessibilityLabel(key.label == TibetanLayout.switchLabel && key.action == .switchScript ? "ABC" : title)
             .accessibilityAddTraits(.isKeyboardKey)
             .accessibilityActions {
                 // VoiceOver can't hold and slide, so the alternates are actions.

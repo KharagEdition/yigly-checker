@@ -44,7 +44,7 @@ object NumberPadLayout {
         val tibetan = pad.showsTibetanDigits(keyboardIsTibetan, tibetanDigitsChosen)
         val shown = if (tibetan) TIBETAN_DIGITS else ASCII_DIGITS
         val typed = if (pad.typesTibetanDigits(keyboardIsTibetan, tibetanDigitsChosen)) TIBETAN_DIGITS else ASCII_DIGITS
-        val digits = shown.mapIndexed { i, face -> KeySpec(face, KeyAction.Text(typed[i]), COLUMN, id = "pad:$face") }
+        val digits = shown.mapIndexed { i, face -> KeySpec(face, KeyAction.Text(typed[i]), COLUMN, id = "pad:$face:${typed[i]}") }
         val toggleKey =
             if (toggle) KeySpec(if (tibetan) TO_ASCII_LABEL else TO_TIBETAN_LABEL, KeyAction.ToggleDigits, COLUMN, KeyStyle.FUNCTION, id = "pad:digits")
             else spacer("bottomLeft")

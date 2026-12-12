@@ -33,9 +33,13 @@ final class KeyPressState: ObservableObject {
     /// Setting "Key preview": off hides the enlarged balloon (the long-press strip still opens).
     @Published var previewVisible = true
     private var longPress: DispatchWorkItem?
+    /// Where the finger is while no strip is open; the strip starts from there.
+    private var fingerX: CGFloat?
 
-    func showPreview(keyID: String, label: String, keyFrame: CGRect, containerWidth: CGFloat, balloon: Bool = true) {
+    func showPreview(keyID: String, label: String, keyFrame: CGRect, containerWidth: CGFloat, balloon: Bool = true,
+                     fingerX: CGFloat? = nil) {
         cancelLongPress()
+        self.fingerX = fingerX
         popup = Popup(keyID: keyID, keyFrame: keyFrame, containerWidth: containerWidth, label: label, balloon: balloon)
     }
 
@@ -69,10 +73,15 @@ final class KeyPressState: ObservableObject {
 
     /// Follows the finger while the strip is open.
     func track(keyID: String, location: CGPoint) {
-        guard var popup, popup.keyID == keyID, let strip = popup.strip else { return }
+        guard var popup, popup.keyID == keyID else { return }
+        guard let strip = popup.strip else {
+            fingerX = location.x
+            return
+        }
         let selected = strip.selection(atX: Double(location.x),
                                        belowKeyBottomBy: Double(location.y - popup.keyFrame.maxY),
-                                       cancelDistance: Double(popup.keyFrame.height))
+                                       cancelDistance: Double(popup.keyFrame.height),
+                                       startX: fingerX.map { Double($0) })
         guard selected != popup.selected else { return }
         popup.selected = selected
         self.popup = popup

@@ -12,7 +12,10 @@ final class FieldPrivacyTests: XCTestCase {
     func testOrdinaryFieldAllowsEverything() {
         for type in [nil, "emailAddress", "username", "name", "fullStreetAddress"] {
             let p = privacy(type: type)
-            XCTAssertEqual(p, .normal, "\(type ?? "nil")")
+            // Only the automatic capital is different in an email or username field.
+            let address = type == "emailAddress" || type == "username"
+            XCTAssertEqual(p, FieldPrivacy(isPassword: false, noLearning: false, noSuggestions: false, isAddress: address),
+                           "\(type ?? "nil")")
             XCTAssertTrue(p.mayLearn && p.maySuggest && p.maySend)
         }
     }
@@ -46,7 +49,8 @@ final class FieldPrivacyTests: XCTestCase {
             XCTAssertFalse(p.maySend || p.maySendOnTap)
             XCTAssertTrue(p.maySuggest)
         }
-        XCTAssertEqual(privacy(keyboard: 7), .normal, ".emailAddress keyboard is ordinary")
+        XCTAssertEqual(privacy(keyboard: 7), FieldPrivacy(isPassword: false, noLearning: false, noSuggestions: false, isAddress: true),
+                       ".emailAddress keyboard is ordinary but for the automatic capital")
     }
 
     func testAutocorrectionOffKeepsTheBarAndSendsOnlyOnATap() {
@@ -104,7 +108,7 @@ final class TypingEnginePrivacyTests: XCTestCase {
         XCTAssertEqual(engine.suggestions, [])
         XCTAssertEqual(english.suggestionCalls, 0, "the field's text is not even shown to the engine")
         engine.handle(.space)
-        XCTAssertEqual(doc.text, "Teh ", "no autocorrect")
+        XCTAssertEqual(doc.text, "teh ", "no autocorrect, and no automatic capital in a password")
 
         let (normal, normalDoc, _, _) = make(.english, privacy: .normal)
         for key in "teh" { normal.handle(.text(String(key))) }

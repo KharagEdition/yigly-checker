@@ -20,8 +20,13 @@ package com.kharagedition.yiglychecker.keyboard.core
 data class FieldPrivacy(
     val isPassword: Boolean,
     val noLearning: Boolean,
-    val noSuggestions: Boolean
+    val noSuggestions: Boolean,
+    /** An email or web address, where a capital first letter is wrong. */
+    val isAddress: Boolean = false
 ) {
+    /** Shift may go on by itself at the start of a sentence: a hidden capital makes a wrong password. */
+    val mayCapitalize: Boolean get() = !isPassword && !isAddress
+
     /** Words typed here may be remembered (learned words, the Tibetan personal lexicon). */
     val mayLearn: Boolean get() = !isPassword && !noLearning && !noSuggestions
 
@@ -68,6 +73,9 @@ data class FieldPrivacy(
         const val TYPE_TEXT_VARIATION_PASSWORD = 0x00000080
         const val TYPE_TEXT_VARIATION_VISIBLE_PASSWORD = 0x00000090
         const val TYPE_TEXT_VARIATION_WEB_PASSWORD = 0x000000e0
+        const val TYPE_TEXT_VARIATION_URI = 0x00000010
+        const val TYPE_TEXT_VARIATION_EMAIL_ADDRESS = 0x00000020
+        const val TYPE_TEXT_VARIATION_WEB_EMAIL_ADDRESS = 0x000000d0
         const val TYPE_NUMBER_VARIATION_PASSWORD = 0x00000010
         const val TYPE_TEXT_FLAG_NO_SUGGESTIONS = 0x00080000
         // android.view.inputmethod.EditorInfo
@@ -85,6 +93,9 @@ data class FieldPrivacy(
             }
         }
 
+        private val addressVariations =
+            setOf(TYPE_TEXT_VARIATION_URI, TYPE_TEXT_VARIATION_EMAIL_ADDRESS, TYPE_TEXT_VARIATION_WEB_EMAIL_ADDRESS)
+
         /** Digits-only fields: PINs, one-time codes, card and phone numbers. */
         fun isNumberType(inputType: Int): Boolean {
             val cls = inputType and TYPE_MASK_CLASS
@@ -96,7 +107,8 @@ data class FieldPrivacy(
             return FieldPrivacy(
                 isPassword = isPasswordType(inputType),
                 noLearning = (imeOptions and IME_FLAG_NO_PERSONALIZED_LEARNING) != 0 || isNumberType(inputType),
-                noSuggestions = textClass && (inputType and TYPE_TEXT_FLAG_NO_SUGGESTIONS) != 0
+                noSuggestions = textClass && (inputType and TYPE_TEXT_FLAG_NO_SUGGESTIONS) != 0,
+                isAddress = textClass && (inputType and TYPE_MASK_VARIATION) in addressVariations
             )
         }
     }

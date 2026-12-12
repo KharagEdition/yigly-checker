@@ -684,5 +684,7 @@ final class KeyboardModel: ObservableObject {
         if suggestions != engine.suggestions { suggestions = engine.suggestions }
         if wylieBuffer != engine.wylieBuffer { wylieBuffer = engine.wylieBuffer }
         sizingChanged()  // script, Wylie and page change the row count
+        // The held key is not on the page any more (its release will not come): no balloon left behind.
+        if let held = press.popup?.keyID, !rows.joined().contains(where: { $0.id == held }) { press.cancel() }
     }
 }
