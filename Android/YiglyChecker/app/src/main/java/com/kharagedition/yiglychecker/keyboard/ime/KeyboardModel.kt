@@ -9,6 +9,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import com.kharagedition.yiglychecker.keyboard.core.AiAction
 import com.kharagedition.yiglychecker.keyboard.core.AiBar
+import com.kharagedition.yiglychecker.keyboard.core.AlternatesHold
 import com.kharagedition.yiglychecker.keyboard.core.AlternatesStrip
 import com.kharagedition.yiglychecker.keyboard.core.FieldPrivacy
 import com.kharagedition.yiglychecker.keyboard.core.ClipboardHistory
@@ -510,12 +511,14 @@ class KeyPressState {
     private val handler = Handler(Looper.getMainLooper())
     private var longPress: Runnable? = null
 
-    /** Where the finger is while no strip is open; the strip starts from there. */
-    private var fingerX: Float? = null
+    /** Where the finger is, in keyboard coordinates, while no strip is open; the hold starts from there. */
+    private var fingerX = 0f
+    private var hold: AlternatesHold? = null
 
-    fun showPreview(keyID: String, label: String, keyFrame: Rect, containerWidth: Float, balloon: Boolean = true) {
+    fun showPreview(keyID: String, label: String, keyFrame: Rect, containerWidth: Float, balloon: Boolean = true, fingerX: Float = keyFrame.center.x) {
         cancelLongPress()
-        fingerX = null
+        this.fingerX = fingerX
+        hold = null
         popup = Popup(keyID, keyFrame, containerWidth, label, balloon = balloon)
     }
 
@@ -533,6 +536,7 @@ class KeyPressState {
             val strip = AlternatesStrip(alternates.size + if (base == null) 0 else 1, frame.left.toDouble(), frame.width.toDouble(),
                 (if (alternates.any { it.length > 2 && it[0] < '\u0F00' }) 64f * density else frame.width.coerceIn(30f * density, 48f * density)).toDouble(), current.containerWidth.toDouble(), 3.0 * density)
             val cells = if (base == null) alternates else alternates.toMutableList().apply { add(strip.initialIndex, base) }
+            hold = AlternatesHold(strip, fingerX.toDouble(), 9.0 * density)
             popup = current.copy(alternates = cells, alternateLabels = cells.map(LongPressAlternates::label),
                 strip = strip, selected = strip.initialIndex)
             opened()
@@ -548,9 +552,9 @@ class KeyPressState {
     fun track(keyID: String, location: Offset) {
         val current = popup ?: return
         if (current.keyID != keyID) return
-        val strip = current.strip ?: run { fingerX = location.x; return }
-        val selected = strip.selection(location.x.toDouble(), (location.y - current.keyFrame.bottom).toDouble(),
-            current.keyFrame.height.toDouble(), startX = (fingerX ?: location.x.also { fingerX = it }).toDouble())
+        val hold = hold ?: run { fingerX = location.x; return }
+        val selected = hold.selection(location.x.toDouble(), (location.y - current.keyFrame.bottom).toDouble(),
+            current.keyFrame.height.toDouble())
         if (selected != current.selected) popup = current.copy(selected = selected)
     }
 
