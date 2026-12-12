@@ -696,6 +696,18 @@
 /* Used in SettingsView.swift */
 "Key sound" = "མཐེབ་སྒྲ།";
 
+/* Number pad: what VoiceOver says for the 123 ⇄ ༡༢༣ key (NumberPadView.swift) */
+"Switch to Tibetan digits" = "བོད་ཀྱི་གྲངས་ཡིག་ལ་བརྗེ།";
+"Switch to 1 2 3" = "1 2 3 ལ་བརྗེ།";
+
+/* Key sound choices (KeySound.title) */
+"Soft click" = "སྒྲ་འཇམ་པོ།";
+"Typewriter" = "ཡིག་རྒྱག་འཕྲུལ་འཁོར།";
+"Pop" = "ལྦུ་བའི་སྒྲ།";
+
+/* Used in SettingsView.swift */
+"Tap a sound to hear it. Nothing plays while the iPhone is on silent." = "སྒྲ་ཞིག་ལ་མནན་ནས་ཉོན། iPhone སྒྲ་མེད་དུ་བཞག་དུས་སྒྲ་མི་གྲགས།";
+
 /* Used in SettingsView.swift */
 "Haptic feedback" = "རེག་འགུལ་ལན་འདེབས།";
 
@@ -712,7 +724,7 @@
 "Writing" = "ཡིག་རྩོམ།";
 
 /* Used in SettingsView.swift */
-"Wylie: type bkra shis to get བཀྲ་ཤིས. The keyboard also remembers the last script you used. Key sound and haptics need Allow Full Access; the sound also follows Keyboard Clicks in iOS Settings › Sounds & Haptics." = "Wylie: bkra shis འབྲིས་ན་ བཀྲ་ཤིས ཐོབ། མཐེབ་གཞོང་གིས་ཁྱེད་ཀྱིས་མཐའ་མར་བེད་སྤྱོད་པའི་ཡི་གཟུགས་ཀྱང་དྲན་པར་བྱེད། མཐེབ་སྒྲ་དང་རེག་འགུལ་ལ་ Allow Full Access དགོས། སྒྲ་ནི་ iOS Settings › Sounds & Haptics ནང་གི་ Keyboard Clicks ལྟར་ཡང་འགྲོ།";
+"Wylie: type bkra shis to get བཀྲ་ཤིས. The keyboard also remembers the last script you used. Key sound and haptics need Allow Full Access; the sound follows the ringer volume and is off while the iPhone is on silent." = "Wylie: bkra shis འབྲིས་ན་ བཀྲ་ཤིས ཐོབ། མཐེབ་གཞོང་གིས་ཁྱེད་ཀྱིས་མཐའ་མར་བེད་སྤྱོད་པའི་ཡི་གཟུགས་ཀྱང་དྲན་པར་བྱེད། མཐེབ་སྒྲ་དང་རེག་འགུལ་ལ་ Allow Full Access དགོས། སྒྲ་ནི་དྲིལ་སྒྲའི་སྒྲ་ཚད་ལྟར་འགྲོ་ཞིང་། iPhone སྒྲ་མེད་དུ་བཞག་དུས་མི་གྲགས།";
 
 /* Used in SettingsView.swift */
 "Number row" = "ཨང་གྲངས་ཕྲེང་།";
@@ -728,6 +740,21 @@
 
 /* Settings › Size: slider */
 "Height in landscape" = "འཕྲེད་ཕྱོགས་ཀྱི་མཐོ་ཚད།";
+
+/* Settings › Size › Landscape layout (SettingsView.swift; titles from LandscapeLayout.title) */
+"Landscape layout" = "འཕྲེད་ཕྱོགས་ཀྱི་བཀོད་པ།";
+"Full width" = "ཞེང་ཚད་ཆ་ཚང་།";
+"Split" = "གཉིས་སུ་བགོས་པ།";
+"Split with number pad" = "བགོས་པ་དང་གྲངས་ཀའི་མཐེབ་གཞོང་།";
+"How the keys sit when the iPhone is on its side. Portrait stays full width." = "iPhone འཕྲེད་དུ་བཟུང་དུས་མཐེབ་རྣམས་ཀྱི་བཀོད་སྟངས། ཀྲོང་ཕྱོགས་སུ་ཞེང་ཚད་ཆ་ཚང་དུ་གནས།";
+"Preview of the landscape layout" = "འཕྲེད་ཕྱོགས་ཀྱི་བཀོད་པའི་སྔོན་ལྟ།";
+
+/* Settings › Space between the halves (SplitGap), Vibration strength (KeyHaptic.title) */
+"Space between the halves" = "ཕྱེད་ཀ་གཉིས་ཀྱི་བར་གྱི་ས་སྟོང་།";
+"Vibration strength" = "འདར་འགུལ་གྱི་ཤུགས།";
+"Light" = "ཆུང་བ།";
+"Medium" = "འབྲིང་།";
+"Strong" = "ཆེ་བ།";
 
 /* Settings › Size: slider */
 "Key text size" = "མཐེབ་ཡིག་གི་ཆེ་ཆུང་།";
