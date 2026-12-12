@@ -51,6 +51,13 @@ class TypingEngine(
      * fields nothing is learned; in password and no-suggestion fields the bar and autocorrect are off.
      */
     var privacy: FieldPrivacy = FieldPrivacy.NORMAL
+        set(value) {
+            field = value
+            // Another field: a capital meant for the last one's empty start is not for this one (a
+            // password, or an app that does not answer). `refresh` turns it on again where it belongs.
+            if (shiftIsAuto && shift == Shift.ONCE) shift = Shift.OFF
+            shiftIsAuto = false
+        }
     /** Called for the 🌐 key. */
     var onNextKeyboard: (() -> Unit)? = null
 
