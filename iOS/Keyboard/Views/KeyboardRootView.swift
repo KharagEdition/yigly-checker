@@ -653,6 +653,14 @@ private struct KeyButton: View {
                         }
                     }
             )
+            // The key leaves the screen under the finger (another page, ✨, emoji or the clipboard opened
+            // with the other thumb): no finger-up comes, so a held ⌫ and the popup end here.
+            .onDisappear {
+                guard pressed else { return }
+                pressed = false
+                if isBackspace { model.stopRepeating() }
+                _ = press.release(keyID: key.id)
+            }
             .accessibilityElement()
             // The globe drawing of the key to English says nothing to VoiceOver; 🌐 alone is iOS's next keyboard.
             .accessibilityLabel(key.label == TibetanLayout.switchLabel && key.action == .switchScript ? "ABC" : title)
