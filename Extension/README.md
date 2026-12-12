@@ -3,7 +3,18 @@
 Chrome and Edge (Manifest V3), built with [WXT](https://wxt.dev) (MIT) and Preact (MIT).
 Plan and decisions: [`docs/extension/BROWSER-EXTENSION-PLAN.md`](../docs/extension/BROWSER-EXTENSION-PLAN.md).
 
-**Merging to `main` publishes nothing.** A store release is a manual step (plan §13).
+**Merging to `main` uploads a Chrome Web Store draft; it never submits for review.** When a release
+changes the extension, the **Release** workflow (`.github/workflows/_extension.yml`) builds the store zip,
+uploads it as the item's new draft, and attaches the zip to a draft GitHub Release `extension/v1.<n>.0`
+(for Edge Add-ons, or loading it unpacked). Review and publishing happen only in a manual run:
+Actions → Release → `extension` = `submit` (Google publishes it automatically once approved). The version
+is `1.<n>.0`, one above the store's published or submitted version and the `extension/v*` tags, set
+only in the CI checkout (`package.json` keeps its own version and is never bumped by hand). While a
+submission is still pending review, a push skips the upload with a warning. One-time setup:
+[`docs/engineering/STORE-RELEASE-SETUP.md` §D](../docs/engineering/STORE-RELEASE-SETUP.md#d-chrome-web-store).
+Before the first submit, check the real-site checklist (plan §13). Known gap: the website's
+`RELEASE_EXTENSION_IDS` (`Web/landing/src/lib/extension-signin.ts`) is empty, so a store-installed
+extension cannot sign in until its item ID is added there.
 
 ## Commands
 

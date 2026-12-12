@@ -1,0 +1,229 @@
+name: Release extension
+
+# Called by release.yml, never run on its own. Two modes:
+#   draft    builds the Chrome Web Store zip and uploads it as the item's new DRAFT: nothing is submitted
+#            for review. This is what every push to main that changes the extension does.
+#   submit   the same, then submits the draft for review (manual runs only). Google publishes it
+#            automatically once approved.
+# Version: 1.<n>.0, n = 1 + the highest of the store's published or submitted version and our
+# extension/v* tags. Set with `npm version --no-git-tag-version` in the CI checkout only (WXT reads
+# package.json, and npm needs semver); nothing is bumped by hand, and the bump is never committed.
+# While a submission is still pending review (or approved and staged), the store refuses uploads: a push
+# then skips with a warning and tags nothing (the next push retries), a manual run fails.
+# The first job checks the secret and variables: on a push a missing one skips with a warning, on a
+# manual run it fails. The zip goes to release.yml's github-extension job as a one-day run artifact,
+# which attaches it to the GitHub Release extension/v1.<n>.0 (for Edge Add-ons and sideloading).
+# The service-account key never shares a job with code from npm: the build job reads the store status
+# before `npm ci` runs, and the upload and submit run in their own job that installs nothing.
+# release.yml queues whole runs of this workflow (concurrency extension-deploy on its calling job), so
+# two releases never number the same version; the jobs here have no concurrency of their own (it would
+# wait on the caller's group forever).
+# One-time setup: docs/engineering/STORE-RELEASE-SETUP.md.
+on:
+  workflow_call:
+    inputs:
+      mode:
+        description: "draft or submit"
+        type: string
+        required: true
+    # Only the secrets this workflow reads (release.yml passes exactly these). Not required: a push
+    # without them skips with a warning; the check job fails a manual run.
+    secrets:
+      CWS_SERVICE_ACCOUNT_JSON:
+        required: false
+    outputs:
+      version_name:
+        description: "version uploaded to the Web Store (1.<n>.0); empty when the upload was skipped, which tags nothing"
+        value: ${{ jobs.publish.outputs.version }}
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Check extension setup
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      ready: ${{ steps.check.outputs.ready }}
+    steps:
+      - name: Checkout scripts
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          sparse-checkout: .github/scripts
+          persist-credentials: false
+      - name: Secrets and variables set?
+        id: check
+        env:
+          EVENT: ${{ github.event_name }}
+          CWS_SERVICE_ACCOUNT_JSON: ${{ secrets.CWS_SERVICE_ACCOUNT_JSON }}
+          CWS_PUBLISHER_ID: ${{ vars.CWS_PUBLISHER_ID }}
+          CWS_ITEM_ID: ${{ vars.CWS_ITEM_ID }}
+        run: bash .github/scripts/release-preflight.sh Extension secret:CWS_SERVICE_ACCOUNT_JSON var:CWS_PUBLISHER_ID var:CWS_ITEM_ID
+
+  build:
+    name: Build the store zip
+    needs: check
+    if: github.ref == 'refs/heads/main' && needs.check.outputs.ready == 'true' && (inputs.mode == 'draft' || inputs.mode == 'submit')
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    outputs:
+      version: ${{ steps.plan.outputs.version }}
+      skip: ${{ steps.plan.outputs.skip }}
+      state: ${{ steps.plan.outputs.state }}
+    defaults:
+      run:
+        working-directory: Extension
+    steps:
+      # "Re-run failed jobs" does not re-run the deploy guard: refuse to ship this commit if main has moved
+      # on (a newer push releases this area itself).
+      - name: Still the newest commit on main
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          head=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)
+          [ "$head" = "$GITHUB_SHA" ] || { echo "::error::main is at ${head:0:7} now; this run is for ${GITHUB_SHA:0:7} and would ship older code. Run Release again (or push) instead of re-running this run."; exit 1; }
+
+      - name: Checkout
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+
+      # The only use of the key in this job, before any npm code runs.
+      - name: Web Store status and version
+        id: plan
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT: ${{ github.event_name }}
+          CWS_SERVICE_ACCOUNT_JSON: ${{ secrets.CWS_SERVICE_ACCOUNT_JSON }}
+          CWS_PUBLISHER_ID: ${{ vars.CWS_PUBLISHER_ID }}
+          CWS_ITEM_ID: ${{ vars.CWS_ITEM_ID }}
+        run: |
+          set -euo pipefail
+          TAGS=$(gh api --paginate "repos/$GITHUB_REPOSITORY/git/matching-refs/tags/extension/v" --jq '.[].ref | ltrimstr("refs/tags/")')
+          export TAGS
+          node ../.github/scripts/webstore.mjs plan
+
+      - name: Setup Node
+        if: steps.plan.outputs.skip != 'true'
+        uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: Extension/package-lock.json
+
+      - name: Install dependencies
+        if: steps.plan.outputs.skip != 'true'
+        run: npm ci
+
+      # Store build: YIGLY_STORE_BUILD=1 leaves out the dev `key` (the store gives the item its own ID)
+      # and forces the production API and website.
+      - name: Build the store zip
+        if: steps.plan.outputs.skip != 'true'
+        id: zip
+        env:
+          VERSION: ${{ steps.plan.outputs.version }}
+        run: |
+          set -euo pipefail
+          npm version "$VERSION" --no-git-tag-version
+          rm -rf .output
+          YIGLY_STORE_BUILD=1 npm run zip
+          zips=(.output/*-chrome.zip)
+          [ "${#zips[@]}" = 1 ] && [ -f "${zips[0]}" ] || { echo "::error::Expected one Chrome zip in Extension/.output"; ls -l .output; exit 1; }
+          zip="$GITHUB_WORKSPACE/Extension/${zips[0]}"
+          unzip -p "$zip" manifest.json > "$RUNNER_TEMP/manifest.json"
+          jq -e --arg v "$VERSION" '.version == $v and .manifest_version == 3 and (has("key") | not)' "$RUNNER_TEMP/manifest.json" >/dev/null \
+            || { echo "::error::The zip's manifest is wrong: $(jq -c '{version, manifest_version, has_dev_key: has("key")}' "$RUNNER_TEMP/manifest.json")"; exit 1; }
+          echo "zip=$zip" >> "$GITHUB_OUTPUT"
+          echo "Store zip: $(basename "$zip"), $(du -h "$zip" | cut -f1), version $VERSION, no dev key"
+
+      # For the publish job, and for release.yml's github-extension job, which attaches it to the GitHub Release.
+      # One day is enough: on a public repository a run artifact can be downloaded by anyone signed in
+      # until it expires.
+      - name: Hand the zip on
+        if: steps.plan.outputs.skip != 'true'
+        uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5.0.0
+        with:
+          name: extension-zip
+          path: ${{ steps.zip.outputs.zip }}
+          if-no-files-found: error
+          retention-days: 1
+
+      - name: Summary
+        if: steps.plan.outputs.skip == 'true'
+        env:
+          STATE: ${{ steps.plan.outputs.state }}
+        run: |
+          {
+            echo "### ⏭️ Extension upload skipped"
+            echo "- A Web Store submission is still $STATE, so the store would refuse an upload. Nothing was uploaded or tagged; the next push to \`main\` retries."
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  publish:
+    name: Upload → Chrome Web Store
+    needs: build
+    if: github.ref == 'refs/heads/main' && needs.build.result == 'success' && needs.build.outputs.skip != 'true' && needs.build.outputs.version != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    outputs:
+      version: ${{ steps.done.outputs.version }}
+    steps:
+      # "Re-run failed jobs" does not re-run the deploy guard: refuse to ship this commit if main has moved
+      # on (a newer push releases this area itself).
+      - name: Still the newest commit on main
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          head=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)
+          [ "$head" = "$GITHUB_SHA" ] || { echo "::error::main is at ${head:0:7} now; this run is for ${GITHUB_SHA:0:7} and would ship older code. Run Release again (or push) instead of re-running this run."; exit 1; }
+
+      - name: Checkout scripts
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          sparse-checkout: .github/scripts
+          persist-credentials: false
+
+      - name: The zip from the build job
+        uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0 # v5.0.0
+        with:
+          name: extension-zip
+          path: ${{ runner.temp }}/extension
+
+      - name: Upload to the Web Store (draft)
+        env:
+          CWS_SERVICE_ACCOUNT_JSON: ${{ secrets.CWS_SERVICE_ACCOUNT_JSON }}
+          CWS_PUBLISHER_ID: ${{ vars.CWS_PUBLISHER_ID }}
+          CWS_ITEM_ID: ${{ vars.CWS_ITEM_ID }}
+          VERSION: ${{ needs.build.outputs.version }}
+        run: |
+          set -euo pipefail
+          zips=("$RUNNER_TEMP"/extension/*.zip)
+          [ "${#zips[@]}" = 1 ] && [ -f "${zips[0]}" ] || { echo "::error::Expected one zip from the build job"; exit 1; }
+          node .github/scripts/webstore.mjs upload --zip "${zips[0]}" --version "$VERSION"
+
+      # Only a manual run reaches Web Store review (release-areas.sh never gives a push this mode).
+      - name: Submit for review
+        if: inputs.mode == 'submit' && github.event_name == 'workflow_dispatch'
+        id: publish
+        env:
+          CWS_SERVICE_ACCOUNT_JSON: ${{ secrets.CWS_SERVICE_ACCOUNT_JSON }}
+          CWS_PUBLISHER_ID: ${{ vars.CWS_PUBLISHER_ID }}
+          CWS_ITEM_ID: ${{ vars.CWS_ITEM_ID }}
+        run: node .github/scripts/webstore.mjs publish
+
+      - name: Done
+        id: done
+        env:
+          VERSION: ${{ needs.build.outputs.version }}
+          MODE: ${{ inputs.mode }}
+          PUBLISH_STATE: ${{ steps.publish.outputs.state }}
+        run: |
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          {
+            if [ "$MODE" = submit ]; then echo "### ✅ Extension $VERSION submitted to Chrome Web Store review ($PUBLISH_STATE)"
+            else echo "### ✅ Extension $VERSION uploaded to the Chrome Web Store as a draft"; fi
+            echo "- Submit: published automatically once Google approves it. Draft: Web Store dashboard → the item → Package"
+            echo "- GitHub Release: \`extension/v$VERSION\` ($([ "$MODE" = submit ] && echo published || echo draft))"
+            echo "- Commit: \`$GITHUB_SHA\`"
+          } >> "$GITHUB_STEP_SUMMARY"
