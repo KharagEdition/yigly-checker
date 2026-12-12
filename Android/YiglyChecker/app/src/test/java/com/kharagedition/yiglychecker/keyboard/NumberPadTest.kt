@@ -492,4 +492,18 @@ class NumberPadTest {
         }
         assertEquals(gson.toJson(SharedFixtures.json("number-pad.json")), gson.toJson(now))
     }
+
+    /** The view keeps a key's press while its id stays the same, so one id may never type two things. */
+    @Test
+    fun keysWithTheSameIdTypeTheSame() {
+        val typed = HashMap<String, KeyAction>()
+        val pads = listOf(InputType.TYPE_CLASS_NUMBER, InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_VARIATION_PASSWORD,
+            InputType.TYPE_CLASS_PHONE, InputType.TYPE_CLASS_DATETIME).mapNotNull { NumberPad.of(it) }
+        assertEquals(4, pads.size)
+        for (pad in pads) for (tibetan in listOf(true, false)) for (chosen in listOf(true, false)) {
+            for (key in NumberPadLayout.rows(pad, tibetan, chosen, "return").flatten()) {
+                assertEquals(key.id, typed.getOrPut(key.id) { key.action }, key.action)
+            }
+        }
+    }
 }
