@@ -42,6 +42,7 @@ import androidx.compose.material.icons.filled.WorkspacePremium
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.collectAsState
@@ -742,13 +743,21 @@ private fun KeyButton(key: KeySpec, model: KeyboardModel, rootCoordinates: Layou
      */
     val currentKey by rememberUpdatedState(key)
 
+    // The key leaves the screen under the finger (another page, ✨, emoji or the clipboard opened with
+    // the other thumb): no finger-up comes, so a held ⌫ and the popup end here.
+    DisposableEffect(key.id) {
+        onDispose {
+            if (isBackspace) model.stopRepeating()
+            press.release(key.id)
+        }
+    }
+
     Box(
         modifier
             .padding(horizontal = spacing / 2, vertical = verticalInset)
             .pointerInput(key.id) {
                 pressed = false
                 awaitEachGesture {
-
                     val down = awaitFirstDown(requireUnconsumed = false)
                     // After the touch: this block has been waiting since the last one, maybe before Shift.
                     @Suppress("NAME_SHADOWING")
