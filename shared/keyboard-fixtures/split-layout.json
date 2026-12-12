@@ -1,9 +1,14 @@
 {
-  "_comment": "The landscape split keyboard. 'rule': how a row is cut. 'shares': each half's and the middle's share of the keyboard's width, and a numeric field's centred number pad's. 'pages': for every page of layout.json (same names; globe shown, return label 'return') the 'left' and 'right' rows after the cut, in layout.json's key format; a half-row's widths add up to 10 (it is stretched to fill its half, keys keeping their proportions; widths are rounded to six decimals); the wide bar is on both sides. 'noGlobe': Android's letter pages, which have no globe key. 'middlePad': the number pad between the halves for each keyboard language (keyboardTibetan) and digit choice (tibetanDigits; it starts as keyboardTibetan, the toggleDigits key flips it), three keys of width 10/3 per row; action 'none' with style 'spacer' is an empty slot.",
+  "_comment": "The landscape split keyboard. 'rule': how a row is cut. 'shares': gapPercent is the room between the halves the user chooses, in percent of the width (with the number pad never less than minWithNumberPad), each half gets half of the rest; centredNumberPad is a numeric field's pad's share. 'pages': for every page of layout.json (same names; globe shown, return label 'return') the 'left' and 'right' rows after the cut, in layout.json's key format; a half-row's widths add up to 10 (it is stretched to fill its half, keys keeping their proportions; widths are rounded to six decimals); the wide bar is on both sides. 'noGlobe': Android's letter pages, which have no globe key. 'middlePad': the number pad between the halves for each keyboard language (keyboardTibetan) and digit choice (tibetanDigits; it starts as keyboardTibetan, the toggleDigits key flips it), three keys of width 10/3 per row; action 'none' with style 'spacer' is an empty slot.",
   "rule": "A key goes left when its centre is at or before the middle of its row (a centre exactly on the middle goes left), right otherwise. The wide bar (a space or ་ key at least 2 units wide) is cut in two: each half keeps a bar of half its width. Then each half-row is stretched so its widths add up to 10.",
   "shares": {
-    "half": 0.36,
-    "middle": 0.28,
+    "gapPercent": {
+      "min": 4,
+      "max": 40,
+      "step": 2,
+      "default": 16,
+      "minWithNumberPad": 22
+    },
     "centredNumberPad": 0.5
   },
   "pages": {

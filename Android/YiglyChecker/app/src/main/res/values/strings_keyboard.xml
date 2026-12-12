@@ -55,6 +55,7 @@
     <string name="kb_landscape_split">Split</string>
     <string name="kb_landscape_split_numbers">Split + 123</string>
     <string name="kb_setting_landscape_layout_desc">When the phone is on its side: keys across the whole width, in two halves for your thumbs, or in two halves with a number pad between them. Upright stays as it is.</string>
+    <string name="kb_setting_split_gap">Space between the halves</string>
     <string name="kb_landscape_preview_cd">Picture of the keyboard in landscape with this layout</string>
     <string name="kb_setting_number_row">Number row</string>
     <string name="kb_setting_number_row_desc">Always show 1–0 (Tibetan ༡–༠) above the letters.</string>

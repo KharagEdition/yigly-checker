@@ -76,6 +76,7 @@ import com.kharagedition.yiglychecker.keyboard.core.KeyTextSize
 import com.kharagedition.yiglychecker.keyboard.core.TypingEngine
 import com.kharagedition.yiglychecker.keyboard.core.KeySoundKind
 import com.kharagedition.yiglychecker.keyboard.core.LandscapeLayout
+import com.kharagedition.yiglychecker.keyboard.core.SplitGap
 import com.kharagedition.yiglychecker.keyboard.layout.SplitLayout
 import com.kharagedition.yiglychecker.keyboard.core.KeySoundStyle
 import com.kharagedition.yiglychecker.keyboard.ime.KeyboardEngines
@@ -125,6 +126,7 @@ fun KeyboardSetupScreen(onBackClick: () -> Unit, onThemeClick: () -> Unit = {}) 
     var landscapeLayout by remember { mutableStateOf(settings.landscapeLayout) }
     var height by remember { mutableStateOf(settings.keyboardHeight) }
     var landscapeHeight by remember { mutableStateOf(settings.landscapeHeight) }
+    var splitGap by remember { mutableStateOf(settings.splitGap) }
     var keyText by remember { mutableStateOf(settings.keyTextSize) }
     var borderless by remember { mutableStateOf(settings.borderlessKeys) }
     var keyPreview by remember { mutableStateOf(settings.keyPreview) }
@@ -340,7 +342,11 @@ fun KeyboardSetupScreen(onBackClick: () -> Unit, onThemeClick: () -> Unit = {}) 
                             }
                         }
                     }
-                    LandscapePreview(landscapeLayout, colorTheme.tokens(MaterialTheme.colorScheme.background.luminance() < 0.5f))
+                    if (landscapeLayout.isSplit) {
+                        PercentSlider(stringResource(R.string.kb_setting_split_gap), splitGap, SplitGap.MIN, SplitGap.MAX, SplitGap.STEP,
+                            onChange = { splitGap = it }, onDone = { settings.splitGap = splitGap })
+                    }
+                    LandscapePreview(landscapeLayout, splitGap, colorTheme.tokens(MaterialTheme.colorScheme.background.luminance() < 0.5f))
                     Text(stringResource(R.string.kb_setting_landscape_layout_desc), style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 12.dp))
                     Divider()
@@ -446,7 +452,7 @@ private fun SizePreview(heightPercent: Int, textPercent: Int, borderless: Boolea
  * Blocks only (no letters), in the chosen colour theme's tokens.
  */
 @Composable
-private fun LandscapePreview(layout: LandscapeLayout, tokens: KeyboardTokens) {
+private fun LandscapePreview(layout: LandscapeLayout, splitGap: Int, tokens: KeyboardTokens) {
     val description = stringResource(R.string.kb_landscape_preview_cd)
     @Composable
     fun block(keys: List<Int>, modifier: Modifier) {
@@ -470,10 +476,12 @@ private fun LandscapePreview(layout: LandscapeLayout, tokens: KeyboardTokens) {
             block(listOf(10, 9, 9, 5), Modifier.weight(1f))
         } else {
             // The shares the keyboard itself uses.
-            block(listOf(5, 5, 5, 4), Modifier.weight(SplitLayout.HALF_SHARE))
-            if (layout == LandscapeLayout.SPLIT_NUMBERS) block(listOf(3, 3, 3, 3), Modifier.weight(SplitLayout.GAP_SHARE))
-            else Spacer(Modifier.weight(SplitLayout.GAP_SHARE))
-            block(listOf(5, 4, 4, 3), Modifier.weight(SplitLayout.HALF_SHARE))
+            val numbers = layout == LandscapeLayout.SPLIT_NUMBERS
+            val shares = SplitLayout.shares(splitGap, numbers)
+            block(listOf(5, 5, 5, 4), Modifier.weight(shares.half))
+            if (numbers) block(listOf(3, 3, 3, 3), Modifier.weight(shares.middle))
+            else Spacer(Modifier.weight(shares.middle))
+            block(listOf(5, 4, 4, 3), Modifier.weight(shares.half))
         }
     }
 }

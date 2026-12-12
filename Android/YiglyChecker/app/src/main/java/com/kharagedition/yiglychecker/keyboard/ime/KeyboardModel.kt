@@ -26,6 +26,7 @@ import com.kharagedition.yiglychecker.keyboard.core.TypingEngine
 import com.kharagedition.yiglychecker.keyboard.core.KeyboardSettings
 import com.kharagedition.yiglychecker.keyboard.layout.EnglishLayout
 import com.kharagedition.yiglychecker.keyboard.core.LandscapeLayout
+import com.kharagedition.yiglychecker.keyboard.core.SplitGap
 import com.kharagedition.yiglychecker.keyboard.layout.NumberPadLayout
 import com.kharagedition.yiglychecker.keyboard.layout.SplitKeyboard
 import com.kharagedition.yiglychecker.keyboard.layout.SplitLayout
@@ -129,6 +130,7 @@ class KeyboardModel(private val engine: TypingEngine, private val settings: Keyb
         aiButtons = s.aiButtons
         clipboardKeep = s.clipboardKeep
         landscapeLayout = s.landscapeLayout
+        splitGap = s.splitGap
         press.previewVisible = keyPreview
     }
 
@@ -162,6 +164,9 @@ class KeyboardModel(private val engine: TypingEngine, private val settings: Keyb
 
     /** Setting "Landscape layout": full width, split, or split with a number pad. Only used in landscape. */
     var landscapeLayout by mutableStateOf(LandscapeLayout.DEFAULT); private set
+
+    /** Setting "Space between the halves" of the split keyboard, in percent of the width. */
+    var splitGap by mutableStateOf(SplitGap.DEFAULT); private set
     /**
      * The middle number pad's digits, when the user changed them with its 123 ⇄ ༡༢༣ key; null = the
      * keyboard's own (Tibetan digits on a Tibetan keyboard). Forgotten when the script changes.
