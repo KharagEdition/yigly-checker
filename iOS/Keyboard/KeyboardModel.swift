@@ -280,6 +280,7 @@ final class KeyboardModel: ObservableObject {
         let type = host?.fieldKeyboardType
         let pad = NumberPad.kind(keyboardType: type)
         if numberPad != pad {
+            stopRepeating()
             numberPad = pad
             padDigitsToggled = false
             if pad != nil {
@@ -611,6 +612,8 @@ final class KeyboardModel: ObservableObject {
 
     /// The keyboard opens or goes away: back to the letters (`TypingEngine.reopen`).
     func reopen() {
+        // The field counts as new again, so one that asks for numbers opens on 123 and not on the letters.
+        lastKeyboardType = nil
         stopRepeating()
         press.cancel()
         engine.reopen()

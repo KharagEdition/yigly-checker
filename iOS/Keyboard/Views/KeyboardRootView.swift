@@ -473,6 +473,9 @@ private struct SplitKeysView: View {
                             KeyButton(key: rows[index][piece.index], model: model, press: model.press,
                                       containerWidth: containerWidth)
                                 .frame(width: width * CGFloat(piece.width), height: height)
+                                // The key, not its place in the row: one held while the page changes
+                                // must not type the new page's key.
+                                .id(rows[index][piece.index].id)
                         }
                     }
                 }
