@@ -182,8 +182,12 @@ struct SettingsView: View {
                     // Same choice as Android's Keyboard settings › Landscape layout.
                     LandscapeLayoutRow(choice: $landscapeLayout, gapPercent: splitGap)
                     if LandscapeLayout(raw: landscapeLayout) != .full {
-                        PercentSlider(title: "Space between the halves", value: $splitGap,
-                                      range: SplitGap.min...SplitGap.max, step: SplitGap.step)
+                        // With the number pad the middle is never narrower than the pad, so the slider
+                        // starts there; a smaller gap chosen for the plain split is kept.
+                        let first = LandscapeLayout(raw: landscapeLayout) == .splitWithPad ? SplitGap.minWithPad : SplitGap.min
+                        PercentSlider(title: "Space between the halves",
+                                      value: Binding(get: { max(splitGap, first) }, set: { splitGap = $0 }),
+                                      range: first...SplitGap.max, step: SplitGap.step)
                     }
                     PercentSlider(title: "Key text size", value: $keyTextSize,
                                   range: KeyTextSize.min...KeyTextSize.max, step: KeyTextSize.step)

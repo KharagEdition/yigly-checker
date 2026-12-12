@@ -224,6 +224,12 @@ final class SplitKeyboardTests: XCTestCase {
         XCTAssertEqual(SplitKeyboard.minPad * 100, gap["minWithNumberPad"]!.double!, accuracy: 1e-9)
     }
 
+    func testTheSlidersFirstStepWithThePadIsTheMiddlesWidth() {
+        for gap in [SplitGap.min, SplitGap.minWithPad] {
+            XCTAssertEqual(SplitKeyboard.columns(.splitWithPad, gapPercent: gap)!.gap, Double(SplitGap.minWithPad) / 100, accuracy: 1e-9)
+        }
+    }
+
     func testGapSettingIsKeptWithinItsRange() {
         let name = "SplitGap-" + String(describing: Self.self)
         let defaults = UserDefaults(suiteName: name)!

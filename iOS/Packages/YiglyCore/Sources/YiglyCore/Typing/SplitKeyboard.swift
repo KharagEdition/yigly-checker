@@ -44,6 +44,9 @@ public enum SplitGap {
     public static let step = 2
     public static let defaultPercent = 16
 
+    /// The slider's first step with the number pad in the middle: the pad and its margin need this much.
+    public static let minWithPad = 26
+
     public static func clamp(_ value: Int) -> Int { Swift.min(Swift.max(value, min), max) }
 }
 
