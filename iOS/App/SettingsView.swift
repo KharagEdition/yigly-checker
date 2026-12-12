@@ -27,6 +27,8 @@ struct SettingsView: View {
     @AppStorage(Key.wylie, store: KeyboardSettings.sharedDefaults) private var wylie = false
     @AppStorage(Key.autocorrect, store: KeyboardSettings.sharedDefaults) private var autocorrect = true
     @AppStorage(Key.keySound, store: KeyboardSettings.sharedDefaults) private var keySound = true
+    @AppStorage(Key.keySoundChoice, store: KeyboardSettings.sharedDefaults)
+    private var keySoundChoice = KeySound.default.rawValue
     @AppStorage(Key.haptics, store: KeyboardSettings.sharedDefaults) private var haptics = true
     @AppStorage(Key.saveHistory, store: KeyboardSettings.sharedDefaults) private var saveHistory = true
     @AppStorage(Key.numberRow, store: KeyboardSettings.sharedDefaults) private var numberRow = false
@@ -37,6 +39,11 @@ struct SettingsView: View {
     @AppStorage(Key.keyboardHeightLandscape, store: KeyboardSettings.sharedDefaults)
     private var landscapeHeight: Int?
     @AppStorage(Key.keyTextSize, store: KeyboardSettings.sharedDefaults) private var keyTextSize = KeyTextSize.defaultPercent
+    @AppStorage(Key.landscapeLayout, store: KeyboardSettings.sharedDefaults)
+    private var landscapeLayout = LandscapeLayout.default.rawValue
+    @AppStorage(Key.splitGap, store: KeyboardSettings.sharedDefaults) private var splitGap = SplitGap.defaultPercent
+    @AppStorage(Key.hapticStrength, store: KeyboardSettings.sharedDefaults)
+    private var hapticStrength = KeyHaptic.default.rawValue
     @AppStorage(Key.borderlessKeys, store: KeyboardSettings.sharedDefaults) private var borderlessKeys = false
     @AppStorage(Key.keyPreview, store: KeyboardSettings.sharedDefaults) private var keyPreview = true
     @AppStorage(Key.clipboardHistory, store: KeyboardSettings.sharedDefaults) private var clipboardHistory = true
@@ -82,7 +89,11 @@ struct SettingsView: View {
                         SettingLabel("Capitalise the first word", "English: start each sentence with a capital letter.")
                     }
                     Toggle("Key sound", isOn: $keySound)
+                    // Same three sounds as Android's Keyboard settings › Key sound.
+                    if keySound { KeySoundChoiceRow(choice: $keySoundChoice) }
                     Toggle("Haptic feedback", isOn: $haptics)
+                    // Same choice as Android's Keyboard settings › Vibration strength.
+                    if haptics { HapticStrengthRow(choice: $hapticStrength) }
                     Toggle(isOn: $checkWhileTyping) {
                         SettingLabel("Check while typing", "Yigly's Tibetan grammar rules read your text on this iPhone when you pause. New English sentences go to Yigly's grammar rules on our server (never every key). ✨ shows how many fixes they found.")
                     }
@@ -100,7 +111,7 @@ struct SettingsView: View {
                 } header: {
                     Text("Writing")
                 } footer: {
-                    Text("Wylie: type bkra shis to get བཀྲ་ཤིས. The keyboard also remembers the last script you used. Key sound and haptics need Allow Full Access; the sound also follows Keyboard Clicks in iOS Settings › Sounds & Haptics.")
+                    Text("Wylie: type bkra shis to get བཀྲ་ཤིས. The keyboard also remembers the last script you used. Key sound and haptics need Allow Full Access; the sound follows the ringer volume and is off while the iPhone is on silent.")
                 }
 
                 // Same rows as Android's Keyboard settings › Layout.
@@ -168,6 +179,16 @@ struct SettingsView: View {
                                   value: Binding(get: { landscapeHeight ?? keyboardHeight },
                                                  set: { landscapeHeight = $0 }),
                                   range: KeyboardHeight.min...KeyboardHeight.max, step: KeyboardHeight.step)
+                    // Same choice as Android's Keyboard settings › Landscape layout.
+                    LandscapeLayoutRow(choice: $landscapeLayout, gapPercent: splitGap)
+                    if LandscapeLayout(raw: landscapeLayout) != .full {
+                        // With the number pad the middle is never narrower than the pad, so the slider
+                        // starts there; a smaller gap chosen for the plain split is kept.
+                        let first = LandscapeLayout(raw: landscapeLayout) == .splitWithPad ? SplitGap.minWithPad : SplitGap.min
+                        PercentSlider(title: "Space between the halves",
+                                      value: Binding(get: { max(splitGap, first) }, set: { splitGap = $0 }),
+                                      range: first...SplitGap.max, step: SplitGap.step)
+                    }
                     PercentSlider(title: "Key text size", value: $keyTextSize,
                                   range: KeyTextSize.min...KeyTextSize.max, step: KeyTextSize.step)
                     Toggle(isOn: $borderlessKeys) {
@@ -269,6 +290,200 @@ private struct SettingLabel: View {
             Text(L(title))
             Text(L(detail)).font(.footnote).foregroundColor(.secondary)
         }
+    }
+}
+
+/// Settings › Key sound: the three sounds as chips (the chosen one filled with Ink). A tap chooses
+/// the sound and plays it, so tapping the chosen one plays it again. The same sound is used on the
+/// English and Tibetan keys; the keyboard reads the choice the next time it appears.
+private struct KeySoundChoiceRow: View {
+    @Binding var choice: String
+    @State private var player = KeySoundPlayer()
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            HStack(spacing: 6) {
+                ForEach(KeySound.allCases, id: \.self) { sound in
+                    let selected = KeySound(raw: choice) == sound
+                    Button {
+                        choice = sound.rawValue
+                        player.play(sound, .letter)
+                    } label: {
+                        Text(L(sound.title))
+                            // Tibetan one step larger than Latin.
+                            .font(AppLanguage.code == "bo" ? .system(size: 17) : .subheadline)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.8)
+                            .foregroundColor(selected ? Palette.paper : Palette.ink2)
+                            .padding(.horizontal, 12)
+                            .padding(.vertical, 5)
+                            .background(Capsule().fill(selected ? Palette.ink : Palette.panel))
+                            .overlay(Capsule().stroke(selected ? Palette.ink : Palette.line, lineWidth: 1))
+                            // 44 pt touch target around the capsule.
+                            .frame(minHeight: 44)
+                            .contentShape(Rectangle())
+                    }
+                    // Plain, so each chip in the list row takes its own tap.
+                    .buttonStyle(.plain)
+                    .accessibilityAddTraits(selected ? [.isButton, .isSelected] : .isButton)
+                }
+            }
+            Text(L("Tap a sound to hear it. Nothing plays while the iPhone is on silent."))
+                .font(.footnote)
+                .foregroundColor(.secondary)
+        }
+        .onDisappear { player.release() }
+    }
+}
+
+/// Settings › Vibration strength: light, medium or strong, under "Haptic feedback" while it is on. A
+/// tap chooses it and lets you feel it; the keyboard reads the choice the next time it appears.
+private struct HapticStrengthRow: View {
+    @Binding var choice: String
+
+    private func feel(_ strength: KeyHaptic) {
+        let style: UIImpactFeedbackGenerator.FeedbackStyle
+        switch strength {
+        case .light: style = .light
+        case .medium: style = .medium
+        case .strong: style = .heavy
+        }
+        UIImpactFeedbackGenerator(style: style).impactOccurred()
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(L("Vibration strength"))
+            HStack(spacing: 6) {
+                ForEach(KeyHaptic.allCases, id: \.self) { strength in
+                    let selected = KeyHaptic(raw: choice) == strength
+                    Button {
+                        choice = strength.rawValue
+                        feel(strength)
+                    } label: {
+                        Text(L(strength.title))
+                            // Tibetan one step larger than Latin.
+                            .font(AppLanguage.code == "bo" ? .system(size: 17) : .subheadline)
+                            .lineLimit(1)
+                            .foregroundColor(selected ? Palette.paper : Palette.ink2)
+                            .padding(.horizontal, 12)
+                            .padding(.vertical, 5)
+                            .background(Capsule().fill(selected ? Palette.ink : Palette.panel))
+                            .overlay(Capsule().stroke(selected ? Palette.ink : Palette.line, lineWidth: 1))
+                            // 44 pt touch target around the capsule.
+                            .frame(minHeight: 44)
+                            .contentShape(Rectangle())
+                    }
+                    // Plain, so each chip in the list row takes its own tap.
+                    .buttonStyle(.plain)
+                    .accessibilityAddTraits(selected ? [.isButton, .isSelected] : .isButton)
+                }
+            }
+        }
+    }
+}
+
+/// Settings › Size › Landscape layout: full width, split in two halves at the thumbs, or split
+/// with a number pad between them, as chips (the chosen one filled with Ink) under a small drawing
+/// of the chosen layout. Portrait is not affected; the keyboard reads the choice the next time it
+/// appears.
+private struct LandscapeLayoutRow: View {
+    @Binding var choice: String
+    let gapPercent: Int
+
+    private var chosen: LandscapeLayout { LandscapeLayout(raw: choice) }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(L("Landscape layout"))
+            LandscapeLayoutPreview(layout: chosen, gapPercent: gapPercent)
+            // One line where the three names fit, otherwise one under the other (Tibetan, small phones).
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 6) { chips }
+                VStack(alignment: .leading, spacing: 0) { chips }
+            }
+            Text(L("How the keys sit when the iPhone is on its side. Portrait stays full width."))
+                .font(.footnote)
+                .foregroundColor(.secondary)
+        }
+    }
+
+    @ViewBuilder private var chips: some View {
+        ForEach(LandscapeLayout.allCases, id: \.self) { layout in
+            let selected = layout == chosen
+            Button {
+                choice = layout.rawValue
+            } label: {
+                Text(L(layout.title))
+                    // Tibetan one step larger than Latin.
+                    .font(AppLanguage.code == "bo" ? .system(size: 17) : .subheadline)
+                    .lineLimit(1)
+                    .fixedSize()
+                    .foregroundColor(selected ? Palette.paper : Palette.ink2)
+                    .padding(.horizontal, 12)
+                    .padding(.vertical, 5)
+                    .background(Capsule().fill(selected ? Palette.ink : Palette.panel))
+                    .overlay(Capsule().stroke(selected ? Palette.ink : Palette.line, lineWidth: 1))
+                    // 44 pt touch target around the capsule.
+                    .frame(minHeight: 44)
+                    .contentShape(Rectangle())
+            }
+            // Plain, so each chip in the list row takes its own tap.
+            .buttonStyle(.plain)
+            .accessibilityAddTraits(selected ? [.isButton, .isSelected] : .isButton)
+        }
+    }
+}
+
+/// A landscape keyboard in small: one block of keys, two halves, or two halves and a pad, with the
+/// widths the keyboard uses (`SplitKeyboard.columns`).
+private struct LandscapeLayoutPreview: View {
+    let layout: LandscapeLayout
+    let gapPercent: Int
+
+    var body: some View {
+        GeometryReader { geo in
+            let width = geo.size.width - 12
+            HStack(spacing: 0) {
+                if let columns = SplitKeyboard.columns(layout, gapPercent: gapPercent) {
+                    MiniKeys(columns: 5).frame(width: width * CGFloat(columns.half))
+                    Group {
+                        if let pad = columns.pad {
+                            MiniKeys(columns: 3).frame(width: width * CGFloat(pad))
+                        } else {
+                            Color.clear
+                        }
+                    }
+                    .frame(width: width * CGFloat(columns.gap))
+                    MiniKeys(columns: 5).frame(width: width * CGFloat(columns.half))
+                } else {
+                    MiniKeys(columns: 10)
+                }
+            }
+            .padding(6)
+        }
+        .frame(height: 64)
+        .background(RoundedRectangle(cornerRadius: 8).fill(Color(.systemGray5)))
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(L("Preview of the landscape layout"))
+    }
+}
+
+/// Four rows of small blank keys.
+private struct MiniKeys: View {
+    let columns: Int
+
+    var body: some View {
+        VStack(spacing: 3) {
+            ForEach(0..<4, id: \.self) { _ in
+                HStack(spacing: 3) {
+                    ForEach(0..<columns, id: \.self) { _ in
+                        RoundedRectangle(cornerRadius: 2).fill(Color(.systemBackground))
+                    }
+                }
+            }
+        }
+        .padding(.horizontal, 2)
     }
 }
 

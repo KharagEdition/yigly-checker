@@ -12,8 +12,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardHost {
     private var hosting: UIHostingController<LocalizedKeyboardRoot>?
     private var heightConstraint: NSLayoutConstraint?
 
-    /// A `UIInputView` that adopts `UIInputViewAudioFeedback`, which
-    /// `UIDevice.playInputClick()` requires.
+    /// A `UIInputView`, so the keyboard keeps the system keyboard's background and height rules.
     override func loadView() {
         view = KeyboardInputView(frame: .zero, inputViewStyle: .keyboard)
     }
@@ -21,6 +20,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardHost {
     override func viewDidLoad() {
         super.viewDidLoad()
         model.host = self
+        model.isPhone = traitCollection.userInterfaceIdiom == .phone
         // Events go out only with Full Access and the account's analytics consent (copied
         // into the App Group by the app); otherwise they are dropped, never queued.
         #if DEBUG
@@ -109,6 +109,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardHost {
         model.showingEmoji = false
         model.showingClipboard = false  // clips don't stay on screen for the next field
         model.reopen()
+        model.numberPadHidden()  // the next number field opens on the default digits
         // The rules' last text in this field is final: sent now if signed in and online, else dropped.
         model.assistant.fieldLeft()
         model.assistant.panelClosed()
@@ -181,6 +182,9 @@ final class KeyboardViewController: UIInputViewController, KeyboardHost {
                                autocorrectionOff: proxy.autocorrectionType == .no)
     }
 
+    /// `.numberPad`, `.decimalPad` … as a raw value, for YiglyCore's `NumberPad`.
+    var fieldKeyboardType: Int? { textDocumentProxy.keyboardType?.rawValue }
+
     /// Passwords, one-time codes and card details (IOS-1).
     private static let secretContentTypes: Set<UITextContentType> = {
         var types: Set<UITextContentType> = [.password, .newPassword, .oneTimeCode, .creditCardNumber]
@@ -192,7 +196,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardHost {
         return types
     }()
 
-    func playKeyFeedback() { feedback.keyPressed() }
+    func playKeyFeedback(_ kind: KeySound.Kind) { feedback.keyPressed(kind) }
 
     func playHaptic() { feedback.haptic() }
 
@@ -342,31 +346,49 @@ struct LocalizedKeyboardRoot: View {
     }
 }
 
-/// The keyboard's root view. Adopting `UIInputViewAudioFeedback` is what lets
-/// `playInputClick()` make a sound; iOS still plays it only if the user has
-/// Keyboard Clicks on (Settings › Sounds & Haptics) and the keyboard has Full Access.
+/// The keyboard's root view. It still adopts `UIInputViewAudioFeedback` (what
+/// `UIDevice.playInputClick()` needs), but the keys no longer use that call: it is silent
+/// whenever Keyboard Clicks is off in iOS Settings › Sounds & Haptics, whatever the app's own
+/// Key sound switch says. `KeySoundPlayer` plays the chosen sound instead.
 final class KeyboardInputView: UIInputView, UIInputViewAudioFeedback {
     var enableInputClicksWhenVisible: Bool { true }
 }
 
-/// Key clicks and light haptics, following the app's switches (App Group
-/// `soundEnabled` / `hapticsEnabled`, default on). Without Full Access iOS
-/// blocks both, so nothing is attempted.
+/// Key sounds and haptics (light, medium or strong: `KeyHaptic`), following the app's switches (App Group
+/// `soundEnabled` / `hapticsEnabled`, default on) and the chosen sound (`keySoundChoice`:
+/// soft click, typewriter or pop; `KeySound` in YiglyCore). Without Full Access the App Group
+/// can't be read and iOS blocks haptics, so nothing is attempted.
 @MainActor
 final class KeyFeedbackPlayer {
     private var settings = KeyFeedbackSettings(sound: false, haptics: false)
-    private lazy var impact = UIImpactFeedbackGenerator(style: .light)
+    private var impact = UIImpactFeedbackGenerator(style: .medium)
+    private let sounds = KeySoundPlayer()
 
     func reload(hasFullAccess: Bool) {
         // Without Full Access the App Group can't be read; skip the lookup.
         let defaults = hasFullAccess ? UserDefaults(suiteName: AppConfig.appGroupID) : nil
         settings = KeyFeedbackSettings(defaults: defaults).effective(hasFullAccess: hasFullAccess)
-        if settings.haptics { impact.prepare() }
+        if settings.haptics {
+            // The strength the user chose may have changed since the keyboard last appeared.
+            impact = UIImpactFeedbackGenerator(style: Self.style(settings.strength))
+            impact.prepare()
+        }
+        // The chosen sound's three small files are registered before the first key; off or no
+        // Full Access gives them back.
+        if settings.sound { sounds.prepare(settings.choice) } else { sounds.release() }
     }
 
-    func keyPressed() {
-        if settings.sound { UIDevice.current.playInputClick() }
+    func keyPressed(_ kind: KeySound.Kind) {
+        if settings.source(for: kind) != nil { sounds.play(settings.choice, kind) }
         haptic()
+    }
+
+    private static func style(_ strength: KeyHaptic) -> UIImpactFeedbackGenerator.FeedbackStyle {
+        switch strength {
+        case .light: return .light
+        case .medium: return .medium
+        case .strong: return .heavy
+        }
     }
 
     func haptic() {
