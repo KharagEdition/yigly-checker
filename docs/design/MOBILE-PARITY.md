@@ -59,7 +59,7 @@ Legend:
 
 | Area | Android | iOS | Behaviour | Look | Action |
 |---|---|---|---|---|---|
-| Layouts: English QWERTY + 123 + #+=, Tibetan standard (Windows "Tibetan (PRC) – Updated", ◌ྐ stack key, Shift page), ༡༢༣ page, Wylie with live preview | ✅ | ✅ | ✅ `shared/keyboard-fixtures` (both suites pass) | ≈ key colours copy each platform's stock keyboard (on purpose) | — |
+| Layouts: English QWERTY + 123 + #+=, Tibetan standard (the Monlam keyboard's key positions since 2026-12-12: ྄ stack key, ་ bar, Shift page, ༡༢༣ and #+= pages, its long-press lists), Wylie with live preview | ✅ | ✅ | ✅ `shared/keyboard-fixtures` (both suites pass) | ≈ key colours copy each platform's stock keyboard (on purpose) | — |
 | Suggestions: English (LatinIME port), Tibetan n-gram + error model, verbatim in quotes | ✅ | ✅ (UITextChecker fallback) | ✅ Same fixtures | ✅ | — |
 | Long-press alternates | ✅ | ✅ | ✅ Same table | — | — |
 | Clipboard: keep time and limit from Settings (K3), pin, remove, clear | ✅ | ✅ | ✅ | ✅ | — |

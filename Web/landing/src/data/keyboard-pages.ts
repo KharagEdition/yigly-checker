@@ -96,7 +96,7 @@ export const INFO_PAGES: InfoPage[] = [
       {
         title: "Three ways to type",
         items: [
-          { title: "Tibetan layout", text: "A standard Tibetan layout based on the Tibetan keyboard in Windows, with a stack key for subjoined letters, a shift page and Tibetan digits (༡༢༣)." },
+          { title: "Tibetan layout", text: "A standard Tibetan layout with a stack key for subjoined letters, a shift page and Tibetan digits (༡༢༣)." },
           { title: "Wylie", text: "Type romanised Tibetan such as bkra shis. The Tibetan appears above the keys as you type and becomes བཀྲ་ཤིས when you press space." },
           { title: "English", text: "A full English keyboard with suggestions and autocorrect that learns the words you use." },
           { title: "One keyboard", text: "One key switches between Tibetan and English, and Wylie has its own key. You choose which one the keyboard opens with." },

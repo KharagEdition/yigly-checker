@@ -22,6 +22,9 @@ final class KeyPressState: ObservableObject {
         var strip: AlternatesStrip?
         /// nil once the finger has slid away below the key (release cancels).
         var selected: Int?
+        /// False for keys without the enlarged preview (the wide bar, the key to English): nothing
+        /// shows until the strip opens.
+        var balloon = true
 
         var isShowingAlternates: Bool { strip != nil }
     }
@@ -31,24 +34,30 @@ final class KeyPressState: ObservableObject {
     @Published var previewVisible = true
     private var longPress: DispatchWorkItem?
 
-    func showPreview(keyID: String, label: String, keyFrame: CGRect, containerWidth: CGFloat) {
+    func showPreview(keyID: String, label: String, keyFrame: CGRect, containerWidth: CGFloat, balloon: Bool = true) {
         cancelLongPress()
-        popup = Popup(keyID: keyID, keyFrame: keyFrame, containerWidth: containerWidth, label: label)
+        popup = Popup(keyID: keyID, keyFrame: keyFrame, containerWidth: containerWidth, label: label, balloon: balloon)
     }
 
-    /// Opens the strip after the hold delay, if `keyID` is still the key shown.
-    func scheduleAlternates(keyID: String, alternates: [String], after delay: TimeInterval = 0.4,
+    /// Opens the strip after the hold delay, if `keyID` is still the key shown. `base`, the key's own
+    /// character, takes the cell over the key: the one chosen if the finger does not move.
+    func scheduleAlternates(keyID: String, alternates: [String], base: String? = nil, after delay: TimeInterval = 0.4,
                             opened: @escaping () -> Void) {
         cancelLongPress()
         let work = DispatchWorkItem { [weak self] in
             guard let self, var popup = self.popup, popup.keyID == keyID else { return }
             let frame = popup.keyFrame
-            let strip = AlternatesStrip(count: alternates.count, keyMinX: Double(frame.minX),
+            // Words (ABC and wylie) need wider cells than letters.
+            let words = alternates.contains { $0.count > 2 && $0.unicodeScalars.allSatisfy(\.isASCII) }
+            let cell = words ? 64 : min(max(frame.width, 30), 48)
+            let strip = AlternatesStrip(count: alternates.count + (base == nil ? 0 : 1), keyMinX: Double(frame.minX),
                                         keyWidth: Double(frame.width),
-                                        preferredCellWidth: Double(max(frame.width, 30)),
+                                        preferredCellWidth: Double(cell),
                                         containerWidth: Double(popup.containerWidth))
-            popup.alternates = alternates
-            popup.alternateLabels = alternates.map(LongPressAlternates.label(for:))
+            var cells = alternates
+            if let base { cells.insert(base, at: strip.initialIndex) }
+            popup.alternates = cells
+            popup.alternateLabels = cells.map(LongPressAlternates.label(for:))
             popup.strip = strip
             popup.selected = strip.initialIndex
             self.popup = popup
@@ -97,7 +106,7 @@ struct KeyPopupOverlay: View {
     @ObservedObject var press: KeyPressState
 
     var body: some View {
-        if let popup = press.popup, popup.strip != nil || press.previewVisible {
+        if let popup = press.popup, popup.strip != nil || (press.previewVisible && popup.balloon) {
             let geometry = BalloonGeometry(popup: popup)
             ZStack(alignment: .topLeading) {
                 Group {
