@@ -14,9 +14,10 @@ import com.kharagedition.yiglychecker.keyboard.core.NumberPadKind
  * number    1 2 3 ⌫     pin   1 2 3 ⌫     phone  1 2 3 ⌫      date/time  1 2 3 ⌫
  *           4 5 6 -¹          4 5 6              4 5 6 + -               4 5 6 / -
  *           7 8 9             7 8 9              7 8 9 , ;               7 8 9 : .
- *          ³  0 .² ⏎            0   ⏎            * 0 # ⏎                ³  0   ⏎
+ *          ³  0 .² ⏎         ⁴  0   ⏎            * 0 # ⏎                ³  0   ⏎
  * ```
- * ¹ signed fields only · ² decimal fields only · ³ the 123 ⇄ ༡༢༣ key, Tibetan keyboard only.
+ * ¹ signed fields only · ² decimal fields only · ³ the 123 ⇄ ༡༢༣ key, Tibetan keyboard only ·
+ * ⁴ the same key on every keyboard; it changes what the keys show, the PIN is typed in 0–9.
  *
  * `shared/keyboard-fixtures/number-pad.json` is generated from these rows (NumberPadFixtureTest).
  */
@@ -35,13 +36,15 @@ object NumberPadLayout {
 
     /**
      * @param keyboardIsTibetan the keyboard's language is Tibetan (standard or Wylie)
-     * @param tibetanDigitsChosen the user switched the pad to ༡༢༣; ignored where the field does not
-     *   allow Tibetan digits (PIN, phone) or the keyboard is English
+     * @param tibetanDigitsChosen the user switched the pad to ༡༢༣; ignored in a phone field, and
+     *   outside PIN fields when the keyboard is English
      */
     fun rows(pad: NumberPad, keyboardIsTibetan: Boolean, tibetanDigitsChosen: Boolean, returnLabel: String): KeyRows {
         val toggle = pad.showsDigitToggle(keyboardIsTibetan)
-        val tibetan = pad.typesTibetanDigits(keyboardIsTibetan, tibetanDigitsChosen)
-        val digits = (if (tibetan) TIBETAN_DIGITS else ASCII_DIGITS).map { KeySpec(it, KeyAction.Text(it), COLUMN, id = "pad:$it") }
+        val tibetan = pad.showsTibetanDigits(keyboardIsTibetan, tibetanDigitsChosen)
+        val shown = if (tibetan) TIBETAN_DIGITS else ASCII_DIGITS
+        val typed = if (pad.typesTibetanDigits(keyboardIsTibetan, tibetanDigitsChosen)) TIBETAN_DIGITS else ASCII_DIGITS
+        val digits = shown.mapIndexed { i, face -> KeySpec(face, KeyAction.Text(typed[i]), COLUMN, id = "pad:$face") }
         val toggleKey =
             if (toggle) KeySpec(if (tibetan) TO_ASCII_LABEL else TO_TIBETAN_LABEL, KeyAction.ToggleDigits, COLUMN, KeyStyle.FUNCTION, id = "pad:digits")
             else spacer("bottomLeft")
@@ -60,7 +63,7 @@ object NumberPadLayout {
             NumberPadKind.PIN -> {
                 second = listOf(spacer("second"))
                 third = listOf(spacer("third"))
-                bottomLeft = spacer("bottomLeft")
+                bottomLeft = toggleKey
                 bottomRight = spacer("bottomRight")
             }
             NumberPadKind.PHONE -> {

@@ -62,8 +62,9 @@ cd Android/YiglyChecker && ./gradlew :app:testDebugUnitTest --tests "com.kharage
   additions: action `toggleDigits` (the 123 ⇄ ༡༢༣ key; its label names the digits it switches to)
   and action `none` with style `spacer` (an empty slot: nothing drawn, nothing pressed, it keeps
   the digits in their columns). The return label is `return`. The rule the cases encode: Tibetan
-  digits only on a Tibetan keyboard and only in number and date fields, where the pad opens on them
-  and the key switches to 123; PIN and phone fields always type ASCII digits and have no toggle. `androidInputTypes` is
+  digits are typed only on a Tibetan keyboard and only in number and date fields, where the pad opens
+  on them and the key switches to 123. A PIN field has the toggle on every keyboard and opens on 123;
+  ༡༢༣ changes its labels only, the keys still type 0–9. A phone field has no toggle. `androidInputTypes` is
   Android only (`EditorInfo.inputType` → field, `null` = the usual keyboard); iOS maps its own
   keyboard types to the same four kinds.
 - Expected English results come from the real dictionary; if the dictionary is rebuilt
