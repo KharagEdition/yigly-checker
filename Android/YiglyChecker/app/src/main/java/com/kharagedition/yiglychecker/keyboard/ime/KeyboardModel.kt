@@ -159,6 +159,9 @@ class KeyboardModel(private val engine: TypingEngine, private val settings: Keyb
             // The keys under a key preview, and a held ⌫, are being replaced.
             stopRepeating()
             press.cancel()
+            // The engine's privacy rule misses this one: an incognito text box and a number field
+            // have the same privacy, but a pad means it is another field.
+            engine.dropUnfinishedWylie()
             numberPad = pad
         }
         sync()
