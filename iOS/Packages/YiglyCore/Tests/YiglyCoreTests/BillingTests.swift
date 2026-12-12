@@ -76,14 +76,28 @@ final class BillingTests: XCTestCase {
         let intro = IntroOffer(mode: .payAsYouGo, displayPrice: "$0.99", price: 0.99,
                                period: BillingPeriod(amount: 1, unit: .month), periodCount: 3)
         let eligible = PlanOffers.build([product(PremiumProducts.monthly, 4.99, "$4.99", 1, .month, intro: intro, eligible: true)], locale: us)
+        // Pay as you go is billed every month at the intro price, not once (PlansView: "… a month for
+        // the first 3 months"). It used to read as one up-front payment.
         XCTAssertEqual(eligible[0].billingLine,
-                       .intro(price: "$0.99", duration: BillingPeriod(amount: 3, unit: .month), fullPrice: "$4.99", cycle: .monthly))
+                       .introEach(price: "$0.99", duration: BillingPeriod(amount: 3, unit: .month), fullPrice: "$4.99", cycle: .monthly))
 
         let notEligible = PlanOffers.build([product(PremiumProducts.monthly, 4.99, "$4.99", 1, .month, intro: intro, eligible: false)], locale: us)
         XCTAssertNil(notEligible[0].intro)
 
         let dearer = IntroOffer(mode: .payUpFront, displayPrice: "$9.99", price: 9.99, period: BillingPeriod(amount: 2, unit: .month), periodCount: 1)
         XCTAssertNil(PlanOffers.build([product(PremiumProducts.monthly, 4.99, "$4.99", 1, .month, intro: dearer, eligible: true)], locale: us)[0].intro)
+    }
+
+    func testPayUpFrontReadsAsOnePayment() {
+        let upFront = IntroOffer(mode: .payUpFront, displayPrice: "$1.99", price: 1.99, period: BillingPeriod(amount: 1, unit: .month), periodCount: 1)
+        let card = PlanOffers.build([product(PremiumProducts.monthly, 4.99, "$4.99", 1, .month, intro: upFront, eligible: true)], locale: us)[0]
+        XCTAssertEqual(card.billingLine, .intro(price: "$1.99", duration: BillingPeriod(amount: 1, unit: .month), fullPrice: "$4.99", cycle: .monthly))
+    }
+
+    func testPayAsYouGoOnlyPerThePlansOwnPeriod() {
+        // "$0.99 a year for the first 3 weeks" would be wrong: a weekly intro on a yearly plan is not shown.
+        let weekly = IntroOffer(mode: .payAsYouGo, displayPrice: "$0.99", price: 0.99, period: BillingPeriod(amount: 1, unit: .week), periodCount: 3)
+        XCTAssertNil(PlanOffers.build([product(PremiumProducts.yearly, 39.99, "$39.99", 1, .year, intro: weekly, eligible: true)], locale: us)[0].intro)
     }
 
     func testFreeTrialReadsAsTrial() {
