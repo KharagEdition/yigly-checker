@@ -153,7 +153,8 @@ class KeyboardModel(private val engine: TypingEngine, private val settings: Keyb
             padTibetanDigits = pad?.opensOnTibetanDigits(engine.script == TypingEngine.Script.TIBETAN) ?: false
         }
         if (pad != numberPad) {
-            // The keys under a key preview are being replaced.
+            // The keys under a key preview, and a held ⌫, are being replaced.
+            stopRepeating()
             press.cancel()
             numberPad = pad
         }
@@ -412,6 +413,7 @@ class KeyboardModel(private val engine: TypingEngine, private val settings: Keyb
 
     /** The keyboard opens or goes away: back to the letters ([TypingEngine.reopen]). */
     fun reopen() {
+        stopRepeating()
         press.cancel()
         engine.reopen()
         sync()
@@ -448,6 +450,8 @@ class KeyboardModel(private val engine: TypingEngine, private val settings: Keyb
     }
 
     private fun sync() {
+        // Another page has another ⌫: a held one gets no finger-up, and would delete on and on.
+        if (script != engine.script || wylie != engine.wylie || page != engine.page) stopRepeating()
         if (script != engine.script) {
             script = engine.script
             // The middle pad follows the new script's digits again.
