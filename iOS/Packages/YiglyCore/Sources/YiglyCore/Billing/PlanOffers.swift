@@ -98,7 +98,10 @@ public enum BillingCycle: Equatable, Sendable {
 /// length and auto-renewal shown before purchase; an intro price shows its length and the full price).
 public enum BillingLine: Equatable, Sendable {
     case full(price: String, cycle: BillingCycle)
+    /// Paid once, up front, for the whole intro time.
     case intro(price: String, duration: BillingPeriod, fullPrice: String, cycle: BillingCycle)
+    /// Pay as you go: `price` every billing period of the plan for `duration`.
+    case introEach(price: String, duration: BillingPeriod, fullPrice: String, cycle: BillingCycle)
     case trial(duration: BillingPeriod, fullPrice: String, cycle: BillingCycle)
 }
 
@@ -116,6 +119,9 @@ public struct PlanChoice: Equatable, Sendable {
     public var billingLine: BillingLine {
         guard let intro else { return .full(price: displayPrice, cycle: cycle) }
         if intro.isFree { return .trial(duration: intro.duration, fullPrice: displayPrice, cycle: cycle) }
+        if intro.mode == .payAsYouGo {
+            return .introEach(price: intro.displayPrice, duration: intro.duration, fullPrice: displayPrice, cycle: cycle)
+        }
         return .intro(price: intro.displayPrice, duration: intro.duration, fullPrice: displayPrice, cycle: cycle)
     }
 }
@@ -151,6 +157,8 @@ public enum PlanOffers {
     static func usableIntro(_ p: StoreProduct) -> IntroOffer? {
         guard p.introEligible, let intro = p.intro, intro.periodCount > 0, intro.period.amount > 0 else { return nil }
         if intro.mode == .freeTrial { return intro }
+        // Pay as you go reads "… a month for the first 3 months", the plan's own period: only then.
+        if intro.mode == .payAsYouGo, intro.period != p.period { return nil }
         return intro.price < p.price ? intro : nil
     }
 
