@@ -482,6 +482,7 @@ final class KeyboardModel: ObservableObject {
 
     /// The keyboard opens or goes away: back to the letters (`TypingEngine.reopen`).
     func reopen() {
+        stopRepeating()
         press.cancel()
         engine.reopen()
         sync()
@@ -542,6 +543,8 @@ final class KeyboardModel: ObservableObject {
     }
 
     private func sync() {
+        // Another page has another ⌫: a held one gets no finger-up, and would delete on and on.
+        if script != engine.script || wylie != engine.wylie || page != engine.page { stopRepeating() }
         typingChanged()
         undoChanged()
         hideVoiceHint()
