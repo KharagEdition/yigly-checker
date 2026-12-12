@@ -1,0 +1,32 @@
+# Yigly keyboard, Tibetan layout: switch from English, type the syllable བོད་ key by key and check
+# the field. The keys are found by their own labels (each key has a content description).
+appId: com.kharagedition.yiglychecker
+tags:
+  - keyboard
+  - smoke
+---
+- runFlow: ../shared/keyboard-open-field.yaml
+# From the English layout the བོད key opens the Tibetan one (already there on a fresh install).
+- runFlow:
+    when:
+      visible: "བོད"
+    commands:
+      - tapOn: "བོད"
+- extendedWaitUntil:
+    visible: "wylie"
+    timeout: 10000
+# The wylie key switches between the Tibetan letter layout and Wylie (Latin letters): a q key means Wylie.
+- runFlow:
+    when:
+      visible: "q"
+    commands:
+      - tapOn: "wylie"
+- extendedWaitUntil:
+    visible: "བ"
+    timeout: 10000
+- tapOn: "བ"
+- tapOn: "◌ོ"
+- tapOn: "ད"
+- tapOn: "་"
+- assertVisible: "བོད་"
+- takeScreenshot: keyboard-tibetan

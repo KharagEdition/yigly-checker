@@ -47,6 +47,7 @@ export function LanguagePicker({ value, disabled, onPick }: { value: string | nu
           </button>
         ))}
       </div>
+      <p class="muted small lang-count">{t("lang.countBeta", { n: LANGUAGES.length })}</p>
       <input
         class="lang-search"
         type="search"

@@ -1,0 +1,29 @@
+# New home page and navigation (PR #551): heading, both calls to action, the navigation bar, and
+# the Tools menu with the translator. The Keyboard link opens the keyboard page (PR #557).
+url: ${BASE_URL}
+tags:
+  - web
+  - smoke
+---
+- launchApp
+- extendedWaitUntil:
+    visible: "Tibetan grammar checker, translator and keyboard"
+    timeout: 30000
+- assertVisible: "Start Writing Free"
+- assertVisible: "Get the Android app"
+- assertVisible: "Tools"
+- assertVisible: "Keyboard"
+- assertVisible: "Apps"
+- assertVisible: "Pricing"
+- takeScreenshot: web-home-new
+# The Tools menu lists the tool pages and the translator.
+- tapOn: "Tools"
+- extendedWaitUntil:
+    visible: "Translator"
+    timeout: 15000
+- takeScreenshot: web-nav-tools-menu
+# The navigation's Keyboard link (next to the open menu, not under it) opens the keyboard page.
+- tapOn: "Keyboard"
+- extendedWaitUntil:
+    visible: "Three ways to type"
+    timeout: 30000

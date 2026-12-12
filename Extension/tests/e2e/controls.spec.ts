@@ -47,13 +47,22 @@ test("pause hides the pill and underlines at once and stops auto-check", async (
 test("the top frame tells the popup which site the tab is on", async ({ context, worker }) => {
   const page = await context.newPage();
   await page.goto(`${PAGES}/textarea.html`);
-  await page.waitForTimeout(300);
-  const info = await worker.evaluate(async (url) => {
-    const c = (globalThis as unknown as { chrome: typeof chrome }).chrome;
-    const [tab] = await c.tabs.query({ url });
-    return c.tabs.sendMessage(tab!.id!, { type: "yigly-site" }, { frameId: 0 });
-  }, `${PAGES}/textarea.html`);
-  expect(info).toEqual({ host: "127.0.0.1", blocked: null });
+  // The content script runs at document_idle and reads storage before it listens, so a message sent
+  // right after the page loads can find no receiver yet. Ask until the top frame's listener answers
+  // (that answer is the readiness signal); any other error fails the test at once.
+  const ask = () =>
+    worker.evaluate(async (url) => {
+      const c = (globalThis as unknown as { chrome: typeof chrome }).chrome;
+      const [tab] = await c.tabs.query({ url });
+      if (tab?.id === undefined) return null;
+      try {
+        return await c.tabs.sendMessage(tab.id, { type: "yigly-site" }, { frameId: 0 });
+      } catch (e) {
+        if (String(e).includes("Receiving end does not exist")) return null;
+        throw e;
+      }
+    }, `${PAGES}/textarea.html`);
+  await expect.poll(ask, { timeout: 10_000 }).toEqual({ host: "127.0.0.1", blocked: null });
 });
 
 test("popup: the switch saves settings (and Settings opens the options page)", async ({ context, worker, extensionId }) => {
@@ -121,6 +130,15 @@ test("a card with Tibetan loads the bundled Tibetan font (from the package, not 
   await expect
     .poll(() => panel(page).locator(".bo").first().evaluate((el) => getComputedStyle(el).fontFamily))
     .toMatch(/^"?f[0-9a-f]{16}"?,/);
+  // docs/design/TIBETAN-TYPOGRAPHY.md: the same px as the Latin text around it (scale 1.0, at least
+  // 14 px), line height 1.7 — not the old 1.35 em.
+  const style = await panel(page).locator(".bo").first().evaluate((el) => {
+    const s = getComputedStyle(el);
+    const parent = getComputedStyle(el.parentElement!);
+    return { size: parseFloat(s.fontSize), parent: parseFloat(parent.fontSize), line: parseFloat(s.lineHeight) / parseFloat(s.fontSize) };
+  });
+  expect(style.size).toBe(Math.max(style.parent, 14));
+  expect(style.line).toBeCloseTo(1.7, 2);
   expect(outside).toEqual([]);
 });
 

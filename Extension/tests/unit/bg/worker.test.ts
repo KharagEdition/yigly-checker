@@ -1,10 +1,11 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { fakeBrowser } from "wxt/testing/fake-browser";
-import { ApiClient, ENDPOINTS } from "../../../src/bg/api";
+import { ApiClient, ENDPOINTS, REQUEST_TIMEOUT_MS } from "../../../src/bg/api";
 import { MinuteLimiter, ResultCache } from "../../../src/bg/cache";
 import { tokens } from "../../../src/bg/tokens";
-import { AUTH_SIGNAL, allowanceFrom, MAX_CHECK_CHARS, MAX_TOOL_CHARS, TONES, allowedSender, cleanFeedback, parseAuthSignal, parseWorkerRequest } from "../../../src/bg/wire";
+import { AUTH_SIGNAL, allowanceFrom, MAX_CHECK_CHARS, MAX_TOOL_CHARS, TONES, allowedSender, cleanFeedback, IDEMPOTENCY_KEY, MAX_LANGUAGE_LENGTH, parseAuthSignal, parseWorkerRequest } from "../../../src/bg/wire";
 import { createWorker } from "../../../src/bg/worker";
+import { newIdempotencyKey } from "../../../src/core/retry";
 
 beforeEach(() => fakeBrowser.reset());
 
@@ -68,7 +69,7 @@ describe("worker", () => {
     // A cached answer keeps the request id of the check that made it (feedback points at it).
     expect(await worker.handle({ action: "check", text: "Hello wrld" })).toEqual(reply);
     expect(call).toHaveBeenCalledTimes(1);
-    expect(call).toHaveBeenCalledWith(ENDPOINTS.check, "POST", { text: "Hello wrld", language: "auto", allowRulesFallback: true }, "req-1");
+    expect(call).toHaveBeenCalledWith(ENDPOINTS.check, "POST", { text: "Hello wrld", language: "auto", allowRulesFallback: true }, "req-1", undefined, { key: expect.any(String), timeoutMs: 20_000 });
   });
 
   it("does not cache errors", async () => {
@@ -304,6 +305,15 @@ describe("cleanFeedback", () => {
       suggestions: [{ original: "a", replacement: "b", type: "grammar", status: "accepted" }],
     });
   });
+  it("sends a 21-character language name whole", () => {
+    // "chinese (traditional)" is 21 characters; a cap of 20 sent "chinese (traditiona".
+    const name = "chinese (traditional)";
+    const out = cleanFeedback({ feature: "translation", rating: "down", sourceLanguage: name, targetLanguage: name })!;
+    expect(out.sourceLanguage).toBe(name);
+    expect(out.targetLanguage).toBe(name);
+    expect(MAX_LANGUAGE_LENGTH).toBe(40); // the backend's MAX_LANGUAGE_LENGTH
+    expect(cleanFeedback({ feature: "translation", rating: "down", targetLanguage: "x".repeat(50) })!.targetLanguage).toBe("x".repeat(40));
+  });
   it("never leaves half a surrogate pair at a cut", () => {
     const text = "a".repeat(1999) + "\u{1F600}";
     expect((cleanFeedback({ feature: "grammar", comment: text })!.comment as string).length).toBe(1999);
@@ -315,14 +325,32 @@ describe("worker: Rewrite, Translate, feedback", () => {
     const { worker, call } = setup();
     call.mockResolvedValue({ ok: true, data: { variations: ["One.", "", 3, "Two."] } });
     expect(await worker.handle({ action: "rewrite", text: "Hello", tone: "formal", fresh: true })).toEqual({ ok: true, data: { versions: ["One.", "Two."], requestId: "req-1" } });
-    expect(call).toHaveBeenCalledWith(ENDPOINTS.rewrite, "POST", { text: "Hello", tone: "formal", language: "auto", variations: 3, fresh: true }, "req-1");
+    expect(call).toHaveBeenCalledWith(ENDPOINTS.rewrite, "POST", { text: "Hello", tone: "formal", language: "auto", variations: 3, fresh: true }, "req-1", undefined, { key: expect.any(String), timeoutMs: 20_000 });
   });
 
   it("translate sends auto as the source and returns one version", async () => {
     const { worker, call } = setup();
     call.mockResolvedValue({ ok: true, data: { translated: "བཀྲ་ཤིས་བདེ་ལེགས།" } });
     expect(await worker.handle({ action: "translate", text: "Hello", target: "bo" })).toEqual({ ok: true, data: { versions: ["བཀྲ་ཤིས་བདེ་ལེགས།"], requestId: "req-1" } });
-    expect(call).toHaveBeenCalledWith(ENDPOINTS.translate, "POST", { text: "Hello", sourceLang: "auto", targetLang: "bo" }, "req-1");
+    expect(call).toHaveBeenCalledWith(ENDPOINTS.translate, "POST", { text: "Hello", sourceLang: "auto", targetLang: "bo" }, "req-1", undefined, { key: expect.any(String), timeoutMs: 20_000 });
+  });
+
+  it("sends the content script's Idempotency-Key, and a longer text gets the usual time limit", async () => {
+    const { worker, call } = setup();
+    call.mockResolvedValue({ ok: true, data: { variations: ["One."] } });
+    const key = newIdempotencyKey();
+    const long = "Hello. ".repeat(100);
+    const req = parseWorkerRequest({ action: "rewrite", text: long, tone: "formal", key })!;
+    await worker.handle(req);
+    expect(call).toHaveBeenLastCalledWith(ENDPOINTS.rewrite, "POST", expect.anything(), "req-1", undefined, { key, timeoutMs: REQUEST_TIMEOUT_MS });
+    // Anything but a UUID v4 is left out (the worker makes its own key), never refused.
+    for (const bad of ["not-a-key", 42, key.toUpperCase(), `${key.slice(0, 14)}1${key.slice(15)}`]) {
+      const r = parseWorkerRequest({ action: "translate", text: "Hello", target: "bo", key: bad });
+      expect(r).toEqual({ action: "translate", text: "Hello", target: "bo" });
+    }
+    await worker.handle({ action: "translate", text: "Hello", target: "bo" });
+    const made = (call.mock.calls.at(-1)![5] as { key: string }).key;
+    expect(made).toMatch(IDEMPOTENCY_KEY);
   });
 
   it("an empty answer is an error, not an empty list", async () => {

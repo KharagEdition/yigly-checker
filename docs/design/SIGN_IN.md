@@ -43,7 +43,7 @@ By continuing you agree to the Terms of Service and Privacy Policy.
 | `auth/invalid-email` | "Check the email address." |
 | `auth/too-many-requests` | "Too many tries. Wait a moment and try again." |
 | `auth/network-request-failed` | "No connection. Check your internet and try again." |
-| `auth/user-disabled` | "This account is turned off. Contact support@yiglychecker.com." |
+| `auth/user-disabled` | "This account is turned off. Contact support@kharagedition.com." |
 | Google: no account on device (Android "No credentials available") | Open the system "add Google account" / Google sign-in flow instead of failing. If that's impossible, show: "Add a Google account to this phone, or sign in with email." |
 
 ## Same email, two ways

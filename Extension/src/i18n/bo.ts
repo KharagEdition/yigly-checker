@@ -37,6 +37,7 @@ export const bo: Partial<Record<MessageKey, string>> = {
   "card.close": "ཁ་རྒྱག",
   "card.acceptAll": "{n} ཚང་མ་དང་ལེན།", // web
   "card.undo": "ཕྱིར་ལྡོག",
+  "card.redo": "བསྐྱར་བཟོ།", // desktop
   "card.seePlans": "འཆར་གཞི་ལ་ལྟ།", // web
   "card.signInToCheck": "ཁྱེད་ཀྱི་ཡི་གེ་ཞིབ་བཤེར་བྱེད་པར་ Yigly ལ་ནང་འཛུལ་གནང་།",
   "card.signIn": "ནང་འཛུལ།", // web
@@ -84,8 +85,12 @@ export const bo: Partial<Record<MessageKey, string>> = {
   "tab.rewrite": "བསྐྱར་འབྲི།", // web
   "tab.translate": "ཡིག་སྒྱུར།", // web
   "tab.aria": "ཡི་གེ་ལ་ཅི་བྱེད།",
+  "beta": "ཚོད་ལྟའི་པར་གཞི།", // new 2026-12-11, needs native review
+  "beta.aria": "{name} ཚོད་ལྟའི་པར་གཞི།", // new 2026-12-11, needs native review
   "tools.rewriteIntro": "ཡི་གེ་ཧྲིལ་པོ་བཟོ་ལྟ་འོག་གི་གང་རུང་དུ་བསྐྱར་འབྲི།",
   "tools.translateIntro": "ཡི་གེ་ཧྲིལ་པོ་འོག་གི་སྐད་ཡིག་ཏུ་སྒྱུར།",
+  "tools.humanizeIntro": "AI ལྟ་བུའི་ཡི་གེ་མི་ཞིག་གིས་བྲིས་པ་ལྟར་བསྒྱུར། སྐད་ཚུགས།", // desktop
+  "tools.premium": "རང་བཞིན་དུ་བསྒྱུར་བ་ནི་མཐོ་རིམ་གྱི་ཆ་ཤས་ཡིན།", // new 2026-12-09, native review
   "tools.selectionOnly": "ཁྱེད་ཀྱིས་འདེམས་པའི་ཡི་གེ་ཁོ་ན་བེད་སྤྱོད་བྱེད།",
   "tools.translate": "ཡིག་སྒྱུར།", // web
   "tools.writing": "འབྲི་བཞིན་པ།", // web
@@ -111,9 +116,12 @@ export const bo: Partial<Record<MessageKey, string>> = {
   // Feedback form (fb.*, issue.*): left in English on purpose, as on the website, whose
   // feedback.ts says these wait for a native Tibetan translator and must not be machine-translated.
   // t() falls back to English for keys missing here. See PENDING_TRANSLATION in tests/unit/i18n.test.ts.
-  "error.network": "Yigly ལ་འབྲེལ་བ་བྱེད་མ་ཐུབ། དྲ་བ་ལ་བལྟ་ནས་ཡང་བསྐྱར་ཚོད་ལྟ་གནང་།",
+  "error.network": "ཡིག་ལེགས་ལ་འབྲེལ་བ་བྱེད་མ་ཐུབ། དྲ་རྒྱའི་འབྲེལ་མཐུད་ལ་ལྟ་རྟོག་བྱས་ནས་ཡང་བསྐྱར་ཚོད་ལྟ་གནང་།", // new 2026-12-10 (timeout Step 1), native review
+  "error.aiSlow": "AI ཡིས་ལན་འདེབས་བྱེད་པར་ཡུན་རིང་འགོར་སོང་། ཡང་བསྐྱར་ཚོད་ལྟ་གནང་།", // new 2026-12-10 (timeout Step 1), native review
   "error.rateLimited": "ཐེངས་གཅིག་ལ་ཞིབ་བཤེར་མང་དྲགས། ཅུང་ཙམ་སྒུག་ནས་ཡང་བསྐྱར་ཚོད་ལྟ་གནང་།",
   "error.other": "ནོར་འཁྲུལ་ཞིག་བྱུང་། ཡང་བསྐྱར་ཚོད་ལྟ་གནང་།", // web
+  "error.fairUsePause": "མི་བཟོས་རིག་ནུས་བེད་སྤྱོད་ཀྱི་ཚད་ལ་སླེབས་ཟིན། ཆུ་ཚོད་ {time} ནས་ཡང་བསྐྱར་བེད་སྤྱོད་ཐུབ།", // new 2026-12-09, native review
+  "error.fairUse": "མི་བཟོས་རིག་ནུས་བེད་སྤྱོད་ཀྱི་ཚད་ལ་སླེབས་ཟིན། རྗེས་སུ་ཡང་བསྐྱར་ཚོད་ལྟ་གནང་།", // new 2026-12-09, native review
 
   // popup
   "popup.signInBlurb": "ཁྱེད་ཀྱི་ Yigly ཐོ་ཁོངས་ཀྱིས་ནང་འཛུལ་གནང་། ཁ་པར་མཉེན་ཆས་དང་དྲ་ཚིགས་ཀྱི་ཐོ་ཁོངས་དེ་ཉིད་ཡིན།",
@@ -124,6 +132,7 @@ export const bo: Partial<Record<MessageKey, string>> = {
   "popup.wordsMonth": "ཟླ་བ་འདིར་ཚིག་ {used} བེད་སྤྱོད་བྱས།",
   "popup.wordsMonthOf": "ཟླ་བ་འདིར་ཚིག་ {limit} ནས་ {used} བེད་སྤྱོད་བྱས།",
   "popup.seePlans": "འཆར་གཞི་ལ་ལྟ།", // web
+  "popup.account": "རང་གི་ངོ་སྤྲོད།", // new 2026-12-09, native review
   "popup.allowanceLeftAnd": "དབྱིན་ཡིག་ཚིག་ {en} ཙམ་དང་བོད་ཡིག་ཚེག་བར་ {bo} ཙམ་ལྷག་ཡོད།",
   "popup.allowanceLeftOr": "དབྱིན་ཡིག་ཚིག་ {en} ཙམ་མམ་བོད་ཡིག་ཚེག་བར་ {bo} ཙམ་ལྷག་ཡོད།",
   "popup.signOut": "ཕྱིར་ཐོན།", // web
@@ -221,6 +230,7 @@ export const bo: Partial<Record<MessageKey, string>> = {
   "lang.suggested": "གྲོས་འཆར་གྱི་སྐད་ཡིག", // needs native review
   "lang.listAria": "སྐད་ཡིག་ཐམས་ཅད།", // needs native review
   "lang.none": "སྐད་ཡིག་མ་རྙེད།", // needs native review
+  "lang.countBeta": "སྐད་ཡིག་ {n} · ཚོད་ལྟའི་པར་གཞི།", // new 2026-12-11, needs native review
   "lang.dz": "རྫོང་ཁ", // web
 
   // welcome tab

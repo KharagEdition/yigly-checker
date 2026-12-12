@@ -11,8 +11,11 @@ import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -51,6 +54,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -63,7 +68,10 @@ import com.kharagedition.yiglychecker.R
 import com.kharagedition.yiglychecker.domain.model.Document
 import com.kharagedition.yiglychecker.domain.model.UserQuota
 import com.kharagedition.yiglychecker.domain.model.WordAllowance
+import com.kharagedition.yiglychecker.presentation.components.BetaBadge
 import com.kharagedition.yiglychecker.presentation.components.UsageBar
+import com.kharagedition.yiglychecker.presentation.components.betaDescription
+import com.kharagedition.yiglychecker.presentation.components.isBeta
 import com.kharagedition.yiglychecker.presentation.components.YiglyButton
 import com.kharagedition.yiglychecker.presentation.components.planLabel
 import com.kharagedition.yiglychecker.presentation.components.allowanceLeftText
@@ -77,7 +85,11 @@ import com.kharagedition.yiglychecker.ui.theme.extra
 import com.kharagedition.yiglychecker.ui.theme.hasTibetan
 import com.kharagedition.yiglychecker.keyboard.ime.isYiglyKeyboardEnabled
 import com.kharagedition.yiglychecker.presentation.screens.keyboard.KeyboardHomeCard
+import com.kharagedition.yiglychecker.presentation.components.AccessibilityConsentDialog
+import com.kharagedition.yiglychecker.presentation.components.PopupAccessCard
+import com.kharagedition.yiglychecker.presentation.components.PopupAccessTap
 import com.kharagedition.yiglychecker.utils.isAccessibilityServiceEnabled
+import com.kharagedition.yiglychecker.utils.openYiglyAccessibilitySettings
 
 /** Which tool a quick action opens in the editor. */
 enum class QuickTool(val argument: String) { CHECK("check"), TONE("tone"), TRANSLATE("translate"), HUMANIZE("humanize") }
@@ -124,6 +136,17 @@ fun HomeScreen(
     }
 
     var pendingDelete by remember { mutableStateOf<Document?>(null) }
+    // The pop-up card, tapped while the pop-up is off: Play's disclosure before the phone's settings.
+    var showPopupConsent by remember { mutableStateOf(false) }
+    if (showPopupConsent) {
+        AccessibilityConsentDialog(
+            onDismiss = { showPopupConsent = false },
+            onConfirm = {
+                showPopupConsent = false
+                openYiglyAccessibilitySettings(context)
+            }
+        )
+    }
 
     Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         LazyColumn(
@@ -156,6 +179,20 @@ fun HomeScreen(
             }
 
             item { Reveal(1) { KeyboardHomeCard(enabled = keyboardOn, onClick = onKeyboardClick) } }
+
+            item {
+                Reveal(1) {
+                    PopupAccessCard(
+                        enabled = accessibilityOn,
+                        onClick = {
+                            when (PopupAccessTap.whenPopupIs(accessibilityOn)) {
+                                PopupAccessTap.ASK_CONSENT -> showPopupConsent = true
+                                PopupAccessTap.OPEN_SETTINGS -> openYiglyAccessibilitySettings(context)
+                            }
+                        }
+                    )
+                }
+            }
 
             item {
                 Reveal(2) {
@@ -405,26 +442,29 @@ private fun FinishSetupCard(onClick: () -> Unit) {
 @Composable
 private fun QuickActions(extrasLocked: Boolean, onToolClick: (QuickTool) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            QuickTile(Icons.Filled.Check, stringResource(R.string.s_qa_check), Modifier.weight(1f)) { onToolClick(QuickTool.CHECK) }
-            QuickTile(Icons.Filled.Work, stringResource(R.string.s_qa_tone), Modifier.weight(1f), locked = extrasLocked) { onToolClick(QuickTool.TONE) }
+        Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            QuickTile(Icons.Filled.Check, stringResource(R.string.s_qa_check), Modifier.weight(1f).fillMaxHeight(), beta = QuickTool.CHECK.isBeta) { onToolClick(QuickTool.CHECK) }
+            QuickTile(Icons.Filled.Work, stringResource(R.string.s_qa_tone), Modifier.weight(1f).fillMaxHeight(), locked = extrasLocked, beta = QuickTool.TONE.isBeta) { onToolClick(QuickTool.TONE) }
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            QuickTile(Icons.Filled.Translate, stringResource(R.string.s_qa_translate), Modifier.weight(1f), locked = extrasLocked) { onToolClick(QuickTool.TRANSLATE) }
-            QuickTile(Icons.Filled.AutoAwesome, stringResource(R.string.s_qa_humanize), Modifier.weight(1f)) { onToolClick(QuickTool.HUMANIZE) }
+        Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            QuickTile(Icons.Filled.Translate, stringResource(R.string.s_qa_translate), Modifier.weight(1f).fillMaxHeight(), locked = extrasLocked, beta = QuickTool.TRANSLATE.isBeta) { onToolClick(QuickTool.TRANSLATE) }
+            QuickTile(Icons.Filled.AutoAwesome, stringResource(R.string.s_qa_humanize), Modifier.weight(1f).fillMaxHeight(), beta = QuickTool.HUMANIZE.isBeta) { onToolClick(QuickTool.HUMANIZE) }
         }
     }
 }
 
 /** [locked]: today's words for Rewrite/Translate/Write are used up; the tile still opens the upgrade notice. */
 @Composable
-private fun QuickTile(icon: ImageVector, label: String, modifier: Modifier, locked: Boolean = false, onClick: () -> Unit) {
+private fun QuickTile(icon: ImageVector, label: String, modifier: Modifier, locked: Boolean = false, beta: Boolean = false, onClick: () -> Unit) {
+    // "Translate, beta" for TalkBack; the pill itself is hidden from it.
+    val spoken = if (beta) betaDescription(label) else null
     Column(
         modifier = modifier
             .clip(RoundedCornerShape(16.dp))
             .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(16.dp))
             .background(MaterialTheme.extra.card)
             .clickable(onClick = onClick)
+            .then(if (spoken != null) Modifier.semantics { contentDescription = spoken } else Modifier)
             .padding(14.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
@@ -439,7 +479,15 @@ private fun QuickTile(icon: ImageVector, label: String, modifier: Modifier, lock
                 )
             }
         }
-        Text(label, style = MaterialTheme.typography.titleSmall)
+        // The pill sits after the name, or under it when the tile is too narrow for both (Tibetan).
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp),
+            itemVerticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(label, style = MaterialTheme.typography.titleSmall)
+            if (beta) BetaBadge(color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
     }
 }
 

@@ -15,7 +15,7 @@ import java.util.concurrent.TimeUnit
  * Why: the backend answers over HTTP/2, so OkHttp sends every request down one pooled connection. When
  * the phone changes network, a NAT forgets the connection or Doze cuts it while idle, that connection
  * is dead but nothing tells OkHttp. Without pings the next request is written into it and the user
- * waits the whole read timeout (30 s, "Yigly took too long to answer"). With pings OkHttp notices a
+ * waits the whole read timeout (30 s; the app then said "Yigly took too long to answer"). With pings OkHttp notices a
  * missing pong within about two intervals, fails that connection and the next call opens a fresh one.
  */
 object HttpClients {

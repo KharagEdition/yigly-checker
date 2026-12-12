@@ -1,6 +1,22 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+  Everything the service asks Android for. GrammarAccessibilityService.onServiceConnected sets the
+  same events and flags, so this file is the whole list (AccessibilityServiceConfigTest).
+  - Events: focus and text changes of the field being typed in; window changes, to see the keyboard
+    open and close and which app is in front.
+  - canRetrieveWindowContent: read the focused text field (never password, number or secret fields,
+    never blocked apps: FieldPolicy, ScreenPolicy).
+  - flagRetrieveInteractiveWindows: find the keyboard window, to place the pill above it.
+  - flagReportViewIds: refuse fields whose id names a secret (otp, cvv, pin).
+  Not asked for, and must stay so: gestures (canPerformGestures), key events
+  (canRequestFilterKeyEvents), screenshots (canTakeScreenshot), touch exploration, fingerprint
+  gestures. The only actions performed are "set text" and "set cursor" on the field the user asked
+  Yigly to fix.
+  isAccessibilityTool stays false: Play allows true only for apps whose main purpose is helping
+  people with disabilities (support.google.com/googleplay/android-developer/answer/10964491).
+-->
 <accessibility-service xmlns:android="http://schemas.android.com/apk/res/android"
-    android:accessibilityEventTypes="typeViewFocused|typeWindowStateChanged|typeWindowsChanged"
+    android:accessibilityEventTypes="typeViewFocused|typeViewTextChanged|typeWindowStateChanged|typeWindowsChanged"
     android:accessibilityFeedbackType="feedbackGeneric"
     android:accessibilityFlags="flagReportViewIds|flagRetrieveInteractiveWindows"
     android:canRetrieveWindowContent="true"

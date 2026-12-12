@@ -1,8 +1,9 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { fakeBrowser } from "wxt/testing/fake-browser";
-import { ApiClient, ENDPOINTS, REQUEST_TIMEOUT_MS, errorFromResponse, type FetchLike } from "../../../src/bg/api";
+import { ApiClient, ENDPOINTS, REQUEST_TIMEOUT_MS, SHORT_TEXT_CHARS, attemptTimeoutMs, errorFromResponse, type FetchLike } from "../../../src/bg/api";
 import { tokens } from "../../../src/bg/tokens";
 import { AUTH_SIGNAL } from "../../../src/bg/wire";
+import { newIdempotencyKey } from "../../../src/core/retry";
 
 const BASE = "https://api.test.invalid";
 
@@ -179,6 +180,22 @@ describe("errorFromResponse", () => {
     expect(errorFromResponse(429, { error: { code: "WORD_LIMIT_REACHED", message: "Daily limit." } }).kind).toBe("plan_limit");
   });
 
+  it("tells Premium's fair-use pause apart from a plan limit, with a checked resetAt", () => {
+    const at = "2026-12-09T18:40:00.000Z";
+    expect(errorFromResponse(429, { error: { code: "WORD_LIMIT_REACHED", message: "Fair use.", details: { scope: "fair-use", resetAt: at } } })).toEqual({
+      kind: "fair_use",
+      code: "WORD_LIMIT_REACHED",
+      message: "Fair use.",
+      resetAt: at,
+    });
+    expect(errorFromResponse(429, { error: { code: "WORD_LIMIT_REACHED", details: { scope: "fair-use", resetAt: "soon" } } }).resetAt).toBeUndefined();
+    expect(errorFromResponse(429, { error: { code: "WORD_LIMIT_REACHED", details: { scope: "fair-use", resetAt: 5 } } }).resetAt).toBeUndefined();
+    // The other scopes (Free's extras, words, the new plans' allowance) stay plan limits.
+    for (const scope of ["extras", "words", "allowance"]) {
+      expect(errorFromResponse(429, { error: { code: "WORD_LIMIT_REACHED", details: { scope } } }).kind).toBe("plan_limit");
+    }
+  });
+
   it("tells a rate limit apart from the plan limit", () => {
     expect(errorFromResponse(429, { error: { code: "USER_RATE_LIMIT_EXCEEDED" } }).kind).toBe("rate_limited");
   });
@@ -221,5 +238,43 @@ describe("timeouts", () => {
     expect(sent).toEqual(["req-123", "req-123"]);
     const refresh = calls.find((c) => c.path === ENDPOINTS.refresh)!;
     expect((refresh.init.headers as Record<string, string>)["X-Request-ID"]).toBeUndefined();
+  });
+});
+
+describe("AI actions (timeout plan Step 1)", () => {
+  const KEY = newIdempotencyKey();
+
+  it("send the Idempotency-Key; other calls send none", async () => {
+    await tokens.signIn("A", "R", { uid: "u", email: "e", name: "n" });
+    const { fn, calls } = fakeFetch({
+      [ENDPOINTS.check]: [() => json(200, { success: true, data: { corrections: [] } })],
+      [ENDPOINTS.quota]: [() => json(200, { success: true, data: { quota: {} } })],
+    });
+    const api = new ApiClient(BASE, tokens, fn);
+    await api.call(ENDPOINTS.check, "POST", { text: "hi" }, "req-1", undefined, { key: KEY, timeoutMs: 20_000 });
+    await api.call(ENDPOINTS.quota, "GET");
+    const header = (i: number) => (calls[i]!.init.headers as Record<string, string>)["Idempotency-Key"];
+    expect(header(0)).toBe(KEY);
+    expect(header(1)).toBeUndefined();
+  });
+
+  it("a short text gets 20 s a try, a longer one the usual limit", () => {
+    expect(attemptTimeoutMs("Hello wrld")).toBe(20_000);
+    expect(attemptTimeoutMs("a".repeat(SHORT_TEXT_CHARS))).toBe(20_000);
+    expect(attemptTimeoutMs("a".repeat(SHORT_TEXT_CHARS + 1))).toBe(REQUEST_TIMEOUT_MS);
+  });
+
+  it("the try's own time limit aborts it (no connection kind)", async () => {
+    await tokens.signIn("A", "R", { uid: "u", email: "e", name: "n" });
+    const fn: FetchLike = (_input, init) =>
+      new Promise((_resolve, reject) => init.signal?.addEventListener("abort", () => reject(new DOMException("aborted", "AbortError"))));
+    const api = new ApiClient(BASE, tokens, fn);
+    const started = Date.now();
+    expect(await api.call(ENDPOINTS.check, "POST", {}, "r", undefined, { key: KEY, timeoutMs: 30 })).toEqual({ ok: false, error: { kind: "network" } });
+    expect(Date.now() - started).toBeLessThan(5_000);
+  });
+
+  it("a server error keeps its status (a gateway's 502/503/504 counts as the AI being slow)", () => {
+    expect(errorFromResponse(503, null)).toEqual({ kind: "server", code: undefined, message: undefined, status: 503 });
   });
 });

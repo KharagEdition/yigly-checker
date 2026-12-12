@@ -88,6 +88,9 @@ describe('runAggregates', () => {
         { kind: 'account', subject: 'u2', requests: 3, max_per_minute: 1, max_chars_per_second: null, accounts: null, is_datacenter: false, same_text_accounts: null, api_without_app: false, signups_max_hour: null, ip_country: null, asn_org: null, last_seen: null },
       ];
     }
+    if (query.includes('free_try_limit_hit')) {
+      return [{ day: { value: '2026-11-26' }, channel: 'search', source: 'google.com', medium: null, campaign: null, landing: '/tools/grammar', signed_in: false, used_free_try: true, hit_free_try_limit: false, started_signup: false, chose_sign_in: false, sessions: 3 }];
+    }
     return [];
   }
 
@@ -98,14 +101,16 @@ describe('runAggregates', () => {
     expect(result.results.map((r) => r.name)).toEqual(AGGREGATES.map((d) => d.name));
 
     const destinations = calls.query.filter((q) => q.destination).map((q) => q.destination!.table);
-    expect(destinations.sort()).toEqual(['agg_errors', 'agg_funnel', 'agg_retention', 'agg_rules_vs_ai', 'agg_usage', 'agg_who_where']);
+    expect(destinations.sort()).toEqual(['agg_after_slow', 'agg_errors', 'agg_funnel', 'agg_retention', 'agg_rules_vs_ai', 'agg_speed', 'agg_usage', 'agg_who_where']);
     for (const q of calls.query) {
       expect(q.params.now).toEqual(NOW);
       expect(q.maximumBytesBilled).toBe('5000000000');
     }
 
     const loads = Object.fromEntries(calls.load.map((l) => [`${(l.target as { dataset: string }).dataset}.${(l.target as { table: string }).table}`, l.content]));
-    expect(Object.keys(loads).sort()).toEqual(['analytics.agg_attention', 'analytics.agg_health', 'analytics.agg_kpis_daily', 'safety.agg_risk']);
+    expect(Object.keys(loads).sort()).toEqual(['analytics.agg_attention', 'analytics.agg_health', 'analytics.agg_kpis_daily', 'analytics.agg_visit_sources', 'safety.agg_risk']);
+    const visits = JSON.parse(loads['analytics.agg_visit_sources'].trim());
+    expect(visits).toMatchObject({ day: '2026-11-26', channel: 'search', source: 'google.com', landing: '/tools/grammar', sessions: 3, free_try: 3, sql_version: 'visit_sources@1' });
     const health = JSON.parse(loads['analytics.agg_health'].trim());
     expect(health).toMatchObject({ uid: 'u1', score: 55, band: 'at_risk', plan: 'free', platform: 'web', country: 'IN', sql_version: 'health@1', computed_at: NOW.toISOString() });
     expect(JSON.parse(health.deductions).map((r: { code: string }) => r.code)).toEqual(['checks_down', 'inactive_days']);

@@ -2,6 +2,10 @@
 
 // ============================================
 // FeatureShowcase - The four core features, each with a small product preview
+//
+// `show` picks the cards: "check" is the proofreading card (grammar and spelling, never labelled
+// Beta), "ai" is the AI tools (rewrite, tone, humanizer: Beta). The home page shows each group in
+// its own section, so the proofreading card never sits under the AI section's Beta heading.
 // ============================================
 
 import React from "react";
@@ -128,13 +132,24 @@ const features = (t: T) => [
   },
 ];
 
-export default function FeatureShowcase() {
+/** The grammar and spelling card. Every other card is an AI tool (Beta). */
+export const CHECK_FEATURE_ID = "proof";
+
+export default function FeatureShowcase({ show = "all" }: { show?: "all" | "check" | "ai" }) {
   const t = useT();
+  const cards = features(t).filter((f) => show === "all" || (f.id === CHECK_FEATURE_ID) === (show === "check"));
   return (
-    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-      {features(t).map((feature) => (
+    <div
+      className={
+        cards.length === 1
+          ? "max-w-2xl mx-auto"
+          : `grid grid-cols-1 gap-6 ${cards.length === 3 ? "md:grid-cols-2 lg:grid-cols-3" : "md:grid-cols-2"}`
+      }
+    >
+      {cards.map((feature) => (
         <motion.div
           key={feature.id}
+          data-feature={feature.id}
           className="bg-surface-elevated border border-border rounded-2xl overflow-hidden hover:shadow-lg transition-shadow"
           whileHover={{ y: -4 }}
           transition={{ duration: 0.2 }}

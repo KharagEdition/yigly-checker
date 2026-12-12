@@ -4,6 +4,10 @@ import androidx.compose.foundation.background
 import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.Arrangement
@@ -43,6 +47,7 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
@@ -89,12 +94,18 @@ import com.kharagedition.yiglychecker.keyboard.core.PasteOffer
 import com.kharagedition.yiglychecker.keyboard.core.KeyboardTokens
 import com.kharagedition.yiglychecker.keyboard.core.Suggestion
 import com.kharagedition.yiglychecker.keyboard.core.TypingEngine
+import com.kharagedition.yiglychecker.keyboard.layout.KeyRows
 import com.kharagedition.yiglychecker.keyboard.layout.KeySpec
 import com.kharagedition.yiglychecker.keyboard.layout.KeyStyle
+import com.kharagedition.yiglychecker.keyboard.layout.SplitLayout
 import com.kharagedition.yiglychecker.presentation.assistant.labelRes
+import com.kharagedition.yiglychecker.presentation.components.BetaBadge
+import com.kharagedition.yiglychecker.presentation.components.betaDescription
+import com.kharagedition.yiglychecker.presentation.components.isBeta
 import com.kharagedition.yiglychecker.ui.theme.BwDark
 import com.kharagedition.yiglychecker.ui.theme.BwLight
 import com.kharagedition.yiglychecker.ui.theme.YiglyTheme
+import com.kharagedition.yiglychecker.ui.theme.hasTibetan
 import com.kharagedition.yiglychecker.ui.theme.bw
 
 // Port of iOS/Keyboard/Views/KeyboardRootView.swift and the drawing half of KeyPopup.swift.
@@ -348,11 +359,15 @@ private fun TopBar(model: KeyboardModel, assistant: KeyboardAssistant, modifier:
 private fun AiButtons(buttons: List<AiAction>, showLabels: Boolean, onTap: (AiAction) -> Unit) {
     val colors = kb
     val configuration = androidx.compose.ui.platform.LocalConfiguration.current
-    // Names only when there is room for them next to the bar's own buttons.
-    val labels = showLabels && configuration.screenWidthDp >= 330 + buttons.size * 70
+    // Names only when there is room for them next to the bar's own buttons (and their Beta pills;
+    // the Tibetan pill is far wider than "Beta").
+    val pillDp = if (stringResource(R.string.beta_label).hasTibetan()) AiBar.BETA_PILL_DP_TIBETAN else AiBar.BETA_PILL_DP
+    val labels = showLabels && AiBar.labelsFit(configuration.screenWidthDp, buttons.size, buttons.count { it.isBeta }, pillDp)
     Row(verticalAlignment = Alignment.CenterVertically) {
         for (action in buttons) {
-            val name = stringResource(action.tab.labelRes())
+            val label = stringResource(action.tab.labelRes())
+            // "Translate, beta" for TalkBack, whether or not the name is on screen.
+            val name = if (action.isBeta) betaDescription(label) else label
             Row(
                 Modifier
                     .height(40.dp)
@@ -367,7 +382,11 @@ private fun AiButtons(buttons: List<AiAction>, showLabels: Boolean, onTap: (AiAc
                 Icon(action.icon, contentDescription = null, tint = colors.secondary, modifier = Modifier.size(20.dp))
                 if (labels) {
                     Spacer(Modifier.width(4.dp))
-                    Text(name, fontSize = 13.sp, color = colors.secondary, maxLines = 1)
+                    Text(label, fontSize = 13.sp, color = colors.secondary, maxLines = 1)
+                    if (action.isBeta) {
+                        Spacer(Modifier.width(4.dp))
+                        BetaBadge(color = colors.secondary)
+                    }
                 }
             }
         }
@@ -384,9 +403,12 @@ private fun BarButton(icon: androidx.compose.ui.graphics.vector.ImageVector, des
     ) { Icon(icon, contentDescription = null, tint = kb.secondary, modifier = Modifier.size(22.dp)) }
 }
 
-/** The page starts with a number row: letters with the setting on, the English symbol pages always. */
+/**
+ * The page starts with a number row: letters with the setting on, the English symbol pages always.
+ * Never the number pad, whose four rows are all the same height.
+ */
 private fun hasNumberRow(model: KeyboardModel): Boolean =
-    KeyboardSizing.pageHasNumberRow(model.page, model.script == TypingEngine.Script.ENGLISH, model.numberRow)
+    model.numberPad == null && KeyboardSizing.pageHasNumberRow(model.page, model.script == TypingEngine.Script.ENGLISH, model.numberRow)
 
 /**
  * The keyboard's heights for what is on screen now ([KeyboardSizing]): rows of 50 dp times the
@@ -508,29 +530,42 @@ private fun FeatureTabs(assistant: KeyboardAssistant, compact: Boolean, order: L
     val bwColors = bw
     Column(Modifier.fillMaxSize()) {
         Row(
-            Modifier.weight(1f).fillMaxWidth(),
+            // Scrolls sideways: six tabs and their Beta pills can be wider than the bar.
+            Modifier.weight(1f).fillMaxWidth().horizontalScroll(rememberScrollState()),
             horizontalArrangement = Arrangement.spacedBy(14.dp),
             verticalAlignment = Alignment.Bottom
         ) {
             order.forEach { t ->
                 val selected = t == tab
+                val name = stringResource(t.labelRes())
+                // "Translate, beta" for TalkBack; the pill itself is hidden from it.
+                val spoken = if (t.isBeta) betaDescription(name) else name
+                // The row scrolls, so the chosen tab may start off screen (a bar button opened the
+                // panel on it, or the Tibetan pills pushed it out): bring it into view.
+                val intoView = remember { BringIntoViewRequester() }
+                LaunchedEffect(selected) { if (selected) intoView.bringIntoView() }
                 Column(
                     Modifier
+                        .bringIntoViewRequester(intoView)
                         // The underline spans the tab's own width.
                         .width(IntrinsicSize.Max)
                         .clickable { assistant.select(t) }
-                        .semantics { role = Role.Tab; this.selected = selected },
+                        .semantics { role = Role.Tab; this.selected = selected; contentDescription = spoken },
                     verticalArrangement = Arrangement.Bottom
                 ) {
                     // A thinner bar in landscape: less room around the label.
                     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(vertical = if (compact) 5.dp else 8.dp)) {
                         Text(
-                            androidx.compose.ui.res.stringResource(t.labelRes()),
+                            name,
                             fontSize = 14.sp,
                             fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
                             color = if (selected) bwColors.ink else bwColors.ink3,
                             maxLines = 1
                         )
+                        if (t.isBeta) {
+                            Spacer(Modifier.width(4.dp))
+                            BetaBadge(color = bwColors.ink3)
+                        }
                         if (t == AssistantTab.HUMANIZE && assistant.humanizeLocked) {
                             Spacer(Modifier.width(3.dp))
                             Icon(Icons.Filled.WorkspacePremium, contentDescription = null, tint = bwColors.ink3, modifier = Modifier.size(11.dp))
@@ -550,47 +585,91 @@ private fun FeatureTabs(assistant: KeyboardAssistant, compact: Boolean, order: L
 private fun KeysView(model: KeyboardModel, sizing: KeyboardSizing, rootCoordinates: LayoutCoordinates?) {
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val rows = model.rows
-        val unit = (maxWidth - KeyboardMetrics.sidePadding * 2) / 10
         val numberRow = hasNumberRow(model)
         // Every page fills the letter page's height: fewer rows get taller, the English symbol
         // pages' extra digit row (number row setting off) makes their rows shorter.
         val stretch = (maxHeight - 8.dp) / (sizing.pageHeight.dp - 8.dp)
         val rowH = sizing.rowHeight.dp * stretch
         val numH = sizing.numberRowHeight.dp * stretch
-        val inset = sizing.keyVerticalInset.dp
         val density = LocalDensity.current
         val containerWidth = with(density) { maxWidth.toPx() }
         model.press.density = density.density
-        // The key face: the slot minus the inset top and bottom (5 dp, 3 dp in landscape) and the
-        // 1 dp shadow; 3 dp each side.
-        fun faceHeight(h: androidx.compose.ui.unit.Dp) = with(density) { (h - inset * 2 - 1.dp).toPx() }
-        fun faceWidth(key: KeySpec) = with(density) { (unit * key.width.toFloat() - KeyboardMetrics.keySpacing).toPx() }
-        // One measured size and baseline for every Tibetan letter key of the page, and one for the
-        // number row (the approved design: every glyph inside its key, one head line, text follows
-        // the key size).
-        val letterRows = if (numberRow) rows.drop(1) else rows
-        // "Key text size" scales the Tibetan band too, as far as the key face allows.
-        val text = model.textScale
-        val fill = (0.72f * text).coerceAtMost(0.92f)
-        val widthFill = (0.84f * text).coerceAtMost(0.95f)
-        val letterBand = remember(letterRows, rowH, unit, text) {
-            val items = letterRows.flatten().filter { it.usesLetterBand() }.map { Pair(it.label, faceWidth(it)) }
-            TibetanBand.of(items, faceHeight(rowH), faceHeight(rowH) * 0.62f * text, fill = fill, widthFill = widthFill)
+        // Landscape, "Landscape layout" Split or Split with number pad: the page in two halves
+        // ([SplitLayout]) with the middle empty or holding a number pad. Portrait is never split.
+        val split = if (sizing.isLandscape) model.splitRows else null
+        if (split != null) {
+            val halfWidth = maxWidth * SplitLayout.HALF_SHARE
+            // Both halves share one Tibetan letter size: it is measured over the whole page.
+            val whole = split.left.indices.map { split.left[it] + split.right[it] }
+            val pad = model.middlePadRows
+            Row(Modifier.fillMaxSize()) {
+                KeyGrid(split.left, whole, halfWidth, numberRow, rowH, numH, model, sizing, rootCoordinates, containerWidth)
+                if (pad != null) {
+                    // Four rows over the page's whole height, whatever the page's own row count.
+                    val padRowH = (this@BoxWithConstraints.maxHeight - 8.dp) / pad.size
+                    KeyGrid(pad, pad, this@BoxWithConstraints.maxWidth * SplitLayout.GAP_SHARE, false, padRowH, padRowH, model, sizing, rootCoordinates, containerWidth)
+                } else {
+                    Spacer(Modifier.width(this@BoxWithConstraints.maxWidth * SplitLayout.GAP_SHARE))
+                }
+                KeyGrid(split.right, whole, halfWidth, numberRow, rowH, numH, model, sizing, rootCoordinates, containerWidth)
+            }
+        } else {
+            // A numeric field's number pad in landscape with a split layout: not split, centred,
+            // so its keys are not a quarter of a wide screen each.
+            val centred = sizing.isLandscape && model.numberPad != null && model.landscapeLayout.isSplit
+            val width = if (centred) maxWidth * SplitLayout.CENTRED_PAD_SHARE else maxWidth
+            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                KeyGrid(rows, rows, width, numberRow, rowH, numH, model, sizing, rootCoordinates, containerWidth)
+            }
         }
-        val numberBand = remember(numberRow, rows.firstOrNull(), numH, unit, text) {
-            if (!numberRow) null
-            else TibetanBand.of(rows.first().map { Pair(it.label, faceWidth(it)) }, faceHeight(numH), faceHeight(numH) * 0.62f * text, fill = fill, widthFill = widthFill)
-        }
-        Column(Modifier.fillMaxSize().padding(vertical = 4.dp, horizontal = KeyboardMetrics.sidePadding)) {
-            rows.forEachIndexed { index, row ->
-                val isNumberRow = numberRow && index == 0
-                val h = if (isNumberRow) numH else rowH
-                val band = if (isNumberRow) numberBand ?: letterBand else letterBand
-                val face = faceHeight(h)
-                Row(Modifier.fillMaxWidth().height(h), horizontalArrangement = Arrangement.Center) {
-                    for (key in row) {
-                        KeyButton(key, model, rootCoordinates, containerWidth, band, face * sizing.labelScale, inset, Modifier.width(unit * key.width.toFloat()).fillMaxHeight())
-                    }
+    }
+}
+
+/**
+ * Rows of keys in a block [width] wide: the whole page, one half of a split page, or a number pad.
+ * A row's ten units fill the block. [bandRows] are the rows the shared Tibetan letter size is
+ * measured over (the block's own, or both halves of a split page).
+ */
+@Composable
+private fun KeyGrid(
+    rows: KeyRows, bandRows: KeyRows, width: androidx.compose.ui.unit.Dp, numberRow: Boolean,
+    rowH: androidx.compose.ui.unit.Dp, numH: androidx.compose.ui.unit.Dp,
+    model: KeyboardModel, sizing: KeyboardSizing, rootCoordinates: LayoutCoordinates?, containerWidth: Float
+) {
+    val unit = (width - KeyboardMetrics.sidePadding * 2) / 10
+    val inset = sizing.keyVerticalInset.dp
+    val density = LocalDensity.current
+    // The key face: the slot minus the inset top and bottom (5 dp, 3 dp in landscape) and the
+    // 1 dp shadow; 3 dp each side.
+    fun faceHeight(h: androidx.compose.ui.unit.Dp) = with(density) { (h - inset * 2 - 1.dp).toPx() }
+    fun faceWidth(key: KeySpec) = with(density) { (unit * key.width.toFloat() - KeyboardMetrics.keySpacing).toPx() }
+    // One measured size and baseline for every Tibetan letter key of the page, and one for the
+    // number row (the approved design: every glyph inside its key, one head line, text follows
+    // the key size).
+    val letterRows = if (numberRow) bandRows.drop(1) else bandRows
+    // "Key text size" scales the Tibetan band too, as far as the key face allows.
+    val text = model.textScale
+    val fill = (0.72f * text).coerceAtMost(0.92f)
+    val widthFill = (0.84f * text).coerceAtMost(0.95f)
+    val letterBand = remember(letterRows, rowH, unit, text) {
+        val items = letterRows.flatten().filter { it.usesLetterBand() }.map { Pair(it.label, faceWidth(it)) }
+        TibetanBand.of(items, faceHeight(rowH), faceHeight(rowH) * 0.62f * text, fill = fill, widthFill = widthFill)
+    }
+    val numberBand = remember(numberRow, bandRows.firstOrNull(), numH, unit, text) {
+        if (!numberRow) null
+        else TibetanBand.of(bandRows.first().map { Pair(it.label, faceWidth(it)) }, faceHeight(numH), faceHeight(numH) * 0.62f * text, fill = fill, widthFill = widthFill)
+    }
+    Column(Modifier.width(width).fillMaxHeight().padding(vertical = 4.dp, horizontal = KeyboardMetrics.sidePadding)) {
+        rows.forEachIndexed { index, row ->
+            val isNumberRow = numberRow && index == 0
+            val h = if (isNumberRow) numH else rowH
+            val band = if (isNumberRow) numberBand ?: letterBand else letterBand
+            val face = faceHeight(h)
+            Row(Modifier.fillMaxWidth().height(h), horizontalArrangement = Arrangement.Center) {
+                for (key in row) {
+                    // An empty slot of a number pad: it keeps the digits in their columns.
+                    if (key.style == KeyStyle.SPACER) Spacer(Modifier.width(unit * key.width.toFloat()))
+                    else KeyButton(key, model, rootCoordinates, containerWidth, band, face * sizing.labelScale, inset, Modifier.width(unit * key.width.toFloat()).fillMaxHeight())
                 }
             }
         }
@@ -605,8 +684,11 @@ private fun KeyButton(key: KeySpec, model: KeyboardModel, rootCoordinates: Layou
     var keyCoordinates by remember { mutableStateOf<LayoutCoordinates?>(null) }
     val isBackspace = key.action == KeyAction.Backspace
     val isSpace = key.action == KeyAction.Space
-    /** Character keys that type text get the enlarged preview (not space). */
-    val showsPreview = key.style == KeyStyle.CHARACTER && key.action is KeyAction.Text
+    /**
+     * Character keys that type text get the enlarged preview (not space). Not on the number pad:
+     * its keys are large already, and a balloon would show each digit of a PIN to anyone looking.
+     */
+    val showsPreview = key.style == KeyStyle.CHARACTER && key.action is KeyAction.Text && model.numberPad == null
     val isActive = when (key.action) {
         KeyAction.Shift -> model.shift != TypingEngine.Shift.OFF
         KeyAction.Subjoin -> model.subjoinArmed
@@ -633,7 +715,7 @@ private fun KeyButton(key: KeySpec, model: KeyboardModel, rootCoordinates: Layou
                     val down = awaitFirstDown(requireUnconsumed = false)
                     down.consume()
                     pressed = true
-                    model.keyDown()
+                    model.keyDown(key)
                     if (isBackspace) {
                         model.tap(key)
                         model.startRepeatingBackspace()

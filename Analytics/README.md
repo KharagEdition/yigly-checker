@@ -21,6 +21,7 @@ Yigly's own Mixpanel-style dashboard (plan [`docs/analytics/ANALYTICS-PLAN.md`](
 |---|---|
 | Overview: KPI row (vs previous 7 days, sparklines), attention list, checks per day | built |
 | Funnel: visit → paid, filters (platform, IP country, source, sign-up week) in the URL, A/B verdicts | built |
+| Where visitors come from: website visits by channel (search, AI assistants, social, campaign, other sites, direct) with a daily trend, top sources, top landing pages and utm campaigns; per row how many visits used the free try, hit its limit, started sign-up or chose a sign-in method. Period and channel in the URL. A visit is never linked to a later sign-in (the website starts new ids at sign-in) | built |
 | Users: search (sent as a POST body and kept out of the URL, since it is often an email), per-user page with words, checks, health reasons, stated profile vs IP country, IP/location history, risk flags, feedback, paged timeline | built |
 | "View text" on a check (owner/admin only): asks for a reason, the backend logs the read; text is kept only in the open dialog | built |
 | Retention & churn: weekly cohort heatmap (average uses only cohorts old enough), at-risk list with each point lost explained | built |
@@ -30,6 +31,11 @@ Yigly's own Mixpanel-style dashboard (plan [`docs/analytics/ANALYTICS-PLAN.md`](
 | Usage & cost: words and AI cost per day, by plan (cost per user and per 1,000 words), feature, platform; users near a limit | built |
 | Errors: app errors, AI failures and server 5xx (three charts, never one dual-axis chart), by code/version/provider/endpoint | built |
 | Payments: placeholder with the apps' plan/purchase events until billing exists (plan §8) | built |
+| Speed: AI latency p50/p90/p95/p99 per day (small multiples), within 1/3/10 s, failed and gave-up (499) rates, by task / language / length / app / model, day-of-week × hour heatmaps, Step 3 chunks and streaming | built |
+| AI providers: per answering model and first model tried, hedge fired/won, fall-back, model × hour heatmap | built |
+| Waiting & after: how long people wait, gave-up per day, by app; what people did after fast vs slow/failed answers; did people with many slow answers come back | built |
+
+What each speed chart shows, its source fields and how to read it: [`docs/SPEED-DASHBOARD.md`](docs/SPEED-DASHBOARD.md).
 
 ## Develop
 

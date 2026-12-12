@@ -1,7 +1,7 @@
 // The service worker's message handlers, kept free of entrypoint glue so they can be unit tested.
 
 import { filterAnswer, wordsInText } from "../../../shared/basic-check/dictionary";
-import { ApiClient, ENDPOINTS } from "./api";
+import { ApiClient, ENDPOINTS, attemptTimeoutMs, type AiCall } from "./api";
 import { MinuteLimiter, ResultCache } from "./cache";
 import type { Dictionary } from "./dictionary";
 import type { ExtensionUploader } from "./rules-upload";
@@ -99,6 +99,14 @@ export function createWorker(deps: WorkerDeps) {
     return filterAnswer(on, a as { corrections: object[]; possibleIssues?: object[] }, words);
   }
 
+  /**
+   * An AI action's Idempotency-Key and time limit per try. The content script sends its key, the
+   * same on its one repeat (core/retry.ts); without one (an older page script) the worker makes one.
+   */
+  function ai(text: string, key: string | undefined): AiCall {
+    return { key: key ?? crypto.randomUUID(), timeoutMs: attemptTimeoutMs(text) };
+  }
+
   /** A Premium-only call was refused: the plan changed and nobody told us (SELECTION-ASSIST.md §1.3). */
   function noteRefusal<T>(res: WorkerResult<T>): WorkerResult<T> {
     if (!res.ok && res.error.kind === "premium_required") remember(false);
@@ -110,7 +118,7 @@ export function createWorker(deps: WorkerDeps) {
    * range is part of the request body, so it is part of the cache key too, and the same text
    * with another range (or none) is never answered from this entry.
    */
-  async function check(text: string, selection?: TextRange): Promise<WorkerResult<CheckReply>> {
+  async function check(text: string, selection?: TextRange, idemKey?: string): Promise<WorkerResult<CheckReply>> {
     const body: Record<string, unknown> = { text, language: "auto" };
     if (selection) body.selection = { start: selection.start, end: selection.end };
     // A whole-text check may get the server's rules answer when the AI is down (marked fallback:
@@ -127,7 +135,7 @@ export function createWorker(deps: WorkerDeps) {
     if (hit !== undefined) return { ok: true, data: { ...hit, answer: withoutWords(hit.answer, text, words) } };
     if (!limiter.tryTake()) return { ok: false, error: { kind: "rate_limited" } };
     const requestId = newRequestId();
-    const res = await deps.api.call<unknown>(ENDPOINTS.check, "POST", body, requestId);
+    const res = await deps.api.call<unknown>(ENDPOINTS.check, "POST", body, requestId, undefined, ai(text, idemKey));
     if (!res.ok) return noteRefusal(res);
     if (selection) remember(true);
     const reply = { answer: withoutWords(res.data, text, words), requestId };
@@ -137,10 +145,10 @@ export function createWorker(deps: WorkerDeps) {
   }
 
   /** Rewrite: up to three versions in a style (POST /v1/tone/adjust, as Desktop). */
-  async function rewrite(text: string, tone: Tone, fresh: boolean): Promise<WorkerResult<Versions>> {
+  async function rewrite(text: string, tone: Tone, fresh: boolean, key?: string): Promise<WorkerResult<Versions>> {
     if (!limiter.tryTake()) return { ok: false, error: { kind: "rate_limited" } };
     const requestId = newRequestId();
-    const res = await deps.api.call<{ variations?: unknown }>(ENDPOINTS.rewrite, "POST", { text, tone, language: "auto", variations: 3, fresh }, requestId);
+    const res = await deps.api.call<{ variations?: unknown }>(ENDPOINTS.rewrite, "POST", { text, tone, language: "auto", variations: 3, fresh }, requestId, undefined, ai(text, key));
     if (!res.ok) return res;
     const versions = Array.isArray(res.data.variations) ? res.data.variations.filter((v): v is string => typeof v === "string" && v.trim().length > 0).slice(0, 5) : [];
     if (versions.length === 0) return { ok: false, error: { kind: "server" } };
@@ -148,10 +156,10 @@ export function createWorker(deps: WorkerDeps) {
   }
 
   /** Translate the text from its own language (POST /v1/translation/translate). */
-  async function translate(text: string, target: string): Promise<WorkerResult<Versions>> {
+  async function translate(text: string, target: string, key?: string): Promise<WorkerResult<Versions>> {
     if (!limiter.tryTake()) return { ok: false, error: { kind: "rate_limited" } };
     const requestId = newRequestId();
-    const res = await deps.api.call<{ translated?: unknown }>(ENDPOINTS.translate, "POST", { text, sourceLang: "auto", targetLang: target }, requestId);
+    const res = await deps.api.call<{ translated?: unknown }>(ENDPOINTS.translate, "POST", { text, sourceLang: "auto", targetLang: target }, requestId, undefined, ai(text, key));
     if (!res.ok) return res;
     const out = res.data.translated;
     if (typeof out !== "string" || !out.trim()) return { ok: false, error: { kind: "server" } };
@@ -159,10 +167,10 @@ export function createWorker(deps: WorkerDeps) {
   }
 
   /** Humanize (Premium on the server: POST /v1/humanize). One version, as the website shows it. */
-  async function humanize(text: string, voice: Voice): Promise<WorkerResult<Versions>> {
+  async function humanize(text: string, voice: Voice, key?: string): Promise<WorkerResult<Versions>> {
     if (!limiter.tryTake()) return { ok: false, error: { kind: "rate_limited" } };
     const requestId = newRequestId();
-    const res = noteRefusal(await deps.api.call<{ humanized?: unknown }>(ENDPOINTS.humanize, "POST", { text, voice, language: "auto" }, requestId));
+    const res = noteRefusal(await deps.api.call<{ humanized?: unknown }>(ENDPOINTS.humanize, "POST", { text, voice, language: "auto" }, requestId, undefined, ai(text, key)));
     if (!res.ok) return res;
     remember(true);
     const out = res.data.humanized;
@@ -252,9 +260,9 @@ export function createWorker(deps: WorkerDeps) {
         // An AI check of the field starts: the text the basic check last read there is final.
         // Not awaited: the check must not wait for the upload.
         if (req.fieldId && !req.selection && upload) void upload.settle(req.fieldId, "ai_check").catch(() => undefined);
-        return check(req.text, req.selection);
+        return check(req.text, req.selection, req.key);
       case "humanize":
-        return humanize(req.text, req.voice);
+        return humanize(req.text, req.voice, req.key);
       case "assistAccess":
         return assistAccess(req.fetch);
       case "basic":
@@ -289,9 +297,9 @@ export function createWorker(deps: WorkerDeps) {
         access = null;
         return { ok: true, data: null };
       case "rewrite":
-        return rewrite(req.text, req.tone, req.fresh);
+        return rewrite(req.text, req.tone, req.fresh, req.key);
       case "translate":
-        return translate(req.text, req.target);
+        return translate(req.text, req.target, req.key);
       case "feedback":
         return feedback(req.payload);
       case "dictionaryAdd":

@@ -33,3 +33,13 @@ request comes from in the IP to City Lite and IP to ASN Lite databases by DB-IP
 read with the maxmind reader (MIT licence, https://github.com/runk/node-maxmind). The look-up runs
 on our server; the address is not sent to DB-IP or anyone else.
 IP Geolocation by DB-IP (https://db-ip.com).
+
+Wylie to Tibetan converter
+--------------------------
+
+The Wylie (EWTS) to Tibetan converter on /wylie-to-tibetan is a TypeScript port of ewts-converter
+(https://github.com/buda-base/ewts-converter), Copyright (C) 2010 Roger Espel Llima and
+Copyright (c) 2011-2017 Buddhist Digital Resource Center (BDRC), licensed under the Apache License
+2.0 (https://www.apache.org/licenses/LICENSE-2.0). It was modified: ported from Java (through the
+Yigly keyboards' Swift and Kotlin ports), Wylie-to-Unicode direction only. It runs in the browser;
+no text is sent anywhere to convert it.

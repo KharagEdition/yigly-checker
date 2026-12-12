@@ -146,3 +146,99 @@ describe("account deletion", () => {
     expect(init.headers.Authorization).toBe("Bearer access-1");
   });
 });
+
+describe("timeout plan Step 1: one Idempotency-Key per action, one silent repeat", () => {
+  const ok = (data: unknown) => json(200, { success: true, data });
+  const keyOf = (i: number) => fetchMock.mock.calls[i][1].headers["Idempotency-Key"];
+  const idOf = (i: number) => fetchMock.mock.calls[i][1].headers["X-Request-ID"];
+
+  afterEach(() => vi.useRealTimers());
+
+  it("repeats a dropped connection once with the same key and body, and returns the answer's request id", async () => {
+    storeTokens("access-1", "refresh-1");
+    fetchMock.mockRejectedValueOnce(new TypeError("Failed to fetch")).mockResolvedValueOnce(ok({ variations: ["Hi."], meta: {} }));
+
+    const result = await apiClient.adjustTone({ text: "hi", tone: "formal" });
+
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(keyOf(0)).toMatch(/^[0-9a-f-]{36}$/);
+    expect(keyOf(1)).toBe(keyOf(0));
+    expect(fetchMock.mock.calls[1][1].body).toBe(fetchMock.mock.calls[0][1].body);
+    expect(idOf(1)).not.toBe(idOf(0));
+    expect(result.requestId).toBe(idOf(1));
+  });
+
+  it("repeats a Heroku 503 and an AI_TIMEOUT once, then says the AI was slow", async () => {
+    storeTokens("access-1", "refresh-1");
+    fetchMock
+      .mockResolvedValueOnce(new Response("<html>Application error</html>", { status: 503 }))
+      .mockResolvedValueOnce(json(504, { success: false, error: { code: "AI_TIMEOUT", message: "slow" } }));
+
+    const err = await apiClient.humanize({ text: "some text", voice: "natural" } as never).catch((e) => e);
+
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(err).toBeInstanceOf(ApiError);
+    expect(err.code).toBe("AI_TIMEOUT");
+  });
+
+  it("does not repeat a quota error", async () => {
+    storeTokens("access-1", "refresh-1");
+    fetchMock.mockResolvedValueOnce(json(429, { success: false, error: { code: "WORD_LIMIT_REACHED", message: "limit" } }));
+
+    const err = await apiClient.translate({ text: "no repeat", targetLang: "bo" }).catch((e) => e);
+
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(err.code).toBe("WORD_LIMIT_REACHED");
+    expect(err.message).toBe("limit");
+  });
+
+  it("a new action (the user's Try again) sends a new key", async () => {
+    storeTokens("access-1", "refresh-1");
+    fetchMock.mockImplementation(async () => ok({ variations: ["Hi."], meta: {} }));
+
+    await apiClient.adjustTone({ text: "hi", tone: "formal" });
+    await apiClient.adjustTone({ text: "hi", tone: "formal" });
+
+    expect(keyOf(1)).not.toBe(keyOf(0));
+  });
+
+  it("grammar checks send the key too, and non-AI calls do not", async () => {
+    storeTokens("access-1", "refresh-1");
+    fetchMock.mockResolvedValueOnce(ok({ corrections: [], language: "en" })).mockResolvedValueOnce(ok({ uid: "u" }));
+
+    await apiClient.checkGrammar({ text: "a fresh grammar text", language: "auto" });
+    await apiClient.getMe();
+
+    expect(keyOf(0)).toBeTruthy();
+    expect(keyOf(1)).toBeUndefined();
+  });
+
+  it("ends a short request after 20 s, repeats it, then reports no answer", async () => {
+    vi.useFakeTimers();
+    storeTokens("access-1", "refresh-1");
+    fetchMock.mockImplementation(
+      (_url: string, init: RequestInit) =>
+        new Promise((_, reject) => init.signal?.addEventListener("abort", () => reject(new DOMException("aborted", "AbortError")))),
+    );
+
+    const done = apiClient.adjustTone({ text: "short", tone: "formal" }).catch((e) => e);
+    await vi.advanceTimersByTimeAsync(20_000 + 1_000 + 20_000);
+    const err = await done;
+
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(err).toBeInstanceOf(ApiError);
+    expect(err.code).toBe("CLIENT_TIMEOUT");
+    expect(err.status).toBe(0);
+  });
+
+  it("Write repeats when the stream never starts, with the same key", async () => {
+    storeTokens("access-1", "refresh-1");
+    const stream = 'event: chunk\ndata: {"text":"Hello"}\n\nevent: done\ndata: {"fullText":"Hello"}\n\n';
+    fetchMock.mockRejectedValueOnce(new TypeError("Failed to fetch")).mockResolvedValueOnce(new Response(stream, { status: 200 }));
+
+    const result = await apiClient.generateContent({ prompt: "write hello" });
+
+    expect(result.text).toBe("Hello");
+    expect(keyOf(1)).toBe(keyOf(0));
+  });
+});

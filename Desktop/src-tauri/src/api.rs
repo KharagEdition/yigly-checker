@@ -2,6 +2,7 @@
 //! contract as `Web/landing/src/lib/api-client.ts` and the Android repository.
 
 use std::sync::{Arc, Mutex};
+use std::time::Duration;
 
 use async_trait::async_trait;
 use serde::{Deserialize, Serialize};
@@ -116,6 +117,63 @@ pub struct CheckResult {
     pub request_id: String,
 }
 
+/// Shown when an AI action and its one repeat both got no answer: no connection, the connection
+/// dropped, or this app's time limit passed.
+pub const NETWORK_MESSAGE: &str = "Couldn't reach Yigly. Check your connection and try again.";
+/// Shown when an AI action and its one repeat both failed on the server's side: a gateway error
+/// (502 / 503 / 504) or one of the `AI_*` codes.
+pub const AI_SLOW_MESSAGE: &str = "The AI was slow to answer. Please try again.";
+/// The code of [ApiError::bad_answer].
+pub const BAD_ANSWER: &str = "BAD_ANSWER";
+
+/// How long an AI action waits before its one repeat after a hiccup ([ApiError::is_transient]).
+pub const RETRY_AFTER: Duration = Duration::from_millis(1_500);
+/// Up to this many characters an AI action counts as short and gets [SHORT_LIMIT] per try.
+pub const SHORT_TEXT_CHARS: usize = 500;
+/// The whole-call time limit of one try with a short text: a dead connection or a sleeping server
+/// is found out (and tried once more) well before the user gives up.
+pub const SHORT_LIMIT: Duration = Duration::from_secs(20);
+/// The whole-call time limit of every other call (and of one try with a longer text).
+pub const LONG_LIMIT: Duration = Duration::from_secs(60);
+
+/// The time limit of one try of an AI action on `text`.
+pub fn attempt_limit(text: &str) -> Duration {
+    if text.chars().count() <= SHORT_TEXT_CHARS { SHORT_LIMIT } else { LONG_LIMIT }
+}
+
+/// A new `Idempotency-Key`: random (UUID v4), never made from the text. One per user action; the
+/// automatic repeat sends the same one, so the server does not charge it twice.
+pub fn new_idempotency_key() -> String {
+    uuid::Uuid::new_v4().to_string()
+}
+
+/// The kind of a hiccup: what the user is told when the repeat fails too.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum FailureKind {
+    /// No HTTP answer: no connection, the connection dropped, or this app's time limit.
+    Network,
+    /// The server answered that the AI failed or was slow: 502 / 503 / 504 or an `AI_*` code.
+    AiSlow,
+}
+
+/// Runs `attempt` and, after a hiccup ([ApiError::is_transient]), once more after [RETRY_AFTER].
+/// Never more than once, never after another error. The caller keeps the Idempotency-Key and the
+/// body the same for both tries. A second failure says which kind it was ([ApiError::after_retry]).
+pub async fn with_one_retry<T, F, Fut>(mut attempt: F) -> Result<T, ApiError>
+where
+    F: FnMut() -> Fut,
+    Fut: std::future::Future<Output = Result<T, ApiError>>,
+{
+    match attempt().await {
+        Err(e) if e.is_transient() => {
+            log::debug!("ai_retry code={:?} status={:?}", e.code, e.status);
+            tokio::time::sleep(RETRY_AFTER).await;
+            attempt().await.map_err(ApiError::after_retry)
+        }
+        other => other,
+    }
+}
+
 /// A failed call, with the backend's error code (for example `WORD_LIMIT_REACHED`).
 #[derive(Debug, Clone, Serialize, PartialEq)]
 pub struct ApiError {
@@ -140,15 +198,42 @@ impl ApiError {
         matches!(self.code.as_deref(), Some("TEXT_TOO_LONG_FOR_PLAN") | Some("WORD_LIMIT_REACHED"))
     }
 
+    /// An answer that is not what Yigly expects (unreadable JSON, no version in it). Asking again
+    /// is not likely to help, so it is never repeated by itself.
+    pub fn bad_answer(message: impl Into<String>) -> Self {
+        ApiError { message: message.into(), code: Some(BAD_ANSWER.into()), status: None, details: None }
+    }
+
+    /// What kind of hiccup this is, if it is one (see [FailureKind]). Quota, auth, plan and
+    /// validation errors, and a bad answer, are none.
+    pub fn failure_kind(&self) -> Option<FailureKind> {
+        match self.code.as_deref() {
+            Some("AI_PROVIDER_ERROR" | "AI_INVALID_RESPONSE" | "AI_UNAVAILABLE" | "AI_TIMEOUT") => Some(FailureKind::AiSlow),
+            Some("REQUEST_FAILED") | None => match self.status {
+                None => Some(FailureKind::Network),
+                Some(502..=504) => Some(FailureKind::AiSlow),
+                Some(_) => None,
+            },
+            _ => None,
+        }
+    }
+
     /// A hiccup on the server's or the network's side, not the user's text or plan: the AI provider
     /// failed or was slow (`AI_PROVIDER_ERROR`, `AI_INVALID_RESPONSE`, `AI_UNAVAILABLE`,
-    /// `AI_TIMEOUT`), a gateway error (502 / 503 / 504), or no connection. The same request usually
-    /// works a moment later. Quota, auth and plan errors are not transient.
+    /// `AI_TIMEOUT`), a gateway error (502 / 503 / 504), no connection, a dropped connection or this
+    /// app's time limit. The same request usually works a moment later. Quota, auth and plan errors
+    /// are not transient.
     pub fn is_transient(&self) -> bool {
-        match self.code.as_deref() {
-            Some("AI_PROVIDER_ERROR" | "AI_INVALID_RESPONSE" | "AI_UNAVAILABLE" | "AI_TIMEOUT") => true,
-            Some("REQUEST_FAILED") | None => matches!(self.status, None | Some(502 | 503 | 504)),
-            _ => false,
+        self.failure_kind().is_some()
+    }
+
+    /// The error as shown once the one repeat failed too: a hiccup says which kind it was
+    /// ([NETWORK_MESSAGE] or [AI_SLOW_MESSAGE]); code and status stay. Anything else as it is.
+    pub fn after_retry(self) -> Self {
+        match self.failure_kind() {
+            Some(FailureKind::Network) => ApiError { message: NETWORK_MESSAGE.into(), ..self },
+            Some(FailureKind::AiSlow) => ApiError { message: AI_SLOW_MESSAGE.into(), ..self },
+            None => self,
         }
     }
 
@@ -166,6 +251,13 @@ impl ApiError {
         let details = err.get("details").cloned().filter(|d| !d.is_null());
         ApiError { message, code: code.or(Some("REQUEST_FAILED".into())), status: Some(status), details }
     }
+}
+
+/// No HTTP answer (no connection, dropped, time limit): a network hiccup ([FailureKind::Network]).
+/// The detail is logged, not shown.
+fn no_answer(e: reqwest::Error) -> ApiError {
+    log::debug!("no_answer timeout={} connect={}", e.is_timeout(), e.is_connect());
+    ApiError::network(NETWORK_MESSAGE)
 }
 
 /// `{ success: true, data }` → `data`; anything else as it is.
@@ -213,6 +305,12 @@ pub trait CheckApi: Send + Sync {
         let _ = dictionary;
         self.check(text).await
     }
+    /// One try of `check_with` sent with `key` as its `Idempotency-Key` and no repeat of its own:
+    /// the session repeats a check once itself, with the same key (Session::run_check).
+    async fn check_keyed(&self, text: &str, dictionary: &[String], key: &str) -> Result<CheckResult, ApiError> {
+        let _ = key;
+        self.check_with(text, dictionary).await
+    }
 }
 
 /// What the selection popup needs from the backend; a fake in tests.
@@ -259,10 +357,16 @@ impl ApiClient {
     pub fn new(tokens: Arc<Mutex<Tokens>>) -> Self {
         let http = reqwest::Client::builder()
             .user_agent(format!("YiglyDesktop/{}", env!("CARGO_PKG_VERSION")))
-            .timeout(std::time::Duration::from_secs(60))
+            .timeout(LONG_LIMIT)
             .build()
             .expect("http client");
         ApiClient { base: config::api_base_url(), http, tokens, on_signed_out: None }
+    }
+
+    /// A client for a test server at `base`.
+    #[cfg(test)]
+    fn at(base: &str, tokens: Arc<Mutex<Tokens>>) -> Self {
+        ApiClient { base: base.into(), ..ApiClient::new(tokens) }
     }
 
     pub fn on_signed_out(mut self, f: SignedOut) -> Self {
@@ -280,6 +384,19 @@ impl ApiClient {
 
     /// POST/GET with the access token, one retry after refreshing it on 401.
     async fn send(&self, method: reqwest::Method, path: &str, body: Option<&Value>, request_id: Option<&str>) -> Result<(Value, Option<String>), ApiError> {
+        self.send_with(method, path, body, request_id, None).await
+    }
+
+    /// One try of an AI action: `POST path` with a new `X-Request-ID`, `key` as `Idempotency-Key`
+    /// and the time limit for `text` ([attempt_limit]). Returns the data and the request id.
+    async fn send_ai(&self, path: &str, body: &Value, text: &str, key: &str) -> Result<(Value, String), ApiError> {
+        let request_id = uuid::Uuid::new_v4().to_string();
+        let (data, _) = self.send_with(reqwest::Method::POST, path, Some(body), Some(&request_id), Some((key, attempt_limit(text)))).await?;
+        Ok((data, request_id))
+    }
+
+    /// `send`, and for an AI action (`ai`: its Idempotency-Key and time limit) those as well.
+    async fn send_with(&self, method: reqwest::Method, path: &str, body: Option<&Value>, request_id: Option<&str>, ai: Option<(&str, Duration)>) -> Result<(Value, Option<String>), ApiError> {
         let mut retried = false;
         loop {
             let mut req = self.http.request(method.clone(), format!("{}{}", self.base, path));
@@ -289,10 +406,13 @@ impl ApiClient {
             if let Some(id) = request_id {
                 req = req.header("X-Request-ID", id);
             }
+            if let Some((key, limit)) = ai {
+                req = req.header("Idempotency-Key", key).timeout(limit);
+            }
             if let Some(b) = body {
                 req = req.json(b);
             }
-            let res = req.send().await.map_err(|e| ApiError::network(format!("Can't reach Yigly. Check your connection. ({e})")))?;
+            let res = req.send().await.map_err(no_answer)?;
             let status = res.status().as_u16();
             if status == 401 && !retried && self.tokens.lock().unwrap().refresh.is_some() {
                 retried = true;
@@ -301,11 +421,12 @@ impl ApiClient {
                 }
             }
             let header_id = res.headers().get("x-request-id").and_then(|v| v.to_str().ok()).map(str::to_string);
-            let text = res.text().await.unwrap_or_default();
+            // The connection can drop, or the time limit pass, while the body comes in.
+            let text = res.text().await.map_err(no_answer)?;
             if !(200..300).contains(&status) {
                 return Err(ApiError::from_body(status, &text));
             }
-            let json: Value = serde_json::from_str(&text).map_err(|_| ApiError::network("Unexpected answer from Yigly."))?;
+            let json: Value = serde_json::from_str(&text).map_err(|_| ApiError::bad_answer("Unexpected answer from Yigly."))?;
             return Ok((unwrap_data(json), header_id));
         }
     }
@@ -397,16 +518,16 @@ impl ApiClient {
     /// `POST /v1/tone/adjust`: up to three rewrites of `text` in `tone` (formal, simple, shorter…).
     pub async fn rewrite(&self, text: &str, tone: &str, fresh: bool) -> Result<Rewrite, ApiError> {
         self.signed_in_or_err()?;
-        let request_id = uuid::Uuid::new_v4().to_string();
         let body = serde_json::json!({ "text": text, "tone": tone, "language": "auto", "variations": 3, "fresh": fresh });
-        let (data, _) = self.send(reqwest::Method::POST, "/v1/tone/adjust", Some(&body), Some(&request_id)).await?;
+        let key = new_idempotency_key();
+        let (data, request_id) = with_one_retry(|| self.send_ai("/v1/tone/adjust", &body, text, &key)).await?;
         let versions: Vec<String> = data
             .get("variations")
             .and_then(Value::as_array)
             .map(|a| a.iter().filter_map(Value::as_str).map(str::to_string).filter(|s| !s.trim().is_empty() && acceptable_version(text, s)).collect())
             .unwrap_or_default();
         if versions.is_empty() {
-            return Err(ApiError::network("Yigly didn't return a rewrite. Try again."));
+            return Err(ApiError::bad_answer("Yigly didn't return a rewrite. Try again."));
         }
         Ok(Rewrite { versions, request_id, source: text.to_string() })
     }
@@ -414,22 +535,22 @@ impl ApiClient {
     /// `POST /v1/humanize`: `text` rewritten to read as written by a person, in `voice`.
     pub async fn humanize(&self, text: &str, voice: &str) -> Result<Rewrite, ApiError> {
         self.signed_in_or_err()?;
-        let request_id = uuid::Uuid::new_v4().to_string();
         let body = serde_json::json!({ "text": text, "voice": voice, "language": "auto" });
-        let (data, _) = self.send(reqwest::Method::POST, "/v1/humanize", Some(&body), Some(&request_id)).await?;
+        let key = new_idempotency_key();
+        let (data, request_id) = with_one_retry(|| self.send_ai("/v1/humanize", &body, text, &key)).await?;
         let out = data.get("humanized").and_then(Value::as_str).filter(|s| !s.trim().is_empty() && acceptable_version(text, s));
-        let out = out.ok_or_else(|| ApiError::network("Yigly didn't return a version. Try again."))?;
+        let out = out.ok_or_else(|| ApiError::bad_answer("Yigly didn't return a version. Try again."))?;
         Ok(Rewrite { versions: vec![out.to_string()], request_id, source: text.to_string() })
     }
 
     /// `POST /v1/translation/translate` from `source` ("auto" allowed) to `target`.
     pub async fn translate(&self, text: &str, source: &str, target: &str) -> Result<Rewrite, ApiError> {
         self.signed_in_or_err()?;
-        let request_id = uuid::Uuid::new_v4().to_string();
         let body = serde_json::json!({ "text": text, "sourceLang": source, "targetLang": target });
-        let (data, _) = self.send(reqwest::Method::POST, "/v1/translation/translate", Some(&body), Some(&request_id)).await?;
+        let key = new_idempotency_key();
+        let (data, request_id) = with_one_retry(|| self.send_ai("/v1/translation/translate", &body, text, &key)).await?;
         let out = data.get("translated").and_then(Value::as_str).filter(|s| !s.trim().is_empty() && acceptable_version(text, s));
-        let out = out.ok_or_else(|| ApiError::network("Yigly didn't return a translation. Try again."))?;
+        let out = out.ok_or_else(|| ApiError::bad_answer("Yigly didn't return a translation. Try again."))?;
         Ok(Rewrite { versions: vec![out.to_string()], request_id, source: text.to_string() })
     }
 
@@ -469,14 +590,18 @@ impl CheckApi for ApiClient {
         self.check_with(text, &[]).await
     }
 
+    /// One try with a new key (the session repeats with [CheckApi::check_keyed] instead).
     async fn check_with(&self, text: &str, dictionary: &[String]) -> Result<CheckResult, ApiError> {
+        self.check_keyed(text, dictionary, &new_idempotency_key()).await
+    }
+
+    async fn check_keyed(&self, text: &str, dictionary: &[String], key: &str) -> Result<CheckResult, ApiError> {
         if self.access().is_none() && self.tokens.lock().unwrap().refresh.is_none() {
             return Err(ApiError { message: "Sign in to Yigly to check your writing.".into(), code: Some("SIGNED_OUT".into()), status: None, details: None });
         }
-        let request_id = uuid::Uuid::new_v4().to_string();
         let body = check_body(text, dictionary);
-        let (data, _) = self.send(reqwest::Method::POST, "/v1/grammar/check-v2", Some(&body), Some(&request_id)).await?;
-        let response: CheckResponse = serde_json::from_value(data).map_err(|e| ApiError::network(format!("Unexpected answer from Yigly. ({e})")))?;
+        let (data, request_id) = self.send_ai("/v1/grammar/check-v2", &body, text, key).await?;
+        let response: CheckResponse = serde_json::from_value(data).map_err(|e| ApiError::bad_answer(format!("Unexpected answer from Yigly. ({e})")))?;
         Ok(CheckResult { response, request_id })
     }
 }
@@ -489,10 +614,10 @@ impl AssistApi for ApiClient {
 
     async fn check_selection_with(&self, text: &str, start: usize, end: usize, dictionary: &[String]) -> Result<CheckResult, ApiError> {
         self.signed_in_or_err()?;
-        let request_id = uuid::Uuid::new_v4().to_string();
         let body = with_dictionary(selection_body(text, start, end), dictionary);
-        let (data, _) = self.send(reqwest::Method::POST, "/v1/grammar/check-v2", Some(&body), Some(&request_id)).await?;
-        let response: CheckResponse = serde_json::from_value(data).map_err(|e| ApiError::network(format!("Unexpected answer from Yigly. ({e})")))?;
+        let key = new_idempotency_key();
+        let (data, request_id) = with_one_retry(|| self.send_ai("/v1/grammar/check-v2", &body, text, &key)).await?;
+        let response: CheckResponse = serde_json::from_value(data).map_err(|e| ApiError::bad_answer(format!("Unexpected answer from Yigly. ({e})")))?;
         Ok(CheckResult { response, request_id })
     }
 
@@ -776,5 +901,165 @@ mod tests {
         assert!(!body(400, "UNINTELLIGIBLE_INPUT").is_transient());
         assert!(!ApiError::from_body(400, "{}").is_transient());
         assert!(!ApiError::from_body(401, "{}").is_transient());
+        // An answer Yigly cannot read: asking again is not the fix.
+        assert!(!ApiError::bad_answer("Unexpected answer from Yigly.").is_transient());
+    }
+
+    #[test]
+    fn a_hiccup_says_which_kind_it_was() {
+        let body = |status: u16, code: &str| ApiError::from_body(status, &format!(r#"{{"success":false,"error":{{"code":"{code}","message":"server words"}}}}"#));
+        assert_eq!(ApiError::network("dns error").failure_kind(), Some(FailureKind::Network));
+        for e in [body(504, "AI_TIMEOUT"), body(503, "AI_UNAVAILABLE"), body(502, "AI_PROVIDER_ERROR"), body(500, "AI_INVALID_RESPONSE"), ApiError::from_body(503, "")] {
+            assert_eq!(e.failure_kind(), Some(FailureKind::AiSlow), "{e:?}");
+            let shown = e.clone().after_retry();
+            assert_eq!(shown.message, AI_SLOW_MESSAGE);
+            assert_eq!((shown.code, shown.status), (e.code, e.status), "code and status stay");
+        }
+        assert_eq!(ApiError::network("dns error").after_retry().message, NETWORK_MESSAGE);
+        // Quota, plan and auth messages are kept as they are.
+        let quota = body(429, "WORD_LIMIT_REACHED");
+        assert_eq!(quota.clone().after_retry(), quota);
+        let bad = ApiError::bad_answer("Yigly didn't return a rewrite. Try again.");
+        assert_eq!(bad.clone().after_retry(), bad);
+    }
+
+    #[test]
+    fn short_texts_get_20_seconds_a_try_and_longer_ones_the_usual_limit() {
+        assert_eq!(attempt_limit("Hello wrld"), Duration::from_secs(20));
+        assert_eq!(attempt_limit(&"a".repeat(500)), Duration::from_secs(20));
+        assert_eq!(attempt_limit(&"a".repeat(501)), Duration::from_secs(60));
+        // Characters, not bytes: 500 Tibetan letters (3 bytes each) are still short.
+        assert_eq!(attempt_limit(&"ཀ".repeat(500)), Duration::from_secs(20));
+    }
+
+    #[test]
+    fn keys_are_random_uuids() {
+        let (a, b) = (new_idempotency_key(), new_idempotency_key());
+        assert_ne!(a, b);
+        assert_eq!(uuid::Uuid::parse_str(&a).unwrap().get_version_num(), 4);
+    }
+
+    /// `with_one_retry` with answers in order; returns the result and how many tries were made.
+    async fn tries(answers: Vec<Result<u8, ApiError>>) -> (Result<u8, ApiError>, usize) {
+        let answers = Mutex::new(answers.into_iter());
+        let n = std::sync::atomic::AtomicUsize::new(0);
+        let r = with_one_retry(|| {
+            n.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
+            let next = answers.lock().unwrap().next().expect("no more tries expected");
+            async move { next }
+        })
+        .await;
+        (r, n.load(std::sync::atomic::Ordering::SeqCst))
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn only_hiccups_are_tried_once_more() {
+        let gateway = || ApiError::from_body(504, "");
+        // A hiccup, then an answer: the user never sees the hiccup.
+        assert_eq!(tries(vec![Err(gateway()), Ok(7)]).await, (Ok(7), 2));
+        assert_eq!(tries(vec![Err(ApiError::network("dropped")), Ok(7)]).await, (Ok(7), 2));
+        // Twice: once more only, then the kind of failure.
+        let (r, n) = tries(vec![Err(gateway()), Err(gateway())]).await;
+        assert_eq!((r.unwrap_err().message, n), (AI_SLOW_MESSAGE.to_string(), 2));
+        let (r, n) = tries(vec![Err(ApiError::network("x")), Err(ApiError::network("y"))]).await;
+        assert_eq!((r.unwrap_err().message, n), (NETWORK_MESSAGE.to_string(), 2));
+        // Never after the user's plan, quota, sign-in or text, nor a bad answer.
+        for e in [
+            ApiError::from_body(429, r#"{"error":{"code":"WORD_LIMIT_REACHED","message":"Out of words"}}"#),
+            ApiError::from_body(413, r#"{"error":{"code":"TEXT_TOO_LONG_FOR_PLAN","message":"Too long"}}"#),
+            ApiError::from_body(401, "{}"),
+            ApiError::from_body(400, r#"{"error":{"code":"VALIDATION_ERROR","message":"bad"}}"#),
+            ApiError::bad_answer("Unexpected answer from Yigly."),
+        ] {
+            assert_eq!(tries(vec![Err(e.clone())]).await, (Err(e), 1));
+        }
+        assert_eq!(tries(vec![Ok(1)]).await, (Ok(1), 1));
+    }
+
+    /// A one-shot HTTP server on 127.0.0.1: answers each connection with the next of `answers`
+    /// (status, body) and keeps every request's head.
+    fn local_server(answers: Vec<(u16, &'static str)>) -> (String, Arc<Mutex<Vec<String>>>) {
+        use std::io::{Read, Write};
+        let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        let base = format!("http://{}", listener.local_addr().unwrap());
+        let heads = Arc::new(Mutex::new(Vec::new()));
+        let seen = heads.clone();
+        std::thread::spawn(move || {
+            for (status, body) in answers {
+                let (mut s, _) = listener.accept().unwrap();
+                let mut buf = Vec::new();
+                let mut chunk = [0u8; 4096];
+                // Head and body (the bodies here are small and come with the head or right after).
+                loop {
+                    let n = s.read(&mut chunk).unwrap();
+                    buf.extend_from_slice(&chunk[..n]);
+                    let text = String::from_utf8_lossy(&buf).to_string();
+                    if let Some(end) = text.find("\r\n\r\n") {
+                        let len = text.lines().find_map(|l| l.to_ascii_lowercase().strip_prefix("content-length:").map(|v| v.trim().parse::<usize>().unwrap())).unwrap_or(0);
+                        if buf.len() >= end + 4 + len {
+                            seen.lock().unwrap().push(text);
+                            break;
+                        }
+                    }
+                    if n == 0 {
+                        break;
+                    }
+                }
+                let reply = format!("HTTP/1.1 {status} X\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}", body.len());
+                s.write_all(reply.as_bytes()).unwrap();
+            }
+        });
+        (base, heads)
+    }
+
+    fn header<'a>(head: &'a str, name: &str) -> Option<&'a str> {
+        head.lines().find_map(|l| {
+            let (k, v) = l.split_once(':')?;
+            k.eq_ignore_ascii_case(name).then(|| v.trim())
+        })
+    }
+
+    #[tokio::test]
+    async fn a_rewrite_is_repeated_once_with_the_same_key_and_body() {
+        let (base, heads) = local_server(vec![
+            (503, r#"{"success":false,"error":{"code":"AI_UNAVAILABLE","message":"busy"}}"#),
+            (200, r#"{"success":true,"data":{"variations":["I have an apple."]}}"#),
+        ]);
+        let tokens = Arc::new(Mutex::new(Tokens { access: Some("t".into()), refresh: None }));
+        let api = ApiClient::at(&base, tokens);
+        let r = api.rewrite("i has a apple", "formal", false).await.unwrap();
+        assert_eq!(r.versions, vec!["I have an apple.".to_string()]);
+        let heads = heads.lock().unwrap().clone();
+        assert_eq!(heads.len(), 2);
+        let (k1, k2) = (header(&heads[0], "idempotency-key").unwrap(), header(&heads[1], "idempotency-key").unwrap());
+        assert_eq!(k1, k2, "same key");
+        assert!(uuid::Uuid::parse_str(k1).is_ok());
+        let body = |h: &str| h.split("\r\n\r\n").nth(1).unwrap().to_string();
+        assert_eq!(body(&heads[0]), body(&heads[1]), "same body");
+        assert_eq!(header(&heads[1], "x-request-id"), Some(r.request_id.as_str()), "the answer's request id is the try that answered");
+        // A new action: a new key.
+        let (base, heads) = local_server(vec![(200, r#"{"success":true,"data":{"variations":["I have an apple."]}}"#)]);
+        let api = ApiClient::at(&base, Arc::new(Mutex::new(Tokens { access: Some("t".into()), refresh: None })));
+        api.rewrite("i has a apple", "formal", false).await.unwrap();
+        assert_ne!(header(&heads.lock().unwrap()[0], "idempotency-key"), Some(k1));
+    }
+
+    #[tokio::test]
+    async fn a_quota_error_is_not_repeated() {
+        let (base, heads) = local_server(vec![(429, r#"{"success":false,"error":{"code":"WORD_LIMIT_REACHED","message":"Out of words"}}"#)]);
+        let api = ApiClient::at(&base, Arc::new(Mutex::new(Tokens { access: Some("t".into()), refresh: None })));
+        let e = api.translate("hello", "en", "bo").await.unwrap_err();
+        assert_eq!(e.message, "Out of words");
+        assert_eq!(heads.lock().unwrap().len(), 1);
+    }
+
+    #[tokio::test]
+    async fn no_server_twice_says_to_check_the_connection() {
+        // A port nothing listens on.
+        let port = std::net::TcpListener::bind("127.0.0.1:0").unwrap().local_addr().unwrap().port();
+        let api = ApiClient::at(&format!("http://127.0.0.1:{port}"), Arc::new(Mutex::new(Tokens { access: Some("t".into()), refresh: None })));
+        let e = api.humanize("hello", "natural").await.unwrap_err();
+        assert_eq!(e.message, NETWORK_MESSAGE);
+        assert_eq!(e.failure_kind(), Some(FailureKind::Network));
     }
 }

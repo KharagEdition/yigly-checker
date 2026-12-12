@@ -24,7 +24,7 @@
 set -uo pipefail
 
 REQUIRED_CHECKS=${REQUIRED_CHECKS:-PR Gate,PR Rules}
-GATE_PATHS='^(\.github/|\.gitleaks\.toml$|AGENTS\.md$|CLAUDE\.md$|CONTRIBUTING\.md$|docs/engineering/)'
+GATE_PATHS='^(\.github/|\.claude/|\.gitleaks\.toml$|AGENTS\.md$|CLAUDE\.md$|CONTRIBUTING\.md$|docs/engineering/)'
 IN_CI=${GITHUB_ACTIONS:-false}
 
 summary() { [ -n "${GITHUB_STEP_SUMMARY:-}" ] && printf '%s\n' "$@" >> "$GITHUB_STEP_SUMMARY"; return 0; }

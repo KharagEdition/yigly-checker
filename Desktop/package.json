@@ -1,7 +1,7 @@
 {
   "name": "yigly-desktop",
   "private": true,
-  "version": "0.1.0",
+  "version": "0.1.1",
   "type": "module",
   "scripts": {
     "predev": "node scripts/copy-harper.mjs",
@@ -12,7 +12,7 @@
     "tauri": "tauri"
   },
   "dependencies": {
-    "@tauri-apps/api": "~2.13.0",
+    "@tauri-apps/api": "~2.12.5",
     "@tauri-apps/plugin-autostart": "^2.7.0",
     "@tauri-apps/plugin-opener": "^2.7.3",
     "harper.js": "3.2.0",
@@ -20,7 +20,7 @@
     "react-dom": "^19.3.1"
   },
   "devDependencies": {
-    "@tauri-apps/cli": "~2.13.0",
+    "@tauri-apps/cli": "~2.12.6",
     "@testing-library/react": "^16.3.3",
     "@types/react": "^19",
     "@types/react-dom": "^19",

@@ -1,0 +1,39 @@
+# The translator hub (#554) lists every language with a link in each direction, grouped by region,
+# and its filter box narrows the list; one pair page opens from it with its try box.
+url: ${BASE_URL}/translate
+tags:
+  - web
+  - smoke
+---
+- launchApp
+- extendedWaitUntil:
+    visible: "Tibetan translator for 90\\+ languages"
+    timeout: 30000
+# The first group (at 1366x900 only its first row is above the fold).
+- assertVisible: "Himalaya and South Asia"
+- assertVisible: "Tibetan → Bengali"
+- assertVisible: "Bengali → Tibetan"
+- takeScreenshot: web-translate-hub
+# Swahili is in the last group (Africa), far below the fold until the filter leaves it alone.
+# "Find a language" is both the box's placeholder and its screen-reader label (a 1-pixel span that
+# comes first in the page): index 1 is the box itself.
+- tapOn:
+    text: "Find a language"
+    index: 1
+- inputText: "swahili"
+- extendedWaitUntil:
+    visible: "Tibetan → Swahili"
+    timeout: 15000
+- assertVisible: "Africa"
+- assertNotVisible: "Tibetan → Bengali"
+- tapOn: "Tibetan → Swahili"
+- extendedWaitUntil:
+    visible: "Insert example"
+    timeout: 30000
+- assertVisible: "Translate"
+- assertVisible: "0 / 300"
+- takeScreenshot: web-translate-pair
+- scrollUntilVisible:
+    element: "Common phrases"
+    direction: DOWN
+    timeout: 60000

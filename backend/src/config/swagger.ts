@@ -340,7 +340,7 @@ Usage is counted in **words** (each Tibetan syllable counts as 3 words). Limits 
     `,
     contact: {
       name: 'YiglyChecker Team',
-      email: 'support@yiglychecker.com',
+      email: 'support@kharagedition.com',
     },
   },
 

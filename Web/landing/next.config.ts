@@ -5,6 +5,7 @@ import type { NextConfig } from "next";
 import pkg from "./package.json";
 import { securityHeaders, type HeaderEnv } from "./src/lib/security-headers";
 import { PRIVACY_URL, TERMS_URL } from "./src/lib/site";
+import { oldHostRedirects } from "./src/lib/domain-redirect";
 import { resolveBuildDate } from "./src/lib/build-date";
 
 const headerEnv: HeaderEnv = {
@@ -48,8 +49,11 @@ const nextConfig: NextConfig = {
   },
   // Short, stable links for the apps (the browser extension links <site>/privacy): the policies live
   // on GitHub Pages. Permanent, so they can be cached.
+  // The old address yiglychecker.kharagedition.com goes to yigly.app (src/lib/domain-redirect.ts),
+  // except the Desktop and extension sign-in pages. First, so /privacy on the old host goes to yigly.app.
   async redirects() {
     return [
+      ...oldHostRedirects(),
       { source: "/privacy", destination: PRIVACY_URL, permanent: true },
       { source: "/terms", destination: TERMS_URL, permanent: true },
     ];

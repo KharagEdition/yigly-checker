@@ -37,7 +37,13 @@ data class DocumentState(
     val saveSuccess: Boolean = false,
     val hasUnsavedChanges: Boolean = false,
     /** The assistant sheet is open on this tab; null when closed. */
-    val sheetTab: AssistantTab? = null
+    val sheetTab: AssistantTab? = null,
+    /**
+     * Goes up each time the text is set from outside the editor (document loaded, draft restored,
+     * a fix or rewrite written from the sheet), never for typing. The editor copies
+     * [Document.content] into its own field only when this changes ([editorFieldAfter]).
+     */
+    val contentVersion: Int = 0
 )
 
 @HiltViewModel
@@ -108,7 +114,11 @@ class DocumentViewModel @Inject constructor(
         if (documentId.isNullOrBlank()) {
             // A new draft the system closed the app on comes back as it was.
             restoreDraft(Document())?.let { draft ->
-                _state.value = _state.value.copy(document = draft, hasUnsavedChanges = true)
+                _state.value = _state.value.copy(
+                    document = draft,
+                    hasUnsavedChanges = true,
+                    contentVersion = _state.value.contentVersion + 1
+                )
                 WorkingText.current = draft.content
                 session.setText(draft.content)
             }
@@ -147,7 +157,12 @@ class DocumentViewModel @Inject constructor(
                     val draft = restoreDraft(document)
                     val shown = draft ?: document
                     WorkingText.current = shown.content
-                    _state.value = _state.value.copy(document = shown, isLoading = false, hasUnsavedChanges = draft != null)
+                    _state.value = _state.value.copy(
+                        document = shown,
+                        isLoading = false,
+                        hasUnsavedChanges = draft != null,
+                        contentVersion = _state.value.contentVersion + 1
+                    )
                     session.setText(shown.content)
                     openInitialTool()
                 } else {
@@ -192,8 +207,18 @@ class DocumentViewModel @Inject constructor(
         keepDraft(_state.value.document)
     }
 
+    /**
+     * The text changed in the editor (typing, the keyboard, paste). The editor already shows it, so
+     * [DocumentState.contentVersion] stays: bumping it would make the editor reset its own field and
+     * drop the keyboard's composing text.
+     *
+     * The editor calls this for every TextFieldValue change, and a tap, a selection or the
+     * keyboard's composing region changes only the cursor: the same text again is not an edit, so
+     * it must not mark the document unsaved or keep a draft.
+     */
     fun updateContent(content: String) {
-        if (content != _state.value.document.content) controller.onTextChanged()
+        if (content == _state.value.document.content) return
+        controller.onTextChanged()
         applyCheckWhileTyping(session)
         session.setText(content)
         WorkingText.current = content
@@ -203,6 +228,12 @@ class DocumentViewModel @Inject constructor(
             saveSuccess = false
         )
         keepDraft(_state.value.document)
+    }
+
+    /** The text was replaced from outside the editor (a fix, rewrite or translation from the sheet). */
+    fun replaceContent(content: String) {
+        updateContent(content)
+        _state.value = _state.value.copy(contentVersion = _state.value.contentVersion + 1)
     }
 
     /**

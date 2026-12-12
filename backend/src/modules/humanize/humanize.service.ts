@@ -19,6 +19,8 @@ import {
 } from './humanize.prompt';
 import type { HumanizeDto } from './humanize.schema';
 import type { AiMeta } from '../../types';
+import { streamAiCall } from '../../utils/ai-stream';
+import type { AnswerStream } from '../../utils/sse-answer';
 
 export interface HumanizeResult {
   original: string;
@@ -61,6 +63,64 @@ const promptTemplate = ChatPromptTemplate.fromMessages([
   ['human', HUMANIZE_HUMAN_TEMPLATE],
 ]);
 
+/** Everything both answer paths (JSON and streamed) need. */
+function prepare(dto: HumanizeDto, requestId: string) {
+  const sanitizedText = sanitizeForAi(dto.text, 5000);
+
+  if (detectGibberish(sanitizedText)) {
+    logger.info('Unintelligible input detected for humanize', {
+      request_id: requestId,
+      text_length: sanitizedText.length,
+    });
+    throw new AppError(
+      'UNINTELLIGIBLE_INPUT',
+      'Could not understand the input. Please check your text and try again with clearer language.',
+      400,
+    );
+  }
+
+  // A given language is reduced to one code ("English" -> "en"), so aliases neither miss the
+  // English model chain nor split the cache (audit LLM-8).
+  const detectedLang = dto.language === 'auto' ? detectLanguage(sanitizedText) : canonicalLanguage(dto.language);
+
+  // The sample only matters for the custom voice; presets ignore it.
+  const voiceSample =
+    dto.voice === 'custom' && dto.voiceSample ? sanitizeForAi(dto.voiceSample, 1500) : undefined;
+
+  // A usable rewrite is non-empty and of plausible length (audit BE-11).
+  const maxLength = maxRewriteLength(sanitizedText.length);
+  const usable = (text: string) => text.length > 0 && text.length <= maxLength;
+
+  const messages = () => promptTemplate.formatMessages({
+    language: detectedLang,
+    voice: dto.voice,
+    voice_instructions: VOICE_INSTRUCTIONS[dto.voice],
+    voice_block: buildVoiceBlock(voiceSample),
+    text: sanitizedText,
+  });
+
+  return { sanitizedText, detectedLang, voiceSample, usable, messages, routing: languageForRouting(sanitizedText, detectedLang) };
+}
+
+function usageFor(tokenTracking?: { uid: string; reservationId: string; dateKey: string; estimatedTokens: number }) {
+  return tokenTracking ? {
+    uid: tokenTracking.uid,
+    reservationId: tokenTracking.reservationId,
+    dateKey: tokenTracking.dateKey,
+    estimatedTokens: tokenTracking.estimatedTokens,
+    onTokenUsage: async (usage: { inputTokens: number; outputTokens: number; systemTokens: number }) => {
+      await tokenQuotaRepository.recordUsage(
+        tokenTracking.uid,
+        tokenTracking.dateKey,
+        usage.inputTokens,
+        usage.outputTokens,
+        tokenTracking.estimatedTokens,
+        usage.systemTokens,
+      );
+    },
+  } : undefined;
+}
+
 export const humanizeService = {
   async humanize(
     dto: HumanizeDto,
@@ -69,27 +129,7 @@ export const humanizeService = {
   ): Promise<HumanizeResult> {
     // The AI time budget counts from here, so waiting for a free AI slot is not added on top (API-4).
     const arrivedAt = Date.now();
-    const sanitizedText = sanitizeForAi(dto.text, 5000);
-
-    if (detectGibberish(sanitizedText)) {
-      logger.info('Unintelligible input detected for humanize', {
-        request_id: requestId,
-        text_length: sanitizedText.length,
-      });
-      throw new AppError(
-        'UNINTELLIGIBLE_INPUT',
-        'Could not understand the input. Please check your text and try again with clearer language.',
-        400,
-      );
-    }
-
-    // A given language is reduced to one code ("English" -> "en"), so aliases neither miss the
-    // English model chain nor split the cache (audit LLM-8).
-    const detectedLang = dto.language === 'auto' ? detectLanguage(sanitizedText) : canonicalLanguage(dto.language);
-
-    // The sample only matters for the custom voice; presets ignore it.
-    const voiceSample =
-      dto.voice === 'custom' && dto.voiceSample ? sanitizeForAi(dto.voiceSample, 1500) : undefined;
+    const { sanitizedText, detectedLang, voiceSample, usable, messages: buildMessages, routing } = prepare(dto, requestId);
 
     const cacheParams = {
       text: sanitizedText,
@@ -98,22 +138,12 @@ export const humanizeService = {
       language: detectedLang,
     };
 
-    // A usable rewrite is non-empty and of plausible length (audit BE-11).
-    const maxLength = maxRewriteLength(sanitizedText.length);
-    const usable = (text: string) => text.length > 0 && text.length <= maxLength;
-
     // A custom voice is one user's own writing sample: never put it in the shared cache (DATA-6).
     const result = await withCache('humanize', cacheParams, async () => {
       return aiRequestLimiter.execute(async () => {
         const startTime = Date.now();
 
-        const messages = await promptTemplate.formatMessages({
-          language: detectedLang,
-          voice: dto.voice,
-          voice_instructions: VOICE_INSTRUCTIONS[dto.voice],
-          voice_block: buildVoiceBlock(voiceSample),
-          text: sanitizedText,
-        });
+        const messages = await buildMessages();
 
         // Which model answered (the English chain may fall back to a later model).
         const answered: { value?: AiCallResult } = {};
@@ -125,28 +155,13 @@ export const humanizeService = {
           textLength: sanitizedText.length + (voiceSample?.length ?? 0),
           task: 'humanize',
           requestId,
-          language: languageForRouting(sanitizedText, detectedLang),
+          language: routing,
           // An empty or runaway rewrite counts as a failed attempt, so the next model gets a turn.
           validate: (raw) => {
             if (!usable(extractRewrite(raw))) throw new AppError('AI_INVALID_RESPONSE', customerMessage('AI_INVALID_RESPONSE'), 502);
           },
           onResult: (r) => { answered.value = r; },
-          usageOptions: tokenTracking ? {
-            uid: tokenTracking.uid,
-            reservationId: tokenTracking.reservationId,
-            dateKey: tokenTracking.dateKey,
-            estimatedTokens: tokenTracking.estimatedTokens,
-            onTokenUsage: async (usage) => {
-              await tokenQuotaRepository.recordUsage(
-                tokenTracking.uid,
-                tokenTracking.dateKey,
-                usage.inputTokens,
-                usage.outputTokens,
-                tokenTracking.estimatedTokens,
-                usage.systemTokens,
-              );
-            },
-          } : undefined,
+          usageOptions: usageFor(tokenTracking),
         });
 
         const processingTimeMs = Date.now() - startTime;
@@ -187,5 +202,46 @@ export const humanizeService = {
         processingTimeMs: result.processingTimeMs,
       },
     };
+  },
+
+  /**
+   * The same rewrite, streamed (utils/sse-answer.ts): the text goes to `out` as it is written (version 0), and the
+   * result is the same object `humanize` returns, its text cleaned as there. Not cached: a stream is always new.
+   */
+  async humanizeStream(
+    dto: HumanizeDto,
+    requestId: string,
+    tokenTracking: { uid: string; reservationId: string; dateKey: string; estimatedTokens: number } | undefined,
+    out: AnswerStream,
+  ): Promise<HumanizeResult> {
+    const arrivedAt = Date.now();
+    const { sanitizedText, detectedLang, voiceSample, usable, messages, routing } = prepare(dto, requestId);
+    return aiRequestLimiter.execute(async () => {
+      const startTime = Date.now();
+      const { raw, result } = await streamAiCall({
+        startedAt: arrivedAt,
+        service: 'humanize',
+        messages: await messages(),
+        textLength: sanitizedText.length + (voiceSample?.length ?? 0),
+        task: 'humanize',
+        requestId,
+        language: routing,
+        validate: (r) => {
+          if (!usable(extractRewrite(r))) throw new AppError('AI_INVALID_RESPONSE', customerMessage('AI_INVALID_RESPONSE'), 502);
+        },
+        usageOptions: usageFor(tokenTracking),
+        onText: (t) => out.delta(0, t),
+        onReset: () => out.reset(),
+        onComplete: () => out.complete(),
+        signal: out.signal,
+      });
+      return {
+        original: sanitizedText,
+        humanized: extractRewrite(raw),
+        voice: dto.voice,
+        language: detectedLang,
+        meta: { model: result.model, provider: result.provider, processingTimeMs: Date.now() - startTime },
+      };
+    });
   },
 };

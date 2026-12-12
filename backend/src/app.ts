@@ -111,7 +111,7 @@ app.use(
     callback(null, {
       // X-Admin-Key is not allowed: admin calls come from scripts, never from a web page.
       // X-Client-*: platform, app version and time zone for analytics (safety/request-context.ts).
-      allowedHeaders: ['Authorization', 'Content-Type', 'X-Request-ID', 'X-Client-Platform', 'X-Client-Version', 'X-Client-TZ'],
+      allowedHeaders: ['Authorization', 'Content-Type', 'X-Request-ID', 'X-Client-Platform', 'X-Client-Version', 'X-Client-TZ', 'Idempotency-Key'],
       exposedHeaders: ['X-Request-ID'], // the website reads it to attach feedback to a result
       methods: ['DELETE', 'GET', 'PATCH', 'POST'],
       origin: allowed,

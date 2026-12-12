@@ -69,6 +69,12 @@ export const ANALYTICS_PATHS = {
   usage: "/v1/admin/analytics/usage",
   errors: "/v1/admin/analytics/errors",
   payments: "/v1/admin/analytics/payments",
+  /** `?days=` and optional `?channel=` (VisitChannel): website visits by where they came from. */
+  visitSources: "/v1/admin/analytics/visit-sources",
+  /** `?days=` (7, 28, 90) and `?by=` (SpeedDim, the breakdown of the daily series; default "task"). */
+  speed: "/v1/admin/analytics/speed",
+  /** `?days=` (7, 28, 90). */
+  afterSlow: "/v1/admin/analytics/after-slow",
 } as const;
 
 export type AnalyticsEndpoint = keyof typeof ANALYTICS_PATHS;
@@ -521,6 +527,160 @@ export interface Payments {
   clientEvents: { event: string; platform: Platform; count: number }[];
 }
 
+// ---------- where visitors come from ----------
+
+/** Where a website visit came from (Web/landing/src/lib/visit-source.ts). */
+export type VisitChannel = "search" | "ai" | "social" | "campaign" | "referral" | "direct";
+
+/**
+ * Visits (website sessions that said where they came from) and what those sessions did next.
+ * Every count is of visits: a visit that used the free try three times counts once.
+ */
+export interface VisitCounts {
+  visits: number;
+  /** Used a free try (`free_try_used`). */
+  freeTry: number;
+  /** Hit the free-try limit (`free_try_limit_hit`). */
+  freeTryLimit: number;
+  /** Opened sign-up (`signup_started`). */
+  signupStarted: number;
+  /** Chose a sign-in method (`sign_in_method_selected`): Google or email. */
+  signInChosen: number;
+  /**
+   * Started already signed in (returning users). Whether an anonymous visit later signed in is not
+   * known: the website starts new ids on sign-in, so the two are never linked (by design).
+   */
+  signedInAtStart: number;
+}
+
+export interface VisitSources {
+  /** The `channel` filter applied to `daily`, `sources`, `landings` and `campaigns`; null = all. */
+  channel: VisitChannel | null;
+  /** All channels, in the window (not filtered), most visits first. */
+  byChannel: (VisitCounts & { channel: VisitChannel })[];
+  /** Every day of the window, oldest first, zero-filled: visits per channel. */
+  daily: { day: string; visits: number; byChannel: Record<VisitChannel, number> }[];
+  /** Top referring hosts / utm sources, most visits first (at most VISIT_TOP). */
+  sources: (VisitCounts & { source: string; channel: VisitChannel })[];
+  /** Top first pages, most visits first (at most VISIT_TOP). */
+  landings: (VisitCounts & { landing: string })[];
+  /** Visits with a utm_source, per source / medium / campaign (at most VISIT_TOP). */
+  campaigns: (VisitCounts & { source: string; medium: string | null; campaign: string | null })[];
+  totals: VisitCounts;
+}
+
+/** Most rows in each top list of VisitSources. */
+export const VISIT_TOP = 50;
+
+// ---------- speed (agg_speed, Analytics/docs/SPEED-DASHBOARD.md) ----------
+
+/**
+ * What a speed row is broken down by. `all` has the one key "*"; `task` = api_request feature;
+ * `language` = detected language; `length` = length bucket (short ≤100, medium ≤500, long ≤1500,
+ * xlong chars); `client` = app family from the User-Agent (android, ios, desktop, browser, other,
+ * unknown); `model` = the model that answered; `first_model` = the model the chain tried first.
+ */
+export type SpeedDim = "all" | "task" | "language" | "length" | "client" | "model" | "first_model";
+
+/**
+ * Counts and latency percentiles of AI requests (rules-only /quick left out). Percentiles are null
+ * when nothing was measured. Fields of later steps (hedging, chunks, streaming, auto_retry) are 0 or
+ * null until the backend records them: show "no data yet" then.
+ */
+export interface SpeedStats {
+  requests: number;
+  /** status < 400 (a rules answer after an AI failure included). */
+  answered: number;
+  /** status >= 500, or the rules answered because the AI failed. */
+  failed: number;
+  /** status 499: the app gave up before the answer. */
+  abandoned: number;
+  /** Other 4xx (limits, bad input): not in the percentiles. */
+  refused: number;
+  /** Answered within 1 s / 3 s / 10 s (of `answered`). */
+  within1s: number;
+  within3s: number;
+  within10s: number;
+  /** End-to-end server time of answered requests. */
+  p50Ms: number | null;
+  p90Ms: number | null;
+  p95Ms: number | null;
+  p99Ms: number | null;
+  /** How long people waited: answered + failed + abandoned. */
+  waitP50Ms: number | null;
+  waitP90Ms: number | null;
+  waitP99Ms: number | null;
+  /** Time inside model calls (answered requests that called a model). */
+  aiP50Ms: number | null;
+  aiP95Ms: number | null;
+  /** The chain's first model attempt (Step 2). */
+  firstAttempts: number;
+  firstAttemptP50Ms: number | null;
+  firstAttemptP95Ms: number | null;
+  /** Requests that went through the model chain (Step 2 records it). */
+  chainRequests: number;
+  hedgeFired: number;
+  /** The hedged second attempt answered first. */
+  hedgeWon: number;
+  /** Answered by another model than the first one, without a hedge win (the chain fell back). */
+  fellBack: number;
+  /** No model answered. */
+  chainFailed: number;
+  rulesFallback: number;
+  cacheHits: number;
+  /** The app's own silent repeat (same Idempotency-Key). */
+  autoRetries: number;
+  /** Requests that say whether they streamed (Step 3); `streamed` of those did. */
+  streamKnown: number;
+  streamed: number;
+  /** Requests split into chunks (Step 3), total chunks, and chunks answered from the cache. */
+  chunked: number;
+  chunks: number;
+  chunkCacheHits: number;
+  firstChunks: number;
+  firstChunkP50Ms: number | null;
+  firstChunkP95Ms: number | null;
+}
+
+export interface SpeedGroup extends SpeedStats {
+  dim: SpeedDim;
+  key: string;
+  /** Provider of `model` / `first_model` rows, else null. */
+  provider: string | null;
+}
+
+export interface Speed {
+  /** Breakdown of `daily` besides "all". */
+  by: SpeedDim;
+  /** Per UTC day, oldest first: dim "all" and the `by` breakdown (its 8 busiest keys). */
+  daily: (SpeedGroup & { day: string })[];
+  /** Over the whole window, every breakdown. */
+  groups: SpeedGroup[];
+  /** Per UTC hour 0..23 over the window: dim "all" and per answering model. */
+  hourly: (SpeedGroup & { hour: number })[];
+  /** Week heatmap, all requests: `dow` 1 = Sunday … 7 = Saturday, UTC. */
+  weekHour: { dow: number; hour: number; requests: number; p50Ms: number | null; p95Ms: number | null; abandoned: number }[];
+}
+
+// ---------- after slow answers (agg_after_slow) ----------
+
+export type AnswerOutcome = "fast" | "slow" | "very_slow" | "failed" | "abandoned";
+export type NextAction = "app_retry" | "rerun" | "other_task" | "kept_using" | "left";
+export type SlowShareBucket = "none" | "some" | "many" | "most";
+
+export interface AfterSlow {
+  /** The thresholds the job used, so labels match the numbers. */
+  thresholds: { slowMs: number; verySlowMs: number; retryWindowS: number; sessionGapS: number; returnDays: number };
+  /** Answers by outcome and what the same person did next. `dim` all (key "*"), task or client. */
+  next: { dim: "all" | "task" | "client"; key: string; outcome: AnswerOutcome; action: NextAction; answers: number; users: number }[];
+  /**
+   * People with AI answers in the window (before the last `returnDays` days), by the share of their
+   * answers that were slow, failed or abandoned (none 0, some ≤ 20 %, many ≤ 50 %, most > 50 %), and
+   * how many were active again in the last `returnDays` days. Empty for days = 7.
+   */
+  comeBack: { bucket: SlowShareBucket; users: number; returned: number; answers: number }[];
+}
+
 /** Response data type of each endpoint. */
 export interface AnalyticsData {
   me: StaffMe;
@@ -538,4 +698,7 @@ export interface AnalyticsData {
   usage: Usage;
   errors: Errors;
   payments: Payments;
+  visitSources: VisitSources;
+  speed: Speed;
+  afterSlow: AfterSlow;
 }

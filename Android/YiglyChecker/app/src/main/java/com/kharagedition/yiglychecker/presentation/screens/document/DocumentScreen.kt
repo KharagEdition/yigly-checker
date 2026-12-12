@@ -41,6 +41,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -51,6 +52,8 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextRange
@@ -67,7 +70,10 @@ import com.kharagedition.yiglychecker.R
 import com.kharagedition.yiglychecker.assistant.AssistantTab
 import com.kharagedition.yiglychecker.domain.model.formatCount
 import com.kharagedition.yiglychecker.presentation.assistant.AssistantSheet
+import com.kharagedition.yiglychecker.presentation.components.BetaBadge
 import com.kharagedition.yiglychecker.presentation.components.YiglyTopBar
+import com.kharagedition.yiglychecker.presentation.components.betaDescription
+import com.kharagedition.yiglychecker.presentation.components.isBeta
 import com.kharagedition.yiglychecker.ui.theme.extra
 import com.kharagedition.yiglychecker.ui.theme.tibetanAware
 
@@ -179,10 +185,14 @@ fun DocumentScreen(
                             modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp).then(closeSheetOnFocus)
                         )
 
-                        // Keep the cursor when text is replaced from the sheet.
-                        var field by remember { mutableStateOf(TextFieldValue(doc.content)) }
-                        if (field.text != doc.content) {
-                            field = TextFieldValue(doc.content, TextRange(doc.content.length))
+                        // The field is the editor's own: typing changes it first, and the view model
+                        // follows. Text set from outside (load, restore, the sheet) comes in only when
+                        // contentVersion changes, so a late state never resets what is being typed.
+                        var field by remember { mutableStateOf(TextFieldValue(doc.content, TextRange(doc.content.length))) }
+                        var seenVersion by remember { mutableIntStateOf(state.contentVersion) }
+                        editorFieldAfter(field, seenVersion, doc.content, state.contentVersion)?.let {
+                            field = it
+                            seenVersion = state.contentVersion
                         }
                         BasicTextField(
                             value = field,
@@ -199,7 +209,7 @@ fun DocumentScreen(
                             visualTransformation = IssueUnderline(issueRanges, issueColor),
                             decorationBox = { inner ->
                                 Box(Modifier.padding(bottom = 24.dp)) {
-                                    if (doc.content.isEmpty()) {
+                                    if (field.text.isEmpty()) {
                                         Text(
                                             stringResource(R.string.s_body_hint),
                                             style = MaterialTheme.typography.bodyLarge,
@@ -259,7 +269,7 @@ fun DocumentScreen(
             if (state.sheetTab != null) {
                 AssistantSheet(
                     controller = viewModel.controller,
-                    onWriteText = { edit -> viewModel.updateContent(edit.after); true },
+                    onWriteText = { edit -> viewModel.replaceContent(edit.after); true },
                     onUpgrade = {
                         viewModel.closeSheet()
                         onUpgradeClick()
@@ -306,23 +316,27 @@ private fun ToolBar(count: Int, onCheck: () -> Unit, onTone: () -> Unit, onTrans
     Surface(color = MaterialTheme.extra.card, contentColor = MaterialTheme.colorScheme.onSurface, tonalElevation = 2.dp) {
         Row(
             modifier = Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 8.dp, vertical = 6.dp),
-            horizontalArrangement = Arrangement.SpaceEvenly
+            // Four equal shares: a long name (or the Tibetan Beta pill) in one tool cannot squeeze the next.
+            verticalAlignment = Alignment.Top
         ) {
-            Tool(Icons.Filled.CheckCircle, stringResource(R.string.s_tool_check), onCheck, badge = count)
-            Tool(Icons.Filled.Tune, stringResource(R.string.s_tool_tone), onTone)
-            Tool(Icons.Filled.Translate, stringResource(R.string.s_tool_translate), onTranslate)
-            Tool(Icons.Filled.AutoFixHigh, stringResource(R.string.s_tool_humanize), onHumanize)
+            Tool(Icons.Filled.CheckCircle, stringResource(R.string.s_tool_check), onCheck, Modifier.weight(1f), badge = count, beta = AssistantTab.REVIEW.isBeta)
+            Tool(Icons.Filled.Tune, stringResource(R.string.s_tool_tone), onTone, Modifier.weight(1f), beta = AssistantTab.REWRITE.isBeta)
+            Tool(Icons.Filled.Translate, stringResource(R.string.s_tool_translate), onTranslate, Modifier.weight(1f), beta = AssistantTab.TRANSLATE.isBeta)
+            Tool(Icons.Filled.AutoFixHigh, stringResource(R.string.s_tool_humanize), onHumanize, Modifier.weight(1f), beta = AssistantTab.HUMANIZE.isBeta)
         }
     }
 }
 
 @Composable
-private fun Tool(icon: ImageVector, label: String, onClick: () -> Unit, badge: Int = 0) {
+private fun Tool(icon: ImageVector, label: String, onClick: () -> Unit, modifier: Modifier = Modifier, badge: Int = 0, beta: Boolean = false) {
+    // "Translate, beta" for TalkBack; the pill itself is hidden from it.
+    val spoken = if (beta) betaDescription(label) else null
     Column(
-        modifier = Modifier
+        modifier = modifier
             .clip(RoundedCornerShape(12.dp))
             .clickable(onClick = onClick)
-            .padding(horizontal = 16.dp, vertical = 8.dp),
+            .then(if (spoken != null) Modifier.semantics { contentDescription = spoken } else Modifier)
+            .padding(horizontal = 2.dp, vertical = 8.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Box {
@@ -337,7 +351,9 @@ private fun Tool(icon: ImageVector, label: String, onClick: () -> Unit, badge: I
                 )
             }
         }
-        Text(label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
+        // Under the name: the four tools share one row, there is no room beside it.
+        if (beta) BetaBadge(color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 2.dp))
     }
 }
 
@@ -354,4 +370,21 @@ private class IssueUnderline(private val ranges: List<IntRange>, private val col
         }
         return TransformedText(styled, OffsetMapping.Identity)
     }
+}
+
+/**
+ * The editor's field after the view model's state arrives, or null to keep the field as it is.
+ *
+ * The field changes only when [version] (DocumentState.contentVersion) differs from the one the
+ * field last took, that is when the text was set from outside the editor. Comparing the text
+ * instead (`field.text != content`) broke typing: the state reaches the screen through
+ * collectAsState a frame after onValueChange, so for one recomposition the field held "T" while
+ * the state still said "". The field was reset to "" and then to "T" with a new TextFieldValue,
+ * which drops the keyboard's composing region and moves the cursor to the end; the keyboard then
+ * committed its composing "T" again, and "This" became "TThis".
+ */
+internal fun editorFieldAfter(field: TextFieldValue, seenVersion: Int, content: String, version: Int): TextFieldValue? {
+    if (version == seenVersion) return null
+    if (field.text == content) return field
+    return TextFieldValue(content, TextRange(content.length))
 }

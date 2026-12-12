@@ -17,6 +17,9 @@
  *   GET /usage?days=                                       usage, estimated cost, users near their limit
  *   GET /errors?days=                                      client errors, AI failures, 5xx
  *   GET /payments?days=                                    payment client events (no billing yet)
+ *   GET /visit-sources?days=&channel=                      website visits by channel, source, landing page
+ *   GET /speed?days=&by=                                   server and AI speed, providers, hedging, streaming
+ *   GET /after-slow?days=                                  what people do after slow or failed answers
  */
 import { Router, type Request } from 'express';
 import { z } from 'zod';
@@ -35,9 +38,13 @@ import {
   retentionFrom,
   rulesVsAiFrom,
   usageFrom,
+  visitSourcesFrom,
   whoWhereFrom,
 } from '../../analytics/agg/screens';
+import { VISIT_CHANNELS } from '../../analytics/agg/visit-sources';
+import { afterSlowFrom, speedFrom, SPEED_DIMS } from '../../analytics/agg/speed';
 import logger from '../../utils/logger';
+import type { SpeedDim, VisitChannel } from './contract';
 
 export const CACHE_TTL_MS = 5 * 60_000;
 /** Most distinct filter sets kept; the oldest goes first. */
@@ -55,6 +62,8 @@ const source = code(/^[A-Za-z0-9_.:-]{1,64}$/, 'Unknown source');
 const week = code(/^\d{4}-\d{2}-\d{2}$/, 'Week is YYYY-MM-DD (Monday)');
 const language = code(/^[a-z]{2,3}(-[A-Za-z0-9]{2,8})?$/, 'Unknown language');
 const limit = z.coerce.number().int().min(1).max(200).default(100);
+const channel = z.enum(VISIT_CHANNELS as [string, ...string[]]).optional();
+const by = z.enum(SPEED_DIMS as [string, ...string[]]).default('task');
 
 export const QUERY_SCHEMAS = {
   overview: z.object({ days }).strict(),
@@ -67,6 +76,9 @@ export const QUERY_SCHEMAS = {
   usage: z.object({ days }).strict(),
   errors: z.object({ days }).strict(),
   payments: z.object({ days }).strict(),
+  visitSources: z.object({ days, channel }).strict(),
+  speed: z.object({ days, by }).strict(),
+  afterSlow: z.object({ days }).strict(),
 };
 
 /** The fixed SQL of each screen. Values only as @parameters; tables only as {{placeholders}}. */
@@ -88,6 +100,12 @@ WHERE kind IN ('heavy', 'plan_users') OR day >= DATE_SUB(DATE(@now), INTERVAL @d
 WHERE window_days = @days OR (kind = 'daily' AND day >= DATE_SUB(DATE(@now), INTERVAL @days DAY))`,
   payments: `SELECT * FROM {{agg_usage}}
 WHERE kind = 'payment' AND day >= DATE_SUB(DATE(@now), INTERVAL @days DAY)`,
+  visitSources: `SELECT * FROM {{agg_visit_sources}} WHERE day >= DATE_SUB(DATE(@now), INTERVAL @days DAY)`,
+  // Daily rows of the chosen breakdown only (and "all"): the table also holds every other one.
+  speed: `SELECT * FROM {{agg_speed}}
+WHERE (kind = 'daily' AND day >= DATE_SUB(DATE(@now), INTERVAL @days DAY) AND dim IN ('all', @by))
+   OR (kind != 'daily' AND window_days = @days)`,
+  afterSlow: `SELECT * FROM {{agg_after_slow}} WHERE window_days = @days`,
 } as const;
 
 /** Types BigQuery cannot infer from a null value. */
@@ -195,6 +213,17 @@ export function createScreensRouter(deps: ScreensDeps): Router {
   screen('/errors', QUERY_SCHEMAS.errors, async (w, q, now) => errorsFrom(await rows(w, SCREEN_SQL.errors, { now, days: q.days }), q.days, now));
 
   screen('/payments', QUERY_SCHEMAS.payments, async (w, q, now) => paymentsFrom(await rows(w, SCREEN_SQL.payments, { now, days: q.days }), q.days, now));
+
+  // Counts only: the channel filter is applied in TypeScript, so one query serves every channel.
+  screen('/visit-sources', QUERY_SCHEMAS.visitSources, async (w, q, now) =>
+    visitSourcesFrom(await rows(w, SCREEN_SQL.visitSources, { now, days: q.days }), { days: q.days, channel: q.channel as VisitChannel | undefined }, now),
+  );
+
+  screen('/speed', QUERY_SCHEMAS.speed, async (w, q, now) =>
+    speedFrom(await rows(w, SCREEN_SQL.speed, { now, days: q.days, by: q.by }), q.days, q.by as SpeedDim, now),
+  );
+
+  screen('/after-slow', QUERY_SCHEMAS.afterSlow, async (w, q, now) => afterSlowFrom(await rows(w, SCREEN_SQL.afterSlow, { days: q.days }), q.days, now));
 
   return router;
 }

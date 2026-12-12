@@ -92,7 +92,7 @@ describe("rules upload through the worker", () => {
     expect(uploads()).toHaveLength(1);
     expect(uploads()[0]?.items[0]).toMatchObject({ text: "i wnat tea.", trigger: "ai_check", fieldId: FIELD });
     // The check itself went out as before (the field id is not part of its body).
-    expect(call).toHaveBeenCalledWith(ENDPOINTS.check, "POST", { text: "i wnat tea.", language: "auto", allowRulesFallback: true }, "req-1");
+    expect(call).toHaveBeenCalledWith(ENDPOINTS.check, "POST", { text: "i wnat tea.", language: "auto", allowRulesFallback: true }, "req-1", undefined, { key: expect.any(String), timeoutMs: 20_000 });
     await vi.advanceTimersByTimeAsync(RULES_UPLOAD_IDLE_MS * 2);
     expect(uploads()).toHaveLength(1);
   });

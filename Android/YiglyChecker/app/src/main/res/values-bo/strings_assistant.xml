@@ -15,6 +15,10 @@
     <string name="a_tab_rewrite">བསྐྱར་འབྲི།</string>
     <string name="a_tab_humanize">རང་བཞིན་དུ་བསྒྱུར།</string>
     <string name="a_tab_translate">ཡིག་སྒྱུར།</string>
+    <!-- Added 2026-12-11 (Beta labels). AI draft. TODO(bo, native review). -->
+    <string name="beta_label">ཚོད་ལྟའི་པར་གཞི།</string>
+    <string name="beta_cd">%1$s ཚོད་ལྟའི་པར་གཞི།</string>
+    <string name="a_translate_languages">སྐད་རིགས་ %1$s · ཚོད་ལྟའི་པར་གཞི།</string>
     <string name="a_use">བེད་སྤྱོད།</string>
     <string name="a_close">ཁ་རྒྱག</string>
     <string name="a_accept">དང་ལེན།</string>
@@ -107,9 +111,9 @@
     <string name="a_back">རྒྱབ་ལོག</string>
 
     <!-- Hard-coded in Kotlin until 2026-11-30. AI draft, TODO(bo, native review). -->
-    <string name="a_err_network">Yigly ལ་འབྲེལ་བ་བྱེད་མ་ཐུབ། དྲ་རྒྱའི་འབྲེལ་མཐུད་ལ་ལྟོས་ནས་ཡང་བསྐྱར་ཚོད་ལྟ་གནང་།</string>
+    <string name="a_err_network">ཡིག་ལེགས་ལ་འབྲེལ་བ་བྱེད་མ་ཐུབ། དྲ་རྒྱའི་འབྲེལ་མཐུད་ལ་ལྟ་རྟོག་བྱས་ནས་ཡང་བསྐྱར་ཚོད་ལྟ་གནང་།</string>
     <string name="a_err_server">ད་ལྟ་ Yigly ལ་འབྲེལ་བ་བྱེད་མ་ཐུབ། ཏོག་ཙམ་རྗེས་ཡང་བསྐྱར་ཚོད་ལྟ་གནང་།</string>
-    <string name="a_err_timeout">Yigly ཡི་ལན་འབྱོར་བར་ཡུན་རིང་འགོར་སོང་། ཡང་བསྐྱར་ཚོད་ལྟ་གནང་།</string>
+    <string name="a_err_ai_slow">AI ཡིས་ལན་འདེབས་བྱེད་པར་ཡུན་རིང་འགོར་སོང་། ཡང་བསྐྱར་ཚོད་ལྟ་གནང་།</string>
     <string name="a_err_sign_in">འདི་བེད་སྤྱོད་ཆེད་ Yigly Checker ལ་ནང་འཛུལ་གནང་།</string>
     <string name="a_err_generic">ནོར་འཁྲུལ་ཞིག་བྱུང་། ཡང་བསྐྱར་ཚོད་ལྟ་གནང་།</string>
     <string name="a_register_honorific">ཞེ་ས།</string>

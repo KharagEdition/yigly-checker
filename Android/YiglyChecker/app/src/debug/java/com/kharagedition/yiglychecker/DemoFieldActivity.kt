@@ -19,7 +19,9 @@ import android.widget.TextView
  * app. Besides the plain field, fields that behave like ones in other apps:
  * - a multi-line search box that asks for the Search action (the Play Store's; a plain multi-line
  *   EditText would add IME_FLAG_NO_ENTER_ACTION itself, so this one takes it off again);
- * - a chat box with TYPE_TEXT_FLAG_NO_SUGGESTIONS and the Send action (a game's, Gemini's).
+ * - a chat box with TYPE_TEXT_FLAG_NO_SUGGESTIONS and the Send action (a game's, Gemini's);
+ * - number fields for the keyboard's number pad: a PIN (number password, Done), an amount (signed
+ *   decimal, Next), a phone number and a date.
  * The line under them names the last editor action the keyboard performed.
  */
 class DemoFieldActivity : Activity() {
@@ -88,6 +90,21 @@ class DemoFieldActivity : Activity() {
             setOnEditorActionListener(actionListener("send"))
             layoutParams = wide()
         })
+        for ((name, type, action) in listOf(
+            Triple("PIN (number password, Done action)", InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_VARIATION_PASSWORD, EditorInfo.IME_ACTION_DONE),
+            Triple("Amount (signed decimal number, Next action)",
+                InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_SIGNED or InputType.TYPE_NUMBER_FLAG_DECIMAL, EditorInfo.IME_ACTION_NEXT),
+            Triple("Phone number", InputType.TYPE_CLASS_PHONE, EditorInfo.IME_ACTION_DONE),
+            Triple("Date", InputType.TYPE_CLASS_DATETIME or InputType.TYPE_DATETIME_VARIATION_DATE, EditorInfo.IME_ACTION_DONE)
+        )) {
+            root.addView(label(name))
+            root.addView(EditText(this).apply {
+                textSize = 18f
+                inputType = type
+                imeOptions = action
+                layoutParams = wide()
+            })
+        }
         root.addView(status)
         setContentView(ScrollView(this).apply { addView(root) })
     }

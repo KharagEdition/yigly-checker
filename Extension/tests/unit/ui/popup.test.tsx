@@ -52,6 +52,11 @@ describe("Popup", () => {
     expect(host.textContent).toContain("Ann");
     expect(host.textContent).toContain("Plan: Free");
     expect(host.textContent).toContain("Words used today: 1,200 of 5,000");
+    // As Desktop's Settings → Account: a link to the account page on the website, in a new tab.
+    const account = [...host.querySelectorAll("a")].find((a) => a.textContent === "Your account")!;
+    expect(account.getAttribute("href")).toMatch(/^https?:\/\/[^/]+\/writing\/profile$/);
+    expect(account.getAttribute("target")).toBe("_blank");
+    expect(account.getAttribute("rel")).toContain("noopener");
     await act(async () => button("Sign out")!.click());
     expect(ask).not.toHaveBeenCalledWith({ action: "signOut" });
     expect(host.textContent).toContain("also signs you out of Yigly on your other devices");

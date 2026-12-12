@@ -44,6 +44,8 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -70,6 +72,9 @@ import com.kharagedition.yiglychecker.R
 import com.kharagedition.yiglychecker.assistant.TextEdit
 import com.kharagedition.yiglychecker.assistant.AssistantController
 import com.kharagedition.yiglychecker.assistant.AssistantTab
+import com.kharagedition.yiglychecker.presentation.components.BetaBadge
+import com.kharagedition.yiglychecker.presentation.components.betaDescription
+import com.kharagedition.yiglychecker.presentation.components.isBeta
 import com.kharagedition.yiglychecker.presentation.feedback.FeedbackSheetHost
 import com.kharagedition.yiglychecker.ui.theme.BwTheme
 import com.kharagedition.yiglychecker.ui.theme.bw
@@ -246,7 +251,8 @@ private fun Tabs(tab: AssistantTab, showCrown: Boolean, onTab: (AssistantTab) ->
                     TabButton(
                         label = stringResource(t.labelRes()),
                         selected = t == tab,
-                        crown = showCrown && t == AssistantTab.HUMANIZE
+                        crown = showCrown && t == AssistantTab.HUMANIZE,
+                        beta = t.isBeta
                     ) { onTab(t) }
                 }
             }
@@ -259,17 +265,25 @@ private fun Tabs(tab: AssistantTab, showCrown: Boolean, onTab: (AssistantTab) ->
 }
 
 @Composable
-private fun TabButton(label: String, selected: Boolean, crown: Boolean, onClick: () -> Unit) {
+private fun TabButton(label: String, selected: Boolean, crown: Boolean, beta: Boolean, onClick: () -> Unit) {
     val premium = stringResource(R.string.a_premium)
+    // "Translate, beta" (and ", Premium" after it when locked).
+    val spoken = if (beta) betaDescription(label) else label
+    // The tab row scrolls: a tab the sheet opened on (Translate, Humanize) may start off screen
+    // now that the tabs carry Beta pills, so bring the chosen one into view.
+    val intoView = remember { BringIntoViewRequester() }
+    LaunchedEffect(selected) { if (selected) intoView.bringIntoView() }
     Column(
         modifier = Modifier
+            .bringIntoViewRequester(intoView)
             // The underline spans the tab's own width.
             .width(IntrinsicSize.Max)
             .clickable(onClick = onClick)
             .semantics {
                 role = Role.Tab
                 this.selected = selected
-                if (crown) contentDescription = "$label, $premium"
+                if (crown) contentDescription = "$spoken, $premium"
+                else if (beta) contentDescription = spoken
             }
             .heightIn(min = 40.dp),
         verticalArrangement = Arrangement.Bottom
@@ -285,6 +299,10 @@ private fun TabButton(label: String, selected: Boolean, crown: Boolean, onClick:
                 color = if (selected) bw.ink else bw.ink3,
                 maxLines = 1
             )
+            if (beta) {
+                Spacer(Modifier.width(4.dp))
+                BetaBadge(color = bw.ink3)
+            }
             if (crown) {
                 Spacer(Modifier.width(3.dp))
                 Icon(Icons.Filled.WorkspacePremium, contentDescription = null, tint = bw.ink3, modifier = Modifier.size(13.dp))

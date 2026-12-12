@@ -5,6 +5,10 @@
     <string name="a_tab_rewrite">Rewrite</string>
     <string name="a_tab_humanize">Humanize</string>
     <string name="a_tab_translate">Translate</string>
+    <!-- Beta labels: the AI features still being improved. Grammar and spelling checking is not beta. -->
+    <string name="beta_label">Beta</string>
+    <string name="beta_cd">%1$s, beta</string>
+    <string name="a_translate_languages">%1$s languages · Beta</string>
     <string name="a_use">Use</string>
     <string name="a_close">Close</string>
     <string name="a_accept">Accept</string>
@@ -155,9 +159,9 @@
     <string name="a_back">Back</string>
 
     <!-- Hard-coded in Kotlin until 2026-11-30 (i18n audit). -->
-    <string name="a_err_network">Can\'t reach Yigly. Check your internet connection and try again.</string>
+    <string name="a_err_network">Couldn\'t reach Yigly. Check your connection and try again.</string>
     <string name="a_err_server">Can\'t reach Yigly right now. Try again in a moment.</string>
-    <string name="a_err_timeout">Yigly took too long to answer. Try again.</string>
+    <string name="a_err_ai_slow">The AI was slow to answer. Please try again.</string>
     <string name="a_err_sign_in">Sign in to Yigly Checker to use this.</string>
     <string name="a_err_generic">Something went wrong. Try again.</string>
     <string name="a_register_honorific">honorific</string>

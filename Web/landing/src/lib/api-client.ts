@@ -7,6 +7,7 @@ import { getIdToken } from "firebase/auth";
 import { auth } from "./firebase";
 import { getAccessToken, getRefreshToken, storeAccessToken, storeTokens, clearTokens } from "./auth";
 import { uuid } from "./analytics";
+import { attemptLimitMs, inputLength, NETWORK_ERROR, withOneRepeat } from "./ai-retry";
 
 // --------------------------------------------
 // Token Refresh
@@ -118,6 +119,15 @@ export class ApiError extends Error {
   }
 }
 
+/** English text of a request that got no answer; the editor shows its own (editor.err.network). */
+const NO_ANSWER_MESSAGE = "Couldn't reach Yigly. Check your connection and try again.";
+
+/** Headers every AI call carries (ApiClient.sendAi). */
+interface AiHeaders {
+  requestId: string;
+  idempotencyKey: string;
+}
+
 // --------------------------------------------
 // API Client Class
 // --------------------------------------------
@@ -126,11 +136,15 @@ class ApiClient {
   constructor(private baseUrl: string) {}
 
   /** fetch with the access token, one retry after refreshing it, and ApiError on failure. */
-  private async send(endpoint: string, options?: RequestInit, requestId?: string): Promise<Response> {
+  private async send(endpoint: string, options?: RequestInit, ai?: AiHeaders): Promise<Response> {
     const token = getAccessToken();
     const headers: Record<string, string> = { "Content-Type": "application/json" };
-    // AI calls carry our own id so feedback can point at the result (and its model).
-    if (requestId) headers["X-Request-ID"] = requestId;
+    // AI calls carry our own id so feedback can point at the result (and its model), and the action's
+    // Idempotency-Key so the server charges a silent repeat once (lib/ai-retry.ts).
+    if (ai) {
+      headers["X-Request-ID"] = ai.requestId;
+      headers["Idempotency-Key"] = ai.idempotencyKey;
+    }
 
     if (token) {
       headers["Authorization"] = `Bearer ${token}`;
@@ -161,8 +175,11 @@ class ApiClient {
     return response;
   }
 
-  private async request<T>(endpoint: string, options?: RequestInit, requestId?: string): Promise<T> {
-    const response = await this.send(endpoint, options, requestId);
+  private async request<T>(endpoint: string, options?: RequestInit): Promise<T> {
+    return this.unwrap<T>(await this.send(endpoint, options));
+  }
+
+  private async unwrap<T>(response: Response): Promise<T> {
     const json = await response.json();
 
     // Extract from {success: true, data: {...}}
@@ -176,10 +193,27 @@ class ApiClient {
     return json as T;
   }
 
-  /** An AI call: sends a new X-Request-ID and returns it with the result (and data.meta). */
+  /**
+   * Sends one AI action: a new Idempotency-Key for the action, a time limit per attempt, and one
+   * silent repeat with the same key and body when the first attempt got no answer or the AI was slow
+   * (lib/ai-retry.ts). Each attempt has its own X-Request-ID; `run` reads the answer within the limit.
+   */
+  private sendAi<T>(endpoint: string, body: unknown, run: (response: Response) => Promise<T>): Promise<{ data: T; requestId: string }> {
+    const idempotencyKey = uuid();
+    const json = JSON.stringify(body);
+    return withOneRepeat(
+      async (signal) => {
+        const requestId = uuid();
+        const response = await this.send(endpoint, { method: "POST", body: json, signal }, { requestId, idempotencyKey });
+        return { data: await run(response), requestId };
+      },
+      { limitMs: attemptLimitMs(inputLength(body)), fail: (code) => new ApiError(NO_ANSWER_MESSAGE, code, 0) },
+    );
+  }
+
+  /** An AI call: returns the answer's X-Request-ID with the result (and data.meta). */
   private async ai<T extends { meta?: AiMeta }>(endpoint: string, body: unknown): Promise<T & AiCall> {
-    const requestId = uuid();
-    const data = await this.request<T>(endpoint, { method: "POST", body: JSON.stringify(body) }, requestId);
+    const { data, requestId } = await this.sendAi(endpoint, body, (response) => this.unwrap<T>(response));
     return { ...data, requestId };
   }
 
@@ -251,15 +285,9 @@ class ApiClient {
    * error {message}. `onText` gets the text so far after each chunk.
    */
   async generateContent(data: ContentGenerateRequest, onText?: (soFar: string) => void): Promise<ContentGenerateResponse & AiCall> {
-    const requestId = uuid();
-    const response = await this.send(
-      "/v1/content/generate",
-      {
-        method: "POST",
-        body: JSON.stringify(data),
-      },
-      requestId,
-    );
+    // The time limit and the repeat cover the wait for the answer to start; once text streams in, the
+    // stream may run as long as it needs (as before), and a stream that breaks is not repeated.
+    const { data: response, requestId } = await this.sendAi("/v1/content/generate", data, async (r) => r);
     if (!response.body) throw new ApiError("Request failed. Please try again.", "REQUEST_FAILED", response.status);
 
     const reader = response.body.getReader();
@@ -268,7 +296,9 @@ class ApiClient {
     let text = "";
     let meta: AiMeta | undefined;
     for (;;) {
-      const { done, value } = await reader.read();
+      const { done, value } = await reader.read().catch((e) => {
+        throw e instanceof TypeError ? new ApiError(NO_ANSWER_MESSAGE, NETWORK_ERROR, 0) : e;
+      });
       if (value) buffer += decoder.decode(value, { stream: !done });
       let end: number;
       while ((end = buffer.indexOf("\n\n")) >= 0) {

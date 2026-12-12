@@ -12,7 +12,9 @@ import { UsersScreen } from "./screens/Users";
 import { BotsScreen, ErrorsScreen, PaymentsScreen, UsageScreen } from "./screens/Ops";
 import { RetentionScreen } from "./screens/Retention";
 import { RulesVsAiScreen } from "./screens/RulesVsAi";
+import { VisitSourcesScreen } from "./screens/VisitSources";
 import { WhoWhereScreen } from "./screens/WhoWhere";
+import { ProvidersScreen, SpeedScreen, WaitingScreen } from "./screens/Speed";
 
 function Screens() {
   const { state, sample, signIn, signOut, retry } = useAuth();
@@ -38,6 +40,7 @@ function Screens() {
     <Shell screen={screen} me={access.me} sample={sample} onSignOut={sample ? undefined : () => void out()}>
       {screen === "overview" && <Overview />}
       {screen === "funnel" && <FunnelScreen route={route} go={(p) => go("funnel", p)} />}
+      {screen === "sources" && <VisitSourcesScreen route={route} go={(p) => go("sources", p)} />}
       {screen === "retention" && <RetentionScreen route={route} go={(p) => go("retention", p)} />}
       {screen === "users" && <UsersScreen route={route} />}
       {screen === "rules" && <RulesVsAiScreen route={route} go={(p) => go("rules", p)} />}
@@ -46,6 +49,9 @@ function Screens() {
       {screen === "usage" && <UsageScreen />}
       {screen === "errors" && <ErrorsScreen />}
       {screen === "payments" && <PaymentsScreen />}
+      {screen === "speed" && <SpeedScreen route={route} go={(p) => go("speed", p)} />}
+      {screen === "providers" && <ProvidersScreen route={route} go={(p) => go("providers", p)} />}
+      {screen === "waiting" && <WaitingScreen route={route} go={(p) => go("waiting", p)} />}
       {!BUILT.has(screen) && <ComingSoon screen={screen} />}
     </Shell>
   );

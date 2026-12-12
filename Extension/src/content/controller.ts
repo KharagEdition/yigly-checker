@@ -6,7 +6,7 @@ import { h, render } from "preact";
 import { ContentEditableAdapter } from "../adapters/contenteditable";
 import { TextareaAdapter } from "../adapters/textarea";
 import type { EditorAdapter } from "../adapters/types";
-import { MAX_TOOL_CHARS, type CheckReply, type SettleTrigger, type Tone, type Versions, type WorkerError, type WorkerResult } from "../bg/wire";
+import { MAX_TOOL_CHARS, type CheckReply, type SettleTrigger, type Tone, type Versions, type Voice, type WorkerError, type WorkerRequest, type WorkerResult } from "../bg/wire";
 import { bareRating, draftRating, openDraft, payload, type Draft } from "../core/feedback";
 import { emptyTool, defaultTarget, type Tab, type ToolState, type ToolTab } from "../overlay/Tools";
 import * as place from "../core/placement";
@@ -17,7 +17,9 @@ import { Overlay, type CardView, type MarkBox, type OverlayView } from "../overl
 import { editableRoot, skipReason } from "../policy/fields";
 import { blockedHost, blockedUrl } from "../policy/sites";
 import type { Ask } from "../ui/ask";
-import { getLang, localDigits, num, t } from "../i18n";
+import { getLang, num, t } from "../i18n";
+import { AI_RETRY_MS, failureKind, hiccupText, newIdempotencyKey, withOneRetry } from "../core/retry";
+import { fairUsePauseText, localTime } from "../core/fair-use";
 import { DEFAULT_SETTINGS, hostOff, type Settings } from "../settings";
 import { ensureTibetanFont } from "../overlay/font";
 import { pageIsDark } from "../overlay/theme";
@@ -28,6 +30,9 @@ import { emptyDictionaryView, parseProblem, problemText, type DictionaryView, ty
 
 const PILL = { width: 30, height: 30 };
 const CARD = { width: 380, height: 420 };
+
+/** A Rewrite / Translate / Humanize panel shows a Tibetan result (e.g. English text translated into Tibetan). */
+const toolsShowTibetan = (tools: Record<string, Pick<ToolState, "versions">>): boolean => Object.values(tools).some((s) => s.versions.some(isTibetan));
 export const THANKS_MS = 2000;
 export const HOVER_OPEN_MS = 300;
 export const HOVER_CLOSE_MS = 600;
@@ -36,6 +41,24 @@ export const ALL_GOOD_MS = 2000;
 export const BASIC_DEBOUNCE_MS = 500;
 /** An input event this soon after a real key press or beforeinput counts as the user's typing. */
 export const TRUSTED_INPUT_MS = 1000;
+/** How long to wait before asking again after a hiccup (core/retry.ts, Desktop api.rs RETRY_AFTER). */
+export const CHECK_RETRY_MS = AI_RETRY_MS;
+
+/**
+ * A check answer worth asking for once more: no answer (no connection, dropped, time limit), the
+ * AI failing or slow on the server (502/503/504, AI_* codes: core/retry.ts failureKind), or the
+ * server's rules answer because the AI failed (not the fair-use rules answer: asking again gets the
+ * same). Desktop api.rs is_transient, session.rs.
+ */
+export function isHiccup(res: WorkerResult<CheckReply>): boolean {
+  if (!res.ok) return failureKind(res.error) !== null;
+  const a = res.data.answer as { fallback?: unknown; fairUse?: { limited?: unknown } | null } | null | undefined;
+  return a?.fallback === "rules" && a.fairUse?.limited !== true;
+}
+
+/** The card's tool tabs, empty (Desktop components/Tools.tsx: Rewrite, Humanize, Translate). */
+const noTools = (): Record<ToolTab, ToolState> => ({ rewrite: emptyTool(), humanize: emptyTool(), translate: emptyTool() });
+const noToolBase = (): Record<ToolTab, { full: string; start: number; end: number } | null> => ({ rewrite: null, humanize: null, translate: null });
 const STYLE_TYPES = new Set(["punctuation", "word_choice", "honorific"]);
 
 interface Field {
@@ -107,9 +130,9 @@ export class Controller {
   private dark = false;
   private boFace: string | null = null;
   private tab: Tab = "review";
-  private tools: Record<ToolTab, ToolState> = { rewrite: emptyTool(), translate: emptyTool() };
+  private tools: Record<ToolTab, ToolState> = noTools();
   /** What each tool's versions were made from: the whole text, or the selected part of it. */
-  private toolBase: Record<ToolTab, { full: string; start: number; end: number } | null> = { rewrite: null, translate: null };
+  private toolBase: Record<ToolTab, { full: string; start: number; end: number } | null> = noToolBase();
   private draft: Draft | null = null;
   /** Thumbs per check (keyed by request id): once rated, the pair does nothing more. */
   private readonly rated = new Map<string, "up" | "down">();
@@ -585,6 +608,10 @@ export class Controller {
   /** The words shown for a worker error: the server's own message when it sent one. */
   private errorText(e: WorkerError): string {
     if (e.kind === "signed_out") this.signedOut = true;
+    if (e.kind === "fair_use") return fairUsePauseText(e);
+    // A hiccup is shown only once its one repeat failed too: say which kind it was.
+    const hiccup = hiccupText(e);
+    if (hiccup) return hiccup;
     return (
       e.message ??
       (e.kind === "network"
@@ -603,7 +630,12 @@ export class Controller {
     const message = this.errorText(e);
     return {
       ok: false,
-      error: { message, code: e.code ?? null, status: null, details: e.maxChars !== undefined ? { maxChars: e.maxChars } : null },
+      error: {
+        message,
+        code: e.code ?? null,
+        status: null,
+        details: e.kind === "fair_use" ? { scope: "fair-use" } : e.maxChars !== undefined ? { maxChars: e.maxChars } : null,
+      },
     };
   }
 
@@ -622,9 +654,22 @@ export class Controller {
     // With the field's id the worker settles the rules upload of that field ('ai_check').
     let fieldId = this.uploadId();
     this.schedule();
+    let retried = false;
     while (req) {
       if (fieldId) this.unsettled.delete(fieldId);
-      const res = await this.opts.ask<CheckReply>(fieldId ? { action: "check", text: req.part, fieldId } : { action: "check", text: req.part });
+      // One Idempotency-Key per check: its one repeat below sends the same key and body, so the
+      // server does not charge it twice (core/retry.ts).
+      const key = newIdempotencyKey();
+      const message: WorkerRequest = fieldId ? { action: "check", text: req.part, fieldId, key } : { action: "check", text: req.part, key };
+      let res = await this.opts.ask<CheckReply>(message);
+      // A hiccup on the server's or the network's side: the same check usually works a moment
+      // later, so ask once more before showing an error (Desktop session.rs RETRY_AFTER). The pill
+      // keeps saying "Checking…" meanwhile. Not when the user typed since (that answer is dropped).
+      if (!retried && isHiccup(res)) {
+        retried = true;
+        await new Promise((r) => setTimeout(r, CHECK_RETRY_MS));
+        if (!this.orphaned && this.session.isCurrent(req)) res = await this.opts.ask<CheckReply>(message);
+      }
       if (res.ok) this.signedOut = false;
       req = this.session.finishCheck(req, this.toOutcome(res));
       if (!req && this.queued) {
@@ -873,12 +918,29 @@ export class Controller {
     this.syncText();
   };
 
-  // ------------------------------------------------------------------ Rewrite and Translate
+  /** Puts back what the last Undo took away (Desktop's Redo; core/session.ts keeps the stack). */
+  private readonly redo = async (e: MouseEvent) => {
+    if (!e.isTrusted || !this.field || this.busy) return;
+    const snap = this.session.snapshot();
+    const r = this.session.redo();
+    if (!r) return;
+    this.busy = true;
+    const ok = await this.applyEdits(r.applied.edits);
+    this.busy = false;
+    if (!ok) {
+      this.session.restore(snap);
+      this.notice = this.failNote();
+    }
+    this.arm(r.ticket);
+    this.syncText();
+  };
+
+  // ------------------------------------------------------------------ Rewrite, Humanize and Translate
 
   private resetTools(): void {
     this.tab = "review";
-    this.tools = { rewrite: emptyTool(), translate: emptyTool() };
-    this.toolBase = { rewrite: null, translate: null };
+    this.tools = noTools();
+    this.toolBase = noToolBase();
     this.draft = null;
     this.fbNote = null;
   }
@@ -912,12 +974,22 @@ export class Controller {
     }
     const field = this.field;
     this.setTool(tab, { ...emptyTool(pick), loading: true });
-    const res =
-      tab === "rewrite"
-        ? await this.opts.ask<Versions>({ action: "rewrite", text, tone: pick as Tone, fresh })
-        : await this.opts.ask<Versions>({ action: "translate", text, target: pick });
+    // Asked once more, with the same key, after a hiccup (core/retry.ts); not when the answer is no longer wanted.
+    const res = await withOneRetry(
+      (key) =>
+        tab === "rewrite"
+          ? this.opts.ask<Versions>({ action: "rewrite", text, tone: pick as Tone, fresh, key })
+          : tab === "humanize"
+            ? this.opts.ask<Versions>({ action: "humanize", text, voice: pick as Voice, key })
+            : this.opts.ask<Versions>({ action: "translate", text, target: pick, key }),
+      { goOn: () => !this.orphaned && this.field === field && this.tools[tab].pick === pick && this.tools[tab].loading },
+    );
     // The user moved to another field or picked something else meanwhile: drop this answer.
     if (this.field !== field || this.tools[tab].pick !== pick || !this.tools[tab].loading) return;
+    if (!res.ok && res.error.kind === "premium_required") {
+      // Humanize is Premium on the server (as on Desktop and the website): say so and offer the plans.
+      return this.setTool(tab, { loading: false, error: t("tools.premium"), upgrade: true });
+    }
     if (!res.ok) return this.setTool(tab, { loading: false, error: this.errorText(res.error) });
     if (res.data.versions.length === 0) return this.setTool(tab, { loading: false, error: t("tools.noResult") });
     this.toolBase = { ...this.toolBase, [tab]: { full, ...part } };
@@ -952,8 +1024,8 @@ export class Controller {
       this.syncText();
       return this.setTool(tab, { note: this.failNote() });
     }
-    this.toolBase = { rewrite: null, translate: null };
-    this.tools = { rewrite: emptyTool(this.tools.rewrite.pick), translate: emptyTool(this.tools.translate.pick) };
+    this.toolBase = noToolBase();
+    this.tools = { rewrite: emptyTool(this.tools.rewrite.pick), humanize: emptyTool(this.tools.humanize.pick), translate: emptyTool(this.tools.translate.pick) };
     this.setTool(tab, { note: t("tools.done") });
     this.syncText();
   };
@@ -1150,6 +1222,10 @@ export class Controller {
     if (!place.intersect(fieldRect, area)) return { pill: null, marks: [], card: null, dark: this.dark };
     // The selection popup stays while focus is elsewhere on the page (only ✕ and Escape close it).
     const assist = this.assist.view(area);
+    // The selection popup needs the bundled Tibetan font as much as the card: without it Tibetan
+    // UI text, a Tibetan selection or a translation into Tibetan (the default for English text)
+    // falls back to a tiny system font. Checked only until the font is there (no text read per frame).
+    if (assist.popup && !this.boFace && (getLang() === "bo" || toolsShowTibetan(assist.popup.tools) || isTibetan(this.field.adapter.getText()))) this.loadTibetanFont();
     if (!this.active) return { pill: null, marks: [], card: null, dark: this.dark, assist, boFace: this.boFace };
     const s = this.session.state;
 
@@ -1207,6 +1283,7 @@ export class Controller {
         planLimit: s.planLimit && !this.orphaned,
         signedOut: this.signedOut && !this.orphaned,
         canUndo: s.undoText !== null,
+        canRedo: s.redoText !== null,
         busy: this.busy,
         tab: this.tab,
         tools: this.tools,
@@ -1218,18 +1295,20 @@ export class Controller {
         added: this.added?.word ?? null,
       };
       // The bundled Tibetan font, loaded the first time a card shows Tibetan (plan §8).
-      if (all.some((c) => isTibetan(c.word.before + c.word.after + c.explanation)) || getLang() === "bo") {
-        if (!this.boFace) {
-          void ensureTibetanFont(this.opts.ask, this.doc).then((family) => {
-            if (family && family !== this.boFace) {
-              this.boFace = family;
-              this.schedule();
-            }
-          });
-        }
-      }
+      if (getLang() === "bo" || toolsShowTibetan(this.tools) || all.some((c) => isTibetan(c.word.before + c.word.after + c.explanation))) this.loadTibetanFont();
     }
     return { pill, marks: markBoxes, card, dark: this.dark, boFace: this.boFace, assist };
+  }
+
+  /** Loads the bundled Tibetan font once per page (font.ts caches it) and redraws with it. */
+  private loadTibetanFont(): void {
+    if (this.boFace) return;
+    void ensureTibetanFont(this.opts.ask, this.doc).then((family) => {
+      if (family && family !== this.boFace) {
+        this.boFace = family;
+        this.schedule();
+      }
+    });
   }
 
   private focusCard = false;
@@ -1249,6 +1328,7 @@ export class Controller {
           dismiss: this.dismiss,
           acceptAll: this.acceptAll,
           undo: this.undo,
+          redo: this.redo,
           close: () => {
             if (this.orphaned) return this.teardown();
             if (this.draft) this.draftClose();
@@ -1275,6 +1355,7 @@ export class Controller {
             choose: this.chooseVersion,
             use: (tab, e) => void this.useVersion(tab, e),
             copy: (tab, e) => void this.copyVersion(tab, e),
+            plans: () => this.opts.openPlans(),
           },
           thumbsUp: this.thumbsUp,
           thumbsDown: this.thumbsDown,
@@ -1380,10 +1461,6 @@ export function frameOff(doc: Document, s: Settings): boolean {
  * back, in the user's own clock. Null when there is no (valid) time: the plain "AI unavailable" note.
  */
 export function fairUseNote(aiBackAt: string | null): string | null {
-  if (!aiBackAt) return null;
-  const d = new Date(aiBackAt);
-  if (Number.isNaN(d.getTime())) return null;
-  // Tibetan: 24-hour (no AM/PM) with Tibetan digits.
-  const time = getLang() === "bo" ? localDigits(d.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", hourCycle: "h23" })) : d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-  return t("card.fairUseRules", { time });
+  const time = localTime(aiBackAt);
+  return time ? t("card.fairUseRules", { time }) : null;
 }

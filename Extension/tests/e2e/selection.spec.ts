@@ -87,6 +87,8 @@ test.describe("Premium: the whole flow", () => {
     await tab(page, "Translate").click();
     await popup(page).getByRole("button", { name: "Translate", exact: true }).click();
     await expect(popup(page).locator(".version")).toHaveText("བཀྲ་ཤིས་བདེ་ལེགས།");
+    // The Tibetan translation uses the bundled font, though the UI and the selection are English.
+    await expect.poll(() => popup(page).locator(".version").first().evaluate((el) => getComputedStyle(el).fontFamily)).toMatch(/^"?f[0-9a-f]{16}"?,/);
     const translate = (await apiCalls()).filter((c) => c.path === "/v1/translation/translate");
     // Translate works on the fixed text that Accept all wrote, not the old selection.
     expect(translate.map((c) => c.body)).toEqual([{ text: "Hello world, the cat is here.", sourceLang: "auto", targetLang: "tibetan" }]);
@@ -194,6 +196,24 @@ test.describe("Premium: the whole flow", () => {
     await popup(page).getByRole("button", { name: "Check again" }).click();
     await expect(popup(page)).not.toContainText("The text changed.");
     await expect(popup(page).locator(".card")).toHaveCount(2);
+  });
+
+  test("past the fair-use limit: the time AI is back, and no See plans (web isFairUsePause)", async ({ context, worker }) => {
+    const resetAt = "2026-12-09T18:40:00.000Z";
+    await reset({ plan: "premium", fairUse: resetAt });
+    await signIn(worker);
+    const page = await context.newPage();
+    const t = await textareaWith(page);
+    const start = TEXT.indexOf(PICK);
+    await selectInTextarea(t, start, start + PICK.length);
+    await button(page).click();
+    const time = await page.evaluate((at) => new Date(at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }), resetAt);
+    await expect(popup(page)).toContainText(`Fair-use limit for AI reached. AI is back at ${time}.`);
+    await expect(popup(page).getByRole("button", { name: "See plans" })).toHaveCount(0);
+    await tab(page, "Rewrite").click();
+    await popup(page).getByRole("button", { name: "Formal" }).click();
+    await expect(popup(page)).toContainText(`AI is back at ${time}.`);
+    await expect(popup(page).getByRole("button", { name: "See plans" })).toHaveCount(0);
   });
 });
 

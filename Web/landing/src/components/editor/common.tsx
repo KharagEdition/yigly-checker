@@ -9,6 +9,7 @@ import Link from "next/link";
 import { Lock } from "lucide-react";
 import type { Editor } from "@tiptap/react";
 import { ApiError } from "@/lib/api-client";
+import { failureMessageKey } from "@/lib/ai-retry";
 import type { ProfilePreferences, WordUsage } from "@/lib/api-types";
 import { useLocale, useT, type Locale } from "@/lib/i18n";
 import { TIBETAN_CHAR } from "@/lib/words";
@@ -125,9 +126,11 @@ export function ErrorNote({ error }: { error: ApiError | null }) {
   const fairUse = isFairUsePause(error);
   // The server says "in about 2 h 10 min" (it does not know the user's clock); add the local time.
   const backAt = fairUse ? localTime(error.details?.resetAt, locale) : "";
+  // No answer, or the AI was slow, even after the silent repeat (lib/ai-retry.ts): our own text.
+  const kindKey = failureMessageKey(error);
   return (
     <div className="yg-error" role="alert">
-      {error.message}
+      {kindKey ? t(kindKey) : error.message}
       {backAt && ` (${backAt})`}
       {UPGRADE_CODES.includes(error.code) && !fairUse && (
         <>

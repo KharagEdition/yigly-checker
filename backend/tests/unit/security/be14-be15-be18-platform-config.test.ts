@@ -61,7 +61,7 @@ describe('BE-15: CORS allows the website only, never X-Admin-Key', () => {
     async (origin) => {
       const res = await preflight(origin, 'authorization,content-type,x-request-id');
       expect(res.headers['access-control-allow-origin']).toBe(origin);
-      expect(res.headers['access-control-allow-headers']).toBe('Authorization,Content-Type,X-Request-ID,X-Client-Platform,X-Client-Version,X-Client-TZ');
+      expect(res.headers['access-control-allow-headers']).toBe('Authorization,Content-Type,X-Request-ID,X-Client-Platform,X-Client-Version,X-Client-TZ,Idempotency-Key');
     },
   );
 

@@ -39,6 +39,7 @@ import com.kharagedition.yiglychecker.R
 import com.kharagedition.yiglychecker.data.repository.Language
 import com.kharagedition.yiglychecker.data.repository.LanguageRepository
 import com.kharagedition.yiglychecker.ui.theme.bw
+import com.kharagedition.yiglychecker.utils.localizedNumber
 
 /**
  * The "Translate from / to" list: a search box, a few suggested languages, then every language.
@@ -71,7 +72,16 @@ fun LanguagePicker(
                     tint = bw.ink
                 )
             }
-            Text(title, style = MaterialTheme.typography.titleMedium, color = bw.ink)
+            Column {
+                Text(title, style = MaterialTheme.typography.titleMedium, color = bw.ink)
+                // "95 languages · Beta": translation is still being improved. The number is the
+                // list's own size (Tibetan digits in Tibetan), so it cannot drift from the list.
+                Text(
+                    stringResource(R.string.a_translate_languages, localizedNumber(LanguageRepository.getSupportedLanguages().size)),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = bw.ink3
+                )
+            }
         }
 
         Row(

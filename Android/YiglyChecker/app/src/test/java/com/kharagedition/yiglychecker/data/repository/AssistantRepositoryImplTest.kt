@@ -2,6 +2,7 @@ package com.kharagedition.yiglychecker.data.repository
 
 import com.google.gson.Gson
 import com.kharagedition.yiglychecker.assistant.AssistantErrors
+import com.kharagedition.yiglychecker.data.remote.AiCallRetry
 import com.kharagedition.yiglychecker.data.remote.NetworkStatus
 import com.kharagedition.yiglychecker.data.remote.SseEvent
 import com.kharagedition.yiglychecker.data.remote.YiglyCheckerApi
@@ -26,11 +27,11 @@ class AssistantRepositoryImplTest {
 
     private val api: YiglyCheckerApi = mockk()
     private var online = true
-    private val repo = AssistantRepositoryImpl(api, Gson(), NetworkStatus { online })
+    private val repo = AssistantRepositoryImpl(api, Gson(), NetworkStatus { online }, AiCallRetry(retryDelayMillis = 0))
 
     private val offlineMessage = AssistantErrors.NETWORK
     private val serverMessage = AssistantErrors.SERVER_UNREACHABLE
-    private val timeoutMessage = AssistantErrors.TIMEOUT
+    private val timeoutMessage = AssistantErrors.NETWORK
 
     private suspend fun checkError(): String {
         val result = repo.checkGrammar("hello") as ApiResult.Error
@@ -40,7 +41,7 @@ class AssistantRepositoryImplTest {
     @Test
     fun `connect failure on an online phone does not blame the internet connection`() = runTest {
         online = true
-        coEvery { api.checkGrammar(any()) } throws ConnectException("Network is unreachable")
+        coEvery { api.checkGrammar(any(), any()) } throws ConnectException("Network is unreachable")
 
         val message = checkError()
 
@@ -51,14 +52,14 @@ class AssistantRepositoryImplTest {
     @Test
     fun `connect failure on an offline phone says the phone is offline`() = runTest {
         online = false
-        coEvery { api.checkGrammar(any()) } throws ConnectException("Network is unreachable")
+        coEvery { api.checkGrammar(any(), any()) } throws ConnectException("Network is unreachable")
 
         assertEquals(offlineMessage, checkError())
     }
 
     @Test
     fun `unknown host follows the same rule as a refused connect`() = runTest {
-        coEvery { api.checkGrammar(any()) } throws UnknownHostException("no such host")
+        coEvery { api.checkGrammar(any(), any()) } throws UnknownHostException("no such host")
 
         online = true
         assertEquals(serverMessage, checkError())
@@ -68,8 +69,8 @@ class AssistantRepositoryImplTest {
     }
 
     @Test
-    fun `a timeout keeps its own wording whether or not the phone is online`() = runTest {
-        coEvery { api.checkGrammar(any()) } throws SocketTimeoutException("timeout")
+    fun `a timeout is the network kind whether or not the phone is online`() = runTest {
+        coEvery { api.checkGrammar(any(), any()) } throws SocketTimeoutException("timeout")
 
         online = true
         assertEquals(timeoutMessage, checkError())
@@ -80,7 +81,7 @@ class AssistantRepositoryImplTest {
 
     @Test
     fun `the streaming Write path words a connect failure the same way`() = runTest {
-        coEvery { api.generateContent(any()) } throws ConnectException("Network is unreachable")
+        coEvery { api.generateContent(any(), any()) } throws ConnectException("Network is unreachable")
 
         online = true
         assertEquals(
