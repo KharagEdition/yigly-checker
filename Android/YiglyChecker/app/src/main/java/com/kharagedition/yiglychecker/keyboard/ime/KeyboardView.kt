@@ -622,18 +622,20 @@ private fun KeysView(model: KeyboardModel, sizing: KeyboardSizing, rootCoordinat
         // ([SplitLayout]) with the middle empty or holding a number pad. Portrait is never split.
         val split = if (sizing.isLandscape) model.splitRows else null
         if (split != null) {
-            val halfWidth = maxWidth * SplitLayout.HALF_SHARE
             // Both halves share one Tibetan letter size: it is measured over the whole page.
             val whole = split.left.indices.map { split.left[it] + split.right[it] }
             val pad = model.middlePadRows
+            val shares = SplitLayout.shares(model.splitGap, withNumberPad = pad != null)
+            val halfWidth = maxWidth * shares.half
+            val middleWidth = maxWidth * shares.middle
             Row(Modifier.fillMaxSize()) {
                 KeyGrid(split.left, whole, halfWidth, numberRow, rowH, numH, model, sizing, rootCoordinates, containerWidth)
                 if (pad != null) {
                     // Four rows over the page's whole height, whatever the page's own row count.
                     val padRowH = (this@BoxWithConstraints.maxHeight - 8.dp) / pad.size
-                    KeyGrid(pad, pad, this@BoxWithConstraints.maxWidth * SplitLayout.GAP_SHARE, false, padRowH, padRowH, model, sizing, rootCoordinates, containerWidth)
+                    KeyGrid(pad, pad, middleWidth, false, padRowH, padRowH, model, sizing, rootCoordinates, containerWidth)
                 } else {
-                    Spacer(Modifier.width(this@BoxWithConstraints.maxWidth * SplitLayout.GAP_SHARE))
+                    Spacer(Modifier.width(middleWidth))
                 }
                 KeyGrid(split.right, whole, halfWidth, numberRow, rowH, numH, model, sizing, rootCoordinates, containerWidth)
             }

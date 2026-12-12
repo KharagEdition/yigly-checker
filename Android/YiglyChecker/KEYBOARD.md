@@ -42,6 +42,8 @@ have these options yet.
 
 - **Number row**: 1–0 above the letters (Tibetan ༡–༠ on the standard layout).
 - **Keyboard height**: Short, Normal or Tall.
+- **Landscape layout**: full width, split (the default) or split with a number pad; *Space between
+  the halves* sets the gap (4–40 % of the width, 16 % by default).
 - **Key preview**: the balloon over a pressed key can be turned off (long-press alternates still open).
 - **Emoji page**: 🙂 in the bar; Recent plus eight categories, only emoji the phone can draw.
 - **Space-bar slide**: slide a finger on space (or the Tibetan letters' wide ་ bar) to move the cursor.

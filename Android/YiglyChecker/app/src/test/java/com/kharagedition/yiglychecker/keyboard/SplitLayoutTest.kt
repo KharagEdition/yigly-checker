@@ -8,6 +8,7 @@ import com.kharagedition.yiglychecker.keyboard.core.KeyAction
 import com.kharagedition.yiglychecker.keyboard.core.KeyboardPage
 import com.kharagedition.yiglychecker.keyboard.core.KeyboardSettings
 import com.kharagedition.yiglychecker.keyboard.core.LandscapeLayout
+import com.kharagedition.yiglychecker.keyboard.core.SplitGap
 import com.kharagedition.yiglychecker.keyboard.layout.EnglishLayout
 import com.kharagedition.yiglychecker.keyboard.layout.KeyRows
 import com.kharagedition.yiglychecker.keyboard.layout.KeySpec
@@ -89,9 +90,32 @@ class SplitLayoutTest {
     }
 
     @Test
-    fun theHalvesAndTheMiddleFillTheWidth() {
-        assertEquals(1f, SplitLayout.HALF_SHARE * 2 + SplitLayout.GAP_SHARE, 1e-6f)
-        assertTrue(SplitLayout.GAP_SHARE > 0.2f)
+    fun theHalvesAndTheMiddleFillTheWidthAtEveryGap() {
+        for (gap in SplitGap.MIN..SplitGap.MAX) for (pad in listOf(false, true)) {
+            val shares = SplitLayout.shares(gap, pad)
+            assertEquals("gap $gap", 1f, shares.half * 2 + shares.middle, 1e-6f)
+            assertTrue("gap $gap: a half keeps at least 30 %", shares.half >= 0.3f - 1e-6f)
+        }
+        assertEquals(0.16f, SplitLayout.shares(16, withNumberPad = false).middle, 1e-6f)
+    }
+
+    @Test
+    fun theMiddleNumberPadIsNeverSquashed() {
+        assertEquals(0.22f, SplitLayout.shares(SplitGap.MIN, withNumberPad = true).middle, 1e-6f)
+        assertEquals(0.30f, SplitLayout.shares(30, withNumberPad = true).middle, 1e-6f)
+    }
+
+    @Test
+    fun theGapIsKeptWithinItsRange() {
+        val store = InMemoryKeyValueStore()
+        val settings = KeyboardSettings(store)
+        assertEquals("narrower than the 28 % it had", 16, settings.splitGap)
+        settings.splitGap = 30
+        assertEquals(30, KeyboardSettings(store).splitGap)
+        settings.splitGap = 90
+        assertEquals(SplitGap.MAX, settings.splitGap)
+        store.putString(KeyboardSettings.Key.SPLIT_GAP, "wide")
+        assertEquals(SplitGap.DEFAULT, settings.splitGap)
     }
 
     // Where the rows are cut
@@ -269,8 +293,9 @@ class SplitLayoutTest {
         val root = JsonObject()
         root.addProperty(
             "_comment",
-            "The landscape split keyboard. 'rule': how a row is cut. 'shares': each half's and the middle's share of " +
-                "the keyboard's width, and a numeric field's centred number pad's. 'pages': for every page of layout.json " +
+            "The landscape split keyboard. 'rule': how a row is cut. 'shares': gapPercent is the room " +
+                "between the halves the user chooses, in percent of the width (with the number pad never less than " +
+                "minWithNumberPad), each half gets half of the rest; centredNumberPad is a numeric field's pad's share. 'pages': for every page of layout.json " +
                 "(same names; globe shown, return label 'return') the 'left' and 'right' rows after the cut, in " +
                 "layout.json's key format; a half-row's widths add up to 10 (it is stretched to fill its half, keys " +
                 "keeping their proportions; widths are rounded to six decimals); the wide bar is on both sides. " +
@@ -286,8 +311,13 @@ class SplitLayoutTest {
                 "is stretched so its widths add up to 10."
         )
         val shares = JsonObject()
-        shares.addProperty("half", SplitLayout.HALF_SHARE)
-        shares.addProperty("middle", Math.round(SplitLayout.GAP_SHARE * 100) / 100.0)
+        val gap = JsonObject()
+        gap.addProperty("min", SplitGap.MIN)
+        gap.addProperty("max", SplitGap.MAX)
+        gap.addProperty("step", SplitGap.STEP)
+        gap.addProperty("default", SplitGap.DEFAULT)
+        gap.addProperty("minWithNumberPad", SplitLayout.MIN_PAD_PERCENT)
+        shares.add("gapPercent", gap)
         shares.addProperty("centredNumberPad", SplitLayout.CENTRED_PAD_SHARE)
         root.add("shares", shares)
 

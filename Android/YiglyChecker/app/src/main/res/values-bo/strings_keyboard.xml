@@ -60,6 +60,7 @@
     <string name="kb_landscape_split">ཕྱེད་བགོས།</string>
     <string name="kb_landscape_split_numbers">ཕྱེད་བགོས་ + ༡༢༣</string>
     <string name="kb_setting_landscape_layout_desc">ཁ་པར་འཕྲེད་དུ་བཟུང་སྐབས། མཐེབ་རྣམས་ཞེང་ཚད་ཡོངས་སུ་བཀྲམ་པའམ། མཐེ་བོང་གཉིས་ཀྱི་ཆེད་དུ་ཕྱེད་ཀ་གཉིས་སུ་བགོས་པ། ཡང་ན་ཕྱེད་ཀ་གཉིས་ཀྱི་བར་དུ་ཨང་གྲངས་མཐེབ་གཞོང་ཡོད་པ། གྱེན་ལངས་སྐབས་འགྱུར་བ་མེད།</string>
+    <string name="kb_setting_split_gap">ཕྱེད་ཀ་གཉིས་ཀྱི་བར་གྱི་ས་སྟོང་།</string>
     <string name="kb_landscape_preview_cd">བཀོད་པ་འདིའི་འཕྲེད་ཕྱོགས་མཐེབ་གཞོང་གི་པར་རིས།</string>
     <string name="kb_setting_number_row">ཨང་གྲངས་ཕྲེང་།</string>
     <string name="kb_setting_number_row_desc">ཡི་གེའི་སྟེང་དུ་རྟག་ཏུ་ 1–0 (བོད་ཡིག ༡–༠) སྟོན།</string>

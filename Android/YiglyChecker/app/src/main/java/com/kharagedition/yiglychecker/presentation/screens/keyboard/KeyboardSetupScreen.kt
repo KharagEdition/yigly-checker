@@ -58,6 +58,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -76,6 +77,7 @@ import com.kharagedition.yiglychecker.keyboard.core.KeyTextSize
 import com.kharagedition.yiglychecker.keyboard.core.TypingEngine
 import com.kharagedition.yiglychecker.keyboard.core.KeySoundKind
 import com.kharagedition.yiglychecker.keyboard.core.LandscapeLayout
+import com.kharagedition.yiglychecker.keyboard.core.SplitGap
 import com.kharagedition.yiglychecker.keyboard.layout.SplitLayout
 import com.kharagedition.yiglychecker.keyboard.core.KeySoundStyle
 import com.kharagedition.yiglychecker.keyboard.ime.KeyboardEngines
@@ -125,6 +127,7 @@ fun KeyboardSetupScreen(onBackClick: () -> Unit, onThemeClick: () -> Unit = {}) 
     var landscapeLayout by remember { mutableStateOf(settings.landscapeLayout) }
     var height by remember { mutableStateOf(settings.keyboardHeight) }
     var landscapeHeight by remember { mutableStateOf(settings.landscapeHeight) }
+    var splitGap by remember { mutableStateOf(settings.splitGap) }
     var keyText by remember { mutableStateOf(settings.keyTextSize) }
     var borderless by remember { mutableStateOf(settings.borderlessKeys) }
     var keyPreview by remember { mutableStateOf(settings.keyPreview) }
@@ -340,7 +343,14 @@ fun KeyboardSetupScreen(onBackClick: () -> Unit, onThemeClick: () -> Unit = {}) 
                             }
                         }
                     }
-                    LandscapePreview(landscapeLayout, colorTheme.tokens(MaterialTheme.colorScheme.background.luminance() < 0.5f))
+                    if (landscapeLayout.isSplit) {
+                        // With the number pad the middle is never narrower than the pad, so the slider
+                        // starts there; a smaller gap chosen for the plain split is kept.
+                        val min = if (landscapeLayout == LandscapeLayout.SPLIT_NUMBERS) SplitLayout.MIN_PAD_PERCENT else SplitGap.MIN
+                        PercentSlider(stringResource(R.string.kb_setting_split_gap), splitGap.coerceAtLeast(min), min, SplitGap.MAX, SplitGap.STEP,
+                            onChange = { splitGap = it }, onDone = { settings.splitGap = splitGap })
+                    }
+                    LandscapePreview(landscapeLayout, splitGap, colorTheme.tokens(MaterialTheme.colorScheme.background.luminance() < 0.5f))
                     Text(stringResource(R.string.kb_setting_landscape_layout_desc), style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 12.dp))
                     Divider()
@@ -446,7 +456,7 @@ private fun SizePreview(heightPercent: Int, textPercent: Int, borderless: Boolea
  * Blocks only (no letters), in the chosen colour theme's tokens.
  */
 @Composable
-private fun LandscapePreview(layout: LandscapeLayout, tokens: KeyboardTokens) {
+private fun LandscapePreview(layout: LandscapeLayout, splitGap: Int, tokens: KeyboardTokens) {
     val description = stringResource(R.string.kb_landscape_preview_cd)
     @Composable
     fun block(keys: List<Int>, modifier: Modifier) {
@@ -470,10 +480,12 @@ private fun LandscapePreview(layout: LandscapeLayout, tokens: KeyboardTokens) {
             block(listOf(10, 9, 9, 5), Modifier.weight(1f))
         } else {
             // The shares the keyboard itself uses.
-            block(listOf(5, 5, 5, 4), Modifier.weight(SplitLayout.HALF_SHARE))
-            if (layout == LandscapeLayout.SPLIT_NUMBERS) block(listOf(3, 3, 3, 3), Modifier.weight(SplitLayout.GAP_SHARE))
-            else Spacer(Modifier.weight(SplitLayout.GAP_SHARE))
-            block(listOf(5, 4, 4, 3), Modifier.weight(SplitLayout.HALF_SHARE))
+            val numbers = layout == LandscapeLayout.SPLIT_NUMBERS
+            val shares = SplitLayout.shares(splitGap, numbers)
+            block(listOf(5, 5, 5, 4), Modifier.weight(shares.half))
+            if (numbers) block(listOf(3, 3, 3, 3), Modifier.weight(shares.middle))
+            else Spacer(Modifier.weight(shares.middle))
+            block(listOf(5, 4, 4, 3), Modifier.weight(shares.half))
         }
     }
 }
@@ -481,17 +493,20 @@ private fun LandscapePreview(layout: LandscapeLayout, tokens: KeyboardTokens) {
 /** A slider in whole percents with its value on the right; saved when the finger lifts. */
 @Composable
 private fun PercentSlider(title: String, value: Int, min: Int, max: Int, step: Int, onChange: (Int) -> Unit, onDone: () -> Unit) {
+    val percent = stringResource(R.string.kb_percent, value)
     Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(title, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
-            Text(stringResource(R.string.kb_percent, value), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(percent, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         Slider(
             value = value.toFloat(),
             onValueChange = { onChange(((it - min) / step).roundToInt() * step + min) },
             onValueChangeFinished = onDone,
             valueRange = min.toFloat()..max.toFloat(),
-            steps = (max - min) / step - 1
+            steps = (max - min) / step - 1,
+            // Read as "Space between the halves, 16%", not as a place in the range.
+            modifier = Modifier.semantics { contentDescription = title; stateDescription = percent }
         )
     }
 }

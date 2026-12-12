@@ -32,9 +32,17 @@ object SplitLayout {
     /** The widths of a half-row add up to this (as a full row's do). */
     const val HALF_UNITS = 10.0
 
-    /** Each half's share of the keyboard's width; the middle gets the rest ([GAP_SHARE]). */
-    const val HALF_SHARE = 0.36f
-    const val GAP_SHARE = 1f - 2 * HALF_SHARE
+    /** The number pad in the middle is never narrower than this, whatever gap the user chose. */
+    const val MIN_PAD_PERCENT = 22
+
+    /** The parts of the keyboard's width each half and the middle get; they add up to 1. */
+    data class Shares(val half: Float, val middle: Float)
+
+    /** [gapPercent]: the user's "Space between the halves" ([com.kharagedition.yiglychecker.keyboard.core.SplitGap]). */
+    fun shares(gapPercent: Int, withNumberPad: Boolean): Shares {
+        val middle = if (withNumberPad) maxOf(gapPercent, MIN_PAD_PERCENT) else gapPercent
+        return Shares((100 - middle) / 200f, middle / 100f)
+    }
 
     /** A numeric field's number pad in landscape: centred, this share of the width. */
     const val CENTRED_PAD_SHARE = 0.5f
