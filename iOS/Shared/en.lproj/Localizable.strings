@@ -693,6 +693,18 @@
 /* Used in SettingsView.swift */
 "Key sound" = "Key sound";
 
+/* Number pad: what VoiceOver says for the 123 ⇄ ༡༢༣ key (NumberPadView.swift) */
+"Switch to Tibetan digits" = "Switch to Tibetan digits";
+"Switch to 1 2 3" = "Switch to 1 2 3";
+
+/* Key sound choices (KeySound.title) */
+"Soft click" = "Soft click";
+"Typewriter" = "Typewriter";
+"Pop" = "Pop";
+
+/* Used in SettingsView.swift */
+"Tap a sound to hear it. Nothing plays while the iPhone is on silent." = "Tap a sound to hear it. Nothing plays while the iPhone is on silent.";
+
 /* Used in SettingsView.swift */
 "Haptic feedback" = "Haptic feedback";
 
@@ -709,7 +721,7 @@
 "Writing" = "Writing";
 
 /* Used in SettingsView.swift */
-"Wylie: type bkra shis to get བཀྲ་ཤིས. The keyboard also remembers the last script you used. Key sound and haptics need Allow Full Access; the sound also follows Keyboard Clicks in iOS Settings › Sounds & Haptics." = "Wylie: type bkra shis to get བཀྲ་ཤིས. The keyboard also remembers the last script you used. Key sound and haptics need Allow Full Access; the sound also follows Keyboard Clicks in iOS Settings › Sounds & Haptics.";
+"Wylie: type bkra shis to get བཀྲ་ཤིས. The keyboard also remembers the last script you used. Key sound and haptics need Allow Full Access; the sound follows the ringer volume and is off while the iPhone is on silent." = "Wylie: type bkra shis to get བཀྲ་ཤིས. The keyboard also remembers the last script you used. Key sound and haptics need Allow Full Access; the sound follows the ringer volume and is off while the iPhone is on silent.";
 
 /* Used in SettingsView.swift */
 "Number row" = "Number row";

@@ -216,6 +216,11 @@ final class AccountAPITests: XCTestCase {
         // Same keys the keyboard's key-feedback code reads.
         XCTAssertEqual(defaults.object(forKey: "soundEnabled") as? Bool, false)
         XCTAssertEqual(defaults.object(forKey: "hapticsEnabled") as? Bool, false)
+
+        XCTAssertEqual(settings.keySoundChoice, .soft)
+        settings.keySoundChoice = .pop
+        XCTAssertEqual(defaults.string(forKey: "keySoundChoice"), "pop")
+        XCTAssertEqual(KeyFeedbackSettings(defaults: defaults).choice, .pop)
     }
 
     @MainActor

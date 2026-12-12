@@ -47,26 +47,34 @@ struct KeyboardRootView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            TopBar(model: model, assistant: assistant)
-                .frame(height: KeyboardMetrics.barHeight)
-            Group {
-                if model.showingAssistant {
-                    AssistantPanel(assistant: assistant)
-                        .environment(\.openYiglyAccount, model.openAccount)
-                } else if model.showingClipboard {
-                    ClipboardPage(model: model)
-                } else if model.showingEmoji {
-                    EmojiPage(model: model)
-                } else {
-                    KeysView(model: model)
+            if let pad = model.numberPad {
+                // A number field: only the pad, in the bar's and the keys' place. No bar means no
+                // suggestions, ✨, 📋 or paste chip.
+                NumberPadView(model: model, kind: pad)
+                    .frame(maxHeight: .infinity)
+                    .background { KeyboardPhotoLayer(background: KeyboardBackground.shared) }
+            } else {
+                TopBar(model: model, assistant: assistant)
+                    .frame(height: KeyboardMetrics.barHeight)
+                Group {
+                    if model.showingAssistant {
+                        AssistantPanel(assistant: assistant)
+                            .environment(\.openYiglyAccount, model.openAccount)
+                    } else if model.showingClipboard {
+                        ClipboardPage(model: model)
+                    } else if model.showingEmoji {
+                        EmojiPage(model: model)
+                    } else {
+                        KeysView(model: model)
+                    }
                 }
-            }
-            // Fills what the view controller's height constraint gives (KeyboardSizing: taller while
-            // the ✨ panel shows, capped on short screens), so nothing is laid out past the bottom.
-            .frame(maxHeight: .infinity)
-            // "Use my photo" (Premium) behind the keys, emoji and clipboard; never behind the ✨ panel.
-            .background {
-                if !model.showingAssistant { KeyboardPhotoLayer(background: KeyboardBackground.shared) }
+                // Fills what the view controller's height constraint gives (KeyboardSizing: taller while
+                // the ✨ panel shows, capped on short screens), so nothing is laid out past the bottom.
+                .frame(maxHeight: .infinity)
+                // "Use my photo" (Premium) behind the keys, emoji and clipboard; never behind the ✨ panel.
+                .background {
+                    if !model.showingAssistant { KeyboardPhotoLayer(background: KeyboardBackground.shared) }
+                }
             }
         }
         // The ✨ panel is a black-and-white `panel` surface (docs/design/ASSISTANT.md).
@@ -491,7 +499,7 @@ private struct KeyButton: View {
                         pressed = true
                         slid = 0
                         didSlide = false
-                        model.keyDown()
+                        model.keyDown(key)
                         if isBackspace {
                             model.tap(key)
                             model.startRepeatingBackspace()

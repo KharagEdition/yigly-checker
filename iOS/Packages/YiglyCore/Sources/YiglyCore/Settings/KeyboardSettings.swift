@@ -13,6 +13,8 @@ public struct KeyboardSettings: @unchecked Sendable {
         public static let autocorrect = "autocorrect"
         public static let keySound = "soundEnabled"
         public static let haptics = "hapticsEnabled"
+        /// Which of the three key sounds plays (`KeySound`).
+        public static let keySoundChoice = KeySound.key
         public static let saveHistory = "saveHistory"
         // Same keys as Android's KeyboardSettings (KeyValueStore.kt).
         public static let numberRow = "numberRow"
@@ -117,10 +119,16 @@ public struct KeyboardSettings: @unchecked Sendable {
         nonmutating set { defaults.set(newValue, forKey: Key.autocorrect) }
     }
 
-    /// Key click sound (the system click, which also follows the iPhone's own setting).
+    /// Key sound on or off; which sound is `keySoundChoice`.
     public var keySound: Bool {
         get { defaults.bool(forKey: Key.keySound) }
         nonmutating set { defaults.set(newValue, forKey: Key.keySound) }
+    }
+
+    /// The sound a key makes: soft click (the iPhone's own), typewriter or pop.
+    public var keySoundChoice: KeySound {
+        get { KeySound(raw: defaults.string(forKey: Key.keySoundChoice)) }
+        nonmutating set { defaults.set(newValue.rawValue, forKey: Key.keySoundChoice) }
     }
 
     /// A light haptic tap on each key (needs Full Access on iOS).
