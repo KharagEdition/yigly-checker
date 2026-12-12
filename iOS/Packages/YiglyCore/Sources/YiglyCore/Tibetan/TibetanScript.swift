@@ -63,8 +63,21 @@ public enum TibetanScript {
         return Unicode.Scalar(value).map { String(Character($0)) }
     }
 
+    /// Halanta U+0F84: the stack key. The next consonant takes its place, subjoined.
+    public static let halanta = "\u{0F84}"
+
+    /// The text before a ྄ that waits for the letter to stack, or nil when there is none. Compared
+    /// as scalars: to Swift, ས྄ is one character and does not end with ྄.
+    public static func beforePendingStack(_ textBeforeCursor: String) -> String? {
+        var scalars = textBeforeCursor.unicodeScalars
+        guard scalars.last?.value == 0x0F84 else { return nil }
+        scalars.removeLast()
+        let rest = String(scalars)
+        return canStack(after: rest) ? rest : nil
+    }
+
     /// Stacking only makes sense under a consonant or another subjoined letter;
-    /// anywhere else the Stack key is ignored so a stray tap does no harm.
+    /// anywhere else ྄ stays as it was typed.
     public static func canStack(after textBeforeCursor: String) -> Bool {
         guard let last = textBeforeCursor.unicodeScalars.last else { return false }
         return isConsonant(last) || isSubjoined(last)

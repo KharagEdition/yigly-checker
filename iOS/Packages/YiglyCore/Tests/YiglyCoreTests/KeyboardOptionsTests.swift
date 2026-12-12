@@ -159,10 +159,9 @@ final class KeyboardOptionsTests: XCTestCase {
     @MainActor func testLiteralIsNotStacked() async {
         let (engine, doc) = makeEngine(script: .tibetan)
         engine.handle(.text("ས"))
-        engine.handle(.subjoin)
+        engine.handle(.text(TibetanScript.halanta))
         engine.insertLiteral("👍")
-        XCTAssertEqual(doc.text, "ས👍")
-        XCTAssertFalse(engine.subjoinArmed)
+        assertScalarsEqual(doc.text, "ས\u{0F84}👍", "literal")
     }
 
     @MainActor func testLiteralIsNotCapitalized() async {

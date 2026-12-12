@@ -117,6 +117,11 @@ object KeyboardMetrics {
     val keysHeight = (47 * 5 + 8).dp
     val totalHeight = barHeight + keysHeight
     val keySpacing = 6.dp
+    val keyCorner = 6.dp
+    /** The Tibetan pages sit closer together, with wider keys (the Monlam keyboard's proportions). */
+    val tibetanKeySpacing = 2.6.dp
+    val tibetanVerticalInset = 2.3.dp
+    val tibetanKeyCorner = 4.6.dp
     val sidePadding = 3.dp
     /** Extra height while the ✨ panel shows, so results get room between its controls and buttons. */
     val assistantExtra = 120.dp
@@ -650,12 +655,14 @@ private fun KeyGrid(
     model: KeyboardModel, sizing: KeyboardSizing, rootCoordinates: LayoutCoordinates?, containerWidth: Float
 ) {
     val unit = (width - KeyboardMetrics.sidePadding * 2) / 10
-    val inset = sizing.keyVerticalInset.dp
+    val tibetan = model.tibetanPage
+    val inset = if (tibetan) minOf(KeyboardMetrics.tibetanVerticalInset, sizing.keyVerticalInset.dp) else sizing.keyVerticalInset.dp
+    val spacing = if (tibetan) KeyboardMetrics.tibetanKeySpacing else KeyboardMetrics.keySpacing
     val density = LocalDensity.current
     // The key face: the slot minus the inset top and bottom (5 dp, 3 dp in landscape) and the
-    // 1 dp shadow; 3 dp each side.
+    // 1 dp shadow; half the spacing each side.
     fun faceHeight(h: androidx.compose.ui.unit.Dp) = with(density) { (h - inset * 2 - 1.dp).toPx() }
-    fun faceWidth(key: KeySpec) = with(density) { (unit * key.width.toFloat() - KeyboardMetrics.keySpacing).toPx() }
+    fun faceWidth(key: KeySpec) = with(density) { (unit * key.width.toFloat() - spacing).toPx() }
     // One measured size and baseline for every Tibetan letter key of the page, and one for the
     // number row (the approved design: every glyph inside its key, one head line, text follows
     // the key size).
@@ -680,9 +687,9 @@ private fun KeyGrid(
             val face = faceHeight(h)
             Row(Modifier.fillMaxWidth().height(h), horizontalArrangement = Arrangement.Center) {
                 for (key in row) {
-                    // An empty slot of a number pad: it keeps the digits in their columns.
+                    // An empty slot (a number pad, the Tibetan symbol pages): it keeps the keys in their columns.
                     if (key.style == KeyStyle.SPACER) Spacer(Modifier.width(unit * key.width.toFloat()))
-                    else KeyButton(key, model, rootCoordinates, containerWidth, band, face * sizing.labelScale, inset, Modifier.width(unit * key.width.toFloat()).fillMaxHeight())
+                    else KeyButton(key, model, rootCoordinates, containerWidth, band, face * sizing.labelScale, inset, spacing, Modifier.width(unit * key.width.toFloat()).fillMaxHeight())
                 }
             }
         }
@@ -690,21 +697,24 @@ private fun KeyGrid(
 }
 
 @Composable
-private fun KeyButton(key: KeySpec, model: KeyboardModel, rootCoordinates: LayoutCoordinates?, containerWidth: Float, band: TibetanBand, facePx: Float, verticalInset: androidx.compose.ui.unit.Dp, modifier: Modifier) {
+private fun KeyButton(key: KeySpec, model: KeyboardModel, rootCoordinates: LayoutCoordinates?, containerWidth: Float, band: TibetanBand, facePx: Float, verticalInset: androidx.compose.ui.unit.Dp, spacing: androidx.compose.ui.unit.Dp, modifier: Modifier) {
     val colors = kb
     var pressed by remember { mutableStateOf(false) }
     var frame by remember { mutableStateOf(Rect.Zero) }
     var keyCoordinates by remember { mutableStateOf<LayoutCoordinates?>(null) }
     val isBackspace = key.action == KeyAction.Backspace
     val isSpace = key.action == KeyAction.Space
+    /** Sliding along it moves the cursor: space, and the Tibetan letters' wide ་ bar. */
+    val slides = isSpace || key.isBar
+    val tibetanPage = model.tibetanPage
+    val shape = RoundedCornerShape(if (tibetanPage) KeyboardMetrics.tibetanKeyCorner else KeyboardMetrics.keyCorner)
     /**
      * Character keys that type text get the enlarged preview (not space). Not on the number pad:
      * its keys are large already, and a balloon would show each digit of a PIN to anyone looking.
      */
-    val showsPreview = key.style == KeyStyle.CHARACTER && key.action is KeyAction.Text && model.numberPad == null
+    val showsPreview = key.style == KeyStyle.CHARACTER && key.action is KeyAction.Text && !key.isBar && model.numberPad == null
     val isActive = when (key.action) {
         KeyAction.Shift -> model.shift != TypingEngine.Shift.OFF
-        KeyAction.Subjoin -> model.subjoinArmed
         KeyAction.ToggleWylie -> model.wylie
         else -> false
     }
@@ -722,7 +732,7 @@ private fun KeyButton(key: KeySpec, model: KeyboardModel, rootCoordinates: Layou
 
     Box(
         modifier
-            .padding(horizontal = KeyboardMetrics.keySpacing / 2, vertical = verticalInset)
+            .padding(horizontal = spacing / 2, vertical = verticalInset)
             .pointerInput(key.id) {
                 awaitEachGesture {
                     val down = awaitFirstDown(requireUnconsumed = false)
@@ -732,10 +742,10 @@ private fun KeyButton(key: KeySpec, model: KeyboardModel, rootCoordinates: Layou
                     if (isBackspace) {
                         model.tap(key)
                         model.startRepeatingBackspace()
-                    } else if (showsPreview) {
-                        press.showPreview(key.id, title, frame, containerWidth)
+                    } else {
                         val alternates = model.alternates(key)
-                        if (alternates.isNotEmpty()) press.scheduleAlternates(key.id, alternates) { model.alternatesOpened() }
+                        if (showsPreview || alternates.isNotEmpty()) press.showPreview(key.id, title, frame, containerWidth, balloon = showsPreview)
+                        if (alternates.isNotEmpty()) press.scheduleAlternates(key.id, alternates, model.stripBase(key)) { model.alternatesOpened() }
                     }
                     // Space-bar slide (as on Gboard and SwiftKey): each step of the finger moves the cursor by one.
                     val cursorStep = 12.dp.toPx()
@@ -749,10 +759,12 @@ private fun KeyButton(key: KeySpec, model: KeyboardModel, rootCoordinates: Layou
                         val event = awaitPointerEvent()
                         val change = event.changes.firstOrNull { it.id == down.id } ?: event.changes.first()
                         change.consume()
-                        if (isSpace) {
+                        if (slides && press.popup?.isShowingAlternates != true) {
                             val steps = ((change.position.x - down.position.x) / cursorStep).toInt()
                             if (steps != slid && !pickerShown) {
                                 pickerHold?.let { spaceHandler.removeCallbacks(it) }
+                                // The finger slides: no long-press strip any more.
+                                press.release(key.id)
                                 model.moveCursor(steps - slid)
                                 slid = steps
                             }
@@ -768,13 +780,13 @@ private fun KeyButton(key: KeySpec, model: KeyboardModel, rootCoordinates: Layou
                     pickerHold?.let { spaceHandler.removeCallbacks(it) }
                     if (isBackspace) {
                         model.stopRepeating()
-                    } else if (isSpace && (slid != 0 || pickerShown)) {
-                        // The slide moved the cursor: no space.
+                    } else if (slides && (slid != 0 || pickerShown)) {
+                        // The slide moved the cursor: nothing is typed.
                         press.release(key.id)
                     } else {
                         val release = press.release(key.id)
                         if (release.wasShowingAlternates) {
-                            release.text?.let { model.insert(it) }
+                            release.text?.let { model.chooseAlternate(key, it) }
                         } else {
                             model.tap(key)
                         }
@@ -790,19 +802,27 @@ private fun KeyButton(key: KeySpec, model: KeyboardModel, rootCoordinates: Layou
                     keyCoordinates = coords
                     rootCoordinates?.let { root -> if (coords.isAttached) frame = root.localBoundingBoxOf(coords, clipBounds = false) }
                 }
-                .shadow(elevation = 0.dp, shape = RoundedCornerShape(6.dp), clip = false)
-                .background(if (borderless) Color.Transparent else colors.keyShadow, RoundedCornerShape(6.dp))
+                .shadow(elevation = 0.dp, shape = shape, clip = false)
+                .background(if (borderless) Color.Transparent else colors.keyShadow, shape)
                 .padding(bottom = 1.dp)
-                .clip(RoundedCornerShape(6.dp))
+                .clip(shape)
                 .background(fill),
             contentAlignment = Alignment.Center
         ) {
+            val labelColor = if (key.style == KeyStyle.PRIMARY) colors.onYigly else colors.keyText
+            val icon = KeyIcons.of(key, model.shift, tibetanPage)
+            if (icon != null) {
+                // Half the key face high, within what a narrow key allows; "Key text size" applies.
+                val size = with(LocalDensity.current) { (facePx * 0.5f * model.textScale).toDp() }.coerceIn(14.dp, 26.dp)
+                Icon(icon, contentDescription = null, tint = labelColor, modifier = Modifier.size(size))
+                return@Box
+            }
             val big = key.style == KeyStyle.CHARACTER && key.label.codePointCount(0, key.label.length) <= 2
             // Latin labels follow the key face too: half its height for letters, about a third for function keys.
             val latinSize = with(LocalDensity.current) { (facePx * (if (big) 0.5f else 0.36f) * model.textScale).toSp() }
             FittedLabel(
                 title,
-                color = if (key.style == KeyStyle.PRIMARY) colors.onYigly else colors.keyText,
+                color = labelColor,
                 maxSize = latinSize,
                 // Letter keys share the page's size and baseline; function keys (the page keys) fit on their own.
                 band = if (key.usesLetterBand()) band else null,
@@ -819,7 +839,7 @@ private fun KeyButton(key: KeySpec, model: KeyboardModel, rootCoordinates: Layou
 @Composable
 private fun KeyPopupOverlay(press: KeyPressState) {
     val popup = press.popup ?: return
-    if (popup.strip == null && !press.previewVisible) return
+    if (popup.strip == null && (!press.previewVisible || !popup.balloon)) return
     val colors = kb
     val density = LocalDensity.current
     val key = popup.keyFrame

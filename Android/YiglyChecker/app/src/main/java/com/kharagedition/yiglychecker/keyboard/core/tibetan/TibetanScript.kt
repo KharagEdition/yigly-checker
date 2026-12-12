@@ -13,6 +13,8 @@ object TibetanScript {
     const val TSHEG = "་"
     /** Shad U+0F0D. */
     const val SHAD = "།"
+    /** Halanta U+0F84: the stack key. The next consonant takes its place, subjoined. */
+    const val HALANTA = "\u0F84"
 
     /** Head consonants U+0F40–U+0F6C. */
     fun isConsonant(cp: Int): Boolean = cp in 0x0F40..0x0F6C
@@ -25,7 +27,7 @@ object TibetanScript {
         isConsonant(cp) || isSubjoined(cp) || cp in 0x0F71..0x0F87 || cp == 0x0F39
 
     /**
-     * The form the Stack key produces for [key], or null if the key has none.
+     * The form [key] takes under another letter (after the ྄ key), or null if the key has none.
      *
      * Consonants: base + 0x50, except འ → U+0F71 (a-chung), ཝ → U+0FAD (wa-zur) and fixed-form
      * ཪ → U+0FBC. Vowel keys give their variants as in the PRC layout: ི → U+0F80, ེ → U+0F7B,

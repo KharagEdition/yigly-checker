@@ -20,9 +20,9 @@ final class KeyboardUILogicTests: XCTestCase {
 
     func testTibetanAlternatesSitOnRelatedKeys() {
         XCTAssertEqual(LongPressAlternates.alternates(for: "ད", layout: .tibetan),
-                       ["\u{0F4C}", "\u{0F51}\u{0FB7}", "\u{0F4C}\u{0FB7}"])
+                       ["\u{0F51}\u{0FB7}"])
         XCTAssertEqual(LongPressAlternates.alternates(for: "།", layout: .tibetan).first, "༎")
-        XCTAssertEqual(LongPressAlternates.alternates(for: "ཀ", layout: .tibetan), ["\u{0F40}\u{0FB5}"])
+        XCTAssertEqual(LongPressAlternates.alternates(for: "ཀ", layout: .tibetan), ["\u{0F40}\u{0FB5}", "\u{0F6B}"])
         XCTAssertEqual(LongPressAlternates.alternates(for: "ཞ", layout: .tibetan), [])
         XCTAssertEqual(LongPressAlternates.alternates(for: "e", layout: .tibetan), [],
                        "Wylie's Latin keys never get English accents")
@@ -36,7 +36,10 @@ final class KeyboardUILogicTests: XCTestCase {
             XCTAssertEqual(Set(alternates).count, alternates.count, "\(key) has duplicates")
             for alternate in alternates {
                 for scalar in alternate.unicodeScalars {
-                    XCTAssertTrue((0x0F00...0x0FFF).contains(scalar.value), "\(alternate) under \(key)")
+                    // The letter pages type Tibetan only; signs and digits also offer their Latin form.
+                    if (0x0F40...0x0FBC).contains(key.unicodeScalars.first!.value) {
+                        XCTAssertTrue((0x0F00...0x0FFF).contains(scalar.value), "\(alternate) under \(key)")
+                    }
                     XCTAssertFalse(exclusions.contains(scalar.value), "\(alternate) is a discouraged precomposed form")
                 }
                 XCTAssertEqual(alternate, alternate.decomposedStringWithCanonicalMapping,

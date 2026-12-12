@@ -75,10 +75,9 @@ class KeyboardOptionsTest {
     fun emojiIsNotCapitalizedOrStacked() {
         val (engine, doc) = engine("tibetan")
         engine.handle(KeyAction.Text("ས"))
-        engine.handle(KeyAction.Subjoin)
+        engine.handle(KeyAction.Text("\u0F84"))
         engine.insertLiteral("👍")
-        assertEquals("ས👍", doc.text)
-        assertFalse(engine.subjoinArmed)
+        assertEquals("ས\u0F84👍", doc.text)
     }
 
     @Test

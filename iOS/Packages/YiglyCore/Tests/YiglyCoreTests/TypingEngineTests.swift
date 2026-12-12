@@ -181,23 +181,34 @@ final class TypingEngineTests: XCTestCase {
 
     @MainActor func testStackKeyBuildsStacks() async {
         let (engine, doc, _) = makeEngine(script: .tibetan)
-        // བ ས Stack ག Stack ར ུ བ ས -> བསྒྲུབས
+        // བ ས ྄ ག ྄ ར ུ བ ས -> བསྒྲུབས
         type("བས", into: engine)
-        engine.handle(.subjoin); clock.addTimeInterval(1); type("ག", into: engine)
-        engine.handle(.subjoin); clock.addTimeInterval(1); type("ར", into: engine)
+        engine.handle(.text(TibetanScript.halanta))
+        assertScalarsEqual(doc.text, "བས\u{0F84}", "the stack key shows until the next letter")
+        type("ག", into: engine)
+        engine.handle(.text(TibetanScript.halanta))
+        type("ར", into: engine)
         type("ུབས", into: engine)
         XCTAssertEqual(doc.text, "བསྒྲུབས")
-        XCTAssertFalse(engine.subjoinArmed)
     }
 
     @MainActor func testStackedLongPressAlternateStacksItsFirstLetter() async {
         let (engine, doc, _) = makeEngine(script: .tibetan)
-        // ས, Stack, long-press གྷ (ག + ྷ) -> ས + subjoined ག + ྷ
+        // ས, ྄, long-press གྷ (ག + ྷ) -> ས + subjoined ག + ྷ
         type("ས", into: engine)
-        engine.handle(.subjoin)
+        engine.handle(.text(TibetanScript.halanta))
         engine.handle(.text("\u{0F42}\u{0FB7}"))
-        XCTAssertEqual(doc.text, "\u{0F66}\u{0F92}\u{0FB7}")
-        XCTAssertFalse(engine.subjoinArmed)
+        assertScalarsEqual(doc.text, "\u{0F66}\u{0F92}\u{0FB7}", "stack")
+    }
+
+    /// Hosts differ: one takes only the ྄ per backspace, another the whole stack it belongs to.
+    @MainActor func testStackingWorksWhereBackspaceRemovesOneScalar() async {
+        let (engine, _, _) = makeEngine(script: .tibetan)
+        let doc = ScalarDeleteDocument("ས")
+        engine.document = doc
+        engine.handle(.text(TibetanScript.halanta))
+        type("ག", into: engine)
+        assertScalarsEqual(doc.text, "ས\u{0F92}", "stack")
     }
 
     @MainActor func testLongPressAlternateInsertsAsTypedAndShiftCapitalizes() async {
@@ -209,43 +220,16 @@ final class TypingEngineTests: XCTestCase {
         XCTAssertEqual(doc.text, "caféÉ")
     }
 
-    @MainActor func testDoubleTapStackLocksUntilVowel() async {
+    @MainActor func testStackKeyWithNothingToStackUnderStays() async {
         let (engine, doc, _) = makeEngine(script: .tibetan)
-        type("ས", into: engine)
-        engine.handle(.subjoin)
-        clock.addTimeInterval(0.1)
-        engine.handle(.subjoin)
-        type("གར", into: engine)
-        XCTAssertTrue(engine.subjoinArmed, "still stacking")
-        type("ུ", into: engine)
-        XCTAssertFalse(engine.subjoinArmed, "a vowel ends the lock")
-        type("ག", into: engine)
-        XCTAssertEqual(doc.text, "སྒྲུག")
+        engine.handle(.text(TibetanScript.halanta))
+        type("ཀག", into: engine)
+        assertScalarsEqual(doc.text, "\u{0F84}ཀག", "no consonant before it")
     }
 
-    @MainActor func testStackIsIgnoredWithNothingToStackUnder() async {
+    @MainActor func testSpaceKeyTypesARealSpaceAndTshegHasItsOwnKey() async {
         let (engine, doc, _) = makeEngine(script: .tibetan)
-        engine.handle(.subjoin)
-        type("ཀ", into: engine)
-        XCTAssertEqual(doc.text, "ཀ", "no consonant before it, so a normal letter")
-        XCTAssertFalse(engine.subjoinArmed, "the stray tap doesn't linger")
-        type("ག", into: engine)
-        XCTAssertEqual(doc.text, "ཀག")
-    }
-
-    @MainActor func testSingleStackOnVowelKeyGivesVariant() async {
-        let (engine, doc, _) = makeEngine(script: .tibetan)
-        type("ཀ", into: engine)
-        engine.handle(.subjoin)
-        type("ི", into: engine)
-        XCTAssertEqual(doc.text, "ཀ\u{0F80}", "PRC behaviour: Stack + ི gives U+0F80")
-    }
-
-    @MainActor func testSpaceTypesTshegAndSecondSpaceARealSpace() async {
-        let (engine, doc, _) = makeEngine(script: .tibetan)
-        type("བཀྲ ཤིས", into: engine)
-        XCTAssertEqual(doc.text, "བཀྲ་ཤིས")
-        engine.handle(.space)
+        type("བཀྲ་ཤིས", into: engine)
         engine.handle(.space)
         XCTAssertEqual(doc.text, "བཀྲ་ཤིས ")
     }
@@ -256,7 +240,7 @@ final class TypingEngineTests: XCTestCase {
         XCTAssertEqual(doc.text, "ང་།", "ང keeps a tsheg before the shad")
 
         let (engine2, doc2, _) = makeEngine(script: .tibetan)
-        type("ཀ །", into: engine2)
+        type("ཀ་།", into: engine2)
         XCTAssertEqual(doc2.text, "ཀ།", "a pending tsheg is dropped before the shad")
     }
 

@@ -41,7 +41,8 @@ class AlternatesFixtureTest {
             assertEquals("$key has duplicates", alternates.toSet().size, alternates.size)
             for (alternate in alternates) {
                 for (cp in alternate.codePoints()) {
-                    assertTrue("$alternate under $key", cp in 0x0F00..0x0FFF)
+                    // The letter pages type Tibetan only; signs and digits also offer their Latin form.
+                    if (key.codePointAt(0) in 0x0F40..0x0FBC) assertTrue("$alternate under $key", cp in 0x0F00..0x0FFF)
                     assertFalse("$alternate is a discouraged precomposed form", exclusions.contains(cp))
                 }
                 assertEquals("$alternate under $key is not in canonical order", Normalizer.normalize(alternate, Normalizer.Form.NFD), alternate)

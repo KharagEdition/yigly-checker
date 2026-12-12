@@ -12,7 +12,6 @@ public final class TypingEngine {
     public private(set) var wylie: Bool
     public private(set) var page: KeyboardPage = .letters
     public private(set) var shift: Shift = .off
-    public private(set) var subjoinArmed = false
     public private(set) var suggestions: [Suggestion] = []
     /// Latin keys typed in Wylie mode that haven't been committed yet.
     public private(set) var wylieBuffer = ""
@@ -36,8 +35,6 @@ public final class TypingEngine {
     private var lastShiftTap = Date.distantPast
     /// Shift is on because a sentence starts here, not because the user pressed it (`autoShift`).
     private var shiftIsAuto = false
-    private var lastStackTap = Date.distantPast
-    private var subjoinLocked = false
     /// The last space typed a tsheg (a second space turns it into a real space).
     private var spaceTypedTsheg = false
     /// Set right after an autocorrection so the next backspace can undo it.
@@ -89,7 +86,6 @@ public final class TypingEngine {
             space()
         case .returnKey:
             commitWylie()
-            resetStack()
             document?.insertText("\n")
         case .nextKeyboard:
             commitWylie()
@@ -102,25 +98,13 @@ public final class TypingEngine {
             script = script == .english ? .tibetan : .english
             page = .letters
             shift = .off
-            resetStack()
             settings.set(script.rawValue, forKey: "script")
         case .toggleWylie:
             commitWylie()
             wylie.toggle()
             page = .letters
             shift = .off
-            resetStack()
             settings.set(wylie, forKey: "wylie")
-        case .subjoin:
-            // Tap: the next consonant stacks. Double-tap: keep stacking until a non-consonant.
-            let time = now()
-            if subjoinArmed, time.timeIntervalSince(lastStackTap) < doubleTapInterval {
-                subjoinLocked = true
-            } else {
-                subjoinArmed.toggle()
-                subjoinLocked = false
-            }
-            lastStackTap = time
         }
         // Don't let auto-capitalization undo a Shift the user just turned off.
         refresh(autoCapitalize: action != .shift)
@@ -130,7 +114,6 @@ public final class TypingEngine {
     /// letters again, with Shift off until the text says a sentence starts here (`refresh`).
     public func reopen() {
         commitWylie()
-        resetStack()
         page = .letters
         shift = .off
         shiftIsAuto = false
@@ -145,7 +128,6 @@ public final class TypingEngine {
         undoableAutocorrect = nil
         spaceTypedTsheg = false
         commitWylie()
-        resetStack()
         doc.insertText(text)
         refresh()
     }
@@ -156,7 +138,6 @@ public final class TypingEngine {
         undoableAutocorrect = nil
         spaceTypedTsheg = false
         commitWylie()
-        resetStack()
         doc.moveCursor(by: offset)
         refresh()
     }
@@ -257,47 +238,52 @@ public final class TypingEngine {
             let shad = TibetanScript.shadInsertion(after: before)
             for _ in 0..<shad.deleteBackward { doc.deleteBackward() }
             doc.insertText(shad.insert)
-            resetStack()
             return
         }
         if text == TibetanScript.tsheg, TibetanScript.isAfterSyllable(before) {
-            resetStack()
             commitTibetanSyllable(in: doc, separator: TibetanScript.tsheg)
             return
         }
-        let isConsonantKey = text.unicodeScalars.first.map(TibetanScript.isConsonant) ?? false
-        if subjoinArmed {
-            if !TibetanScript.canStack(after: before) {
-                // Nothing to stack under: a stray Stack tap does nothing, and doesn't linger.
-                resetStack()
-            } else if isConsonantKey || !subjoinLocked, let stacked = Self.stacked(text) {
-                // A locked Stack only stacks consonants; the vowel-key variants
-                // (ུ -> wa-zur etc.) need an explicit single tap.
-                doc.insertText(stacked)
-                if !subjoinLocked { subjoinArmed = false }
-                return
-            }
+        // After ྄ (the stack key) a consonant goes under the letter before it: ས྄ + ག = སྒ. With
+        // nothing to stack under, ྄ stays as it was typed.
+        if let base = TibetanScript.beforePendingStack(before), let stacked = Self.stacked(text) {
+            doc.insertText(removePendingStack(after: base, in: doc) + stacked)
+            return
         }
         doc.insertText(text)
-        // A vowel, tsheg or mark ends a locked stack.
-        if let scalar = text.unicodeScalars.first, !TibetanScript.isConsonant(scalar) {
-            resetStack()
-        }
     }
 
-    /// The Stack form of a key's text. Long-press alternates can be several
-    /// scalars (གྷ = ག + ྷ): the first one is stacked and the rest follow it.
+    /// Deletes a waiting ྄. A host may take the whole stack with it (ས྄ is one character): returns
+    /// the part of `base`, the text before the ྄, that went with it and has to be typed back.
+    private func removePendingStack(after base: String, in doc: TextDocument) -> String {
+        let before = doc.textBeforeCursor
+        doc.deleteBackward()
+        let now = doc.textBeforeCursor
+        let lost = base.unicodeScalars.count - now.unicodeScalars.count
+        guard now != before, lost > 0 else { return "" }
+        return String(String.UnicodeScalarView(base.unicodeScalars.suffix(lost)))
+    }
+
+    /// A consonant in the form it takes under another letter. Long-press alternates can be several
+    /// scalars (གྷ = ག + ྷ): the first one is stacked and the rest follow it. Nil for anything but
+    /// a consonant.
     private static func stacked(_ text: String) -> String? {
-        guard let first = text.unicodeScalars.first,
+        guard let first = text.unicodeScalars.first, TibetanScript.isConsonant(first),
               let head = TibetanScript.subjoined(String(first)) else { return nil }
-        return head + String(text.unicodeScalars.dropFirst())
+        return head + String(String.UnicodeScalarView(text.unicodeScalars.dropFirst()))
     }
 
     private func space() {
         guard let doc = document else { return }
         if script == .tibetan {
-            resetStack()
-            if wylie && !wylieBuffer.isEmpty {
+            if !(wylie && page == .letters) {
+                // The Tibetan pages have a ་ key of their own: ␣ is a real space. It ends a syllable too.
+                if TibetanScript.isAfterSyllable(doc.textBeforeCursor) {
+                    commitTibetanSyllable(in: doc, separator: " ")
+                } else {
+                    doc.insertText(" ")
+                }
+            } else if !wylieBuffer.isEmpty {
                 commitWylie(separator: TibetanScript.tsheg)
                 spaceTypedTsheg = true
             } else if spaceTypedTsheg, doc.textBeforeCursor.hasSuffix(TibetanScript.tsheg) {
@@ -350,6 +336,12 @@ public final class TypingEngine {
             return
         }
         undoableAutocorrect = nil
+        if script == .tibetan, let base = TibetanScript.beforePendingStack(doc.textBeforeCursor) {
+            // Only the ྄ goes, not the letter it waits under.
+            let lost = removePendingStack(after: base, in: doc)
+            if !lost.isEmpty { doc.insertText(lost) }
+            return
+        }
         doc.deleteBackward()
     }
 
@@ -362,11 +354,6 @@ public final class TypingEngine {
         guard let doc = document, DocumentEditor.deleteBeforeCursor(word, in: doc) else { return false }
         doc.insertText(replacement)
         return true
-    }
-
-    private func resetStack() {
-        subjoinArmed = false
-        subjoinLocked = false
     }
 
     private func commitWylie(separator: String = "") {
@@ -415,7 +402,8 @@ public final class TypingEngine {
         case .english:
             suggestions = english.suggestions(for: TypingContext(textBeforeCursor: before))
         case .tibetan where page == .letters && wylieBuffer.isEmpty:
-            suggestions = tibetan?.suggestions(for: .tibetan(textBeforeCursor: before)) ?? []
+            suggestions = tibetan?.suggestions(
+                for: .tibetan(textBeforeCursor: TibetanScript.beforePendingStack(before) ?? before)) ?? []
         case .tibetan:
             suggestions = []
         }
