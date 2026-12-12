@@ -12,14 +12,19 @@ tags:
     commands:
       - tapOn: "བོད"
 - extendedWaitUntil:
-    visible: "wylie"
+    notVisible: "བོད"
     timeout: 10000
-# The wylie key switches between the Tibetan letter layout and Wylie: no q key means the letter layout.
+# No q key means the Tibetan letters are showing. They have no wylie key (they follow the Monlam
+# keyboard): holding the 🌐 key (named ABC) opens a strip with ABC and wylie, and the finger slides
+# right to wylie. The slide is slow so that the hold is recognised before the finger leaves the key.
 - runFlow:
     when:
       notVisible: "q"
     commands:
-      - tapOn: "wylie"
+      - swipe:
+          from: "ABC"
+          direction: RIGHT
+          duration: 8000
 - extendedWaitUntil:
     visible: "q"
     timeout: 10000
@@ -37,5 +42,8 @@ tags:
 - tapOn: "space.*"
 - assertVisible: "བཀྲ་ཤིས་"
 - takeScreenshot: keyboard-wylie
-# Leave the keyboard on the Tibetan letter layout for the next run.
+# Leave the keyboard on the Tibetan letter layout for the next run: wylie goes back to the letters.
 - tapOn: "wylie"
+- extendedWaitUntil:
+    visible: "བ"
+    timeout: 10000

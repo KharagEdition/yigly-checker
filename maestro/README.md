@@ -113,7 +113,7 @@ Every flow has one platform tag and one or more of:
 | `android/06-ai-tool-entry-points` | smoke | The editor's tools open the assistant sheet with its tabs. |
 | `android/20-keyboard-english` | smoke | Yigly keyboard: keys tapped one by one type "Hello ok", suggestion bar, delete. |
 | `android/21-keyboard-tibetan` | smoke | Yigly keyboard: switch to Tibetan, type བོད་ key by key. |
-| `android/22-keyboard-wylie` | smoke | Yigly keyboard: Wylie layout turns `bkra shis` into བཀྲ་ཤིས་. |
+| `android/22-keyboard-wylie` | smoke | Yigly keyboard: holding 🌐 opens the Wylie layout, which turns `bkra shis` into བཀྲ་ཤིས་. |
 | `web/01-home` | smoke | Home page heading, call to action, navigation; the call to action opens sign-in. |
 | `web/02-links-and-seo-files` | smoke | No broken same-site link on the home page or in the sitemap; robots.txt, sitemap.xml, llms.txt; a missing page answers 404; the footer shows its columns and a footer link and a navigation link open. |
 | `web/03-tool-page` | smoke | Tibetan grammar checker page with its try box; "Insert example" fills it. |
