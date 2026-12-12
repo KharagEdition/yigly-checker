@@ -155,7 +155,8 @@ class KeyboardModel(private val engine: TypingEngine, private val settings: Keyb
             padTibetanDigits = pad?.opensOnTibetanDigits(engine.script == TypingEngine.Script.TIBETAN) ?: false
         }
         if (pad != numberPad) {
-            // The keys under a key preview are being replaced.
+            // The keys under a key preview, and a held ⌫, are being replaced.
+            stopRepeating()
             press.cancel()
             numberPad = pad
         }
@@ -199,6 +200,9 @@ class KeyboardModel(private val engine: TypingEngine, private val settings: Keyb
             val tibetanDigits = script == TypingEngine.Script.TIBETAN && !wylie
             return listOf(NumberRow.keys(tibetanDigits)) + base
         }
+
+    /** The key with this id as it is at this moment (a letter key's letter depends on Shift). */
+    fun keyNow(id: String): KeySpec? = rows.firstNotNullOfOrNull { row -> row.firstOrNull { it.id == id } }
 
     /**
      * Rows of the current script's letter page, the number row included when it is on. Every page
@@ -414,6 +418,7 @@ class KeyboardModel(private val engine: TypingEngine, private val settings: Keyb
 
     /** The keyboard opens or goes away: back to the letters ([TypingEngine.reopen]). */
     fun reopen() {
+        stopRepeating()
         press.cancel()
         engine.reopen()
         sync()
@@ -450,6 +455,8 @@ class KeyboardModel(private val engine: TypingEngine, private val settings: Keyb
     }
 
     private fun sync() {
+        // Another page has another ⌫: a held one gets no finger-up, and would delete on and on.
+        if (script != engine.script || wylie != engine.wylie || page != engine.page) stopRepeating()
         if (script != engine.script) {
             script = engine.script
             // The middle pad follows the new script's digits again.

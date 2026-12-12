@@ -474,6 +474,9 @@ final class KeyboardModel: ObservableObject {
 
     // MARK: - Input
 
+    /// The key with this id as it is at this moment (a letter key's letter depends on Shift).
+    func keyNow(_ id: String) -> KeySpec? { rows.joined().first { $0.id == id } }
+
     /// The two choices of the Tibetan pages' key to English, as the key labels call them.
     private static let toEnglish = "ABC"
     private static let toWylie = "wylie"
@@ -608,6 +611,7 @@ final class KeyboardModel: ObservableObject {
 
     /// The keyboard opens or goes away: back to the letters (`TypingEngine.reopen`).
     func reopen() {
+        stopRepeating()
         press.cancel()
         engine.reopen()
         sync()
@@ -670,6 +674,8 @@ final class KeyboardModel: ObservableObject {
     }
 
     private func sync() {
+        // Another page has another ⌫: a held one gets no finger-up, and would delete on and on.
+        if script != engine.script || wylie != engine.wylie || page != engine.page { stopRepeating() }
         typingChanged()
         undoChanged()
         hideVoiceHint()
