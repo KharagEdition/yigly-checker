@@ -13,6 +13,11 @@ package com.kharagedition.yiglychecker.keyboard.core
 interface TextDocument {
     val textBeforeCursor: String
     val textAfterCursor: String
+    /**
+     * False when the app did not say what is before the cursor (the field is not connected yet, or
+     * it did not answer in time): [textBeforeCursor] is then "" although the field may hold text.
+     */
+    val knowsTextBeforeCursor: Boolean get() = true
     fun moveCursor(offset: Int)
     fun deleteBackward()
     fun insertText(text: String)

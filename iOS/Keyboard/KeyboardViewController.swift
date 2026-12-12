@@ -92,6 +92,8 @@ final class KeyboardViewController: UIInputViewController, KeyboardHost {
         KeyboardBackground.shared.reload(hasFullAccess: hasFullAccess)
         // Default Rewrite style / Translate to may have changed in the app.
         model.assistant.loadPreferences()
+        // Always the letters, never the numbers or symbols it was left on.
+        model.reopen()
         model.refresh()
         startWatchingCopies()
         // The OS doesn't tell a keyboard which app it is in, so no `host_app`.
@@ -106,6 +108,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardHost {
         model.showingAssistant = false
         model.showingEmoji = false
         model.showingClipboard = false  // clips don't stay on screen for the next field
+        model.reopen()
         // The rules' last text in this field is final: sent now if signed in and online, else dropped.
         model.assistant.fieldLeft()
         model.assistant.panelClosed()
@@ -386,6 +389,11 @@ final class ProxyDocument: TextDocument {
 
     var textBeforeCursor: String { proxy.documentContextBeforeInput ?? "" }
     var textAfterCursor: String { proxy.documentContextAfterInput ?? "" }
+    /// iOS gives nil both at the start of the text and when it has no answer. It has no answer when
+    /// the field holds text but neither side of the cursor is given.
+    var knowsTextBeforeCursor: Bool {
+        proxy.documentContextBeforeInput != nil || !proxy.hasText || !textAfterCursor.isEmpty
+    }
 
     func moveCursor(by offset: Int) { proxy.adjustTextPosition(byCharacterOffset: offset) }
     func deleteBackward() { proxy.deleteBackward() }

@@ -172,7 +172,7 @@ final class KeyboardModel: ObservableObject {
 
     /// An AI button in the bar: opens the ✨ panel on that tab. Nothing is read or sent before this tap.
     func openAssistant(on action: AiAction) {
-        guard fieldPrivacy.maySend else { return }
+        guard fieldPrivacy.maySendOnTap else { return }
         showingEmoji = false
         showingClipboard = false
         // Before the panel shows, so its first frame is already that tab.
@@ -458,6 +458,13 @@ final class KeyboardModel: ObservableObject {
         sync()
     }
 
+    /// The keyboard opens or goes away: back to the letters (`TypingEngine.reopen`).
+    func reopen() {
+        press.cancel()
+        engine.reopen()
+        sync()
+    }
+
     /// Called when the keyboard appears and when the host app's text (or field) changes.
     /// A private field turns off learning and suggestions and closes the ✨ panel.
     func refresh() {
@@ -466,7 +473,7 @@ final class KeyboardModel: ObservableObject {
         if self.privacy != privacy { self.privacy = privacy }
         // Moving into a private field hides the paste chip; leaving it shows it again (within the minute).
         updatePasteChip()
-        if !privacy.maySend && showingAssistant {
+        if !privacy.maySendOnTap && showingAssistant {
             showingAssistant = false
             assistant.panelClosed()
         }

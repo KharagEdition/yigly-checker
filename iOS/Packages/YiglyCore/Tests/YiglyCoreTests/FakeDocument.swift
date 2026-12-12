@@ -13,6 +13,7 @@ class FakeDocument: TextDocument {
         self.cursor = cursorAtEnd ? (text as NSString).length : 0
     }
 
+    var knowsTextBeforeCursor: Bool { true }
     var textBeforeCursor: String { (text as NSString).substring(to: cursor) }
     var textAfterCursor: String { (text as NSString).substring(from: cursor) }
 
