@@ -346,6 +346,9 @@ final class KeyboardModel: ObservableObject {
 
     // MARK: - Input
 
+    /// The key with this id as it is at this moment (a letter key's letter depends on Shift).
+    func keyNow(_ id: String) -> KeySpec? { rows.joined().first { $0.id == id } }
+
     /// The two choices of the Tibetan pages' key to English, as the key labels call them.
     private static let toEnglish = "ABC"
     private static let toWylie = "wylie"

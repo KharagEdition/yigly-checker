@@ -567,10 +567,13 @@ private struct KeyButton: View {
                             return
                         }
                         let release = press.release(keyID: key.id)
+                        // Typing with two thumbs: Shift goes off when the first key is lifted, so the second
+                        // one types what its place means then, not the capital it showed.
+                        let released = model.keyNow(key.id) ?? key
                         if release.wasShowingAlternates {
-                            if let text = release.text { model.chooseAlternate(key, text) }
+                            if let text = release.text { model.chooseAlternate(released, text) }
                         } else {
-                            model.tap(key)
+                            model.tap(released)
                         }
                     }
             )
