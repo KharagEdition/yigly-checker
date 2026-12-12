@@ -44,9 +44,14 @@ public struct AlternatesStrip: Equatable, Sendable {
 
     /// The cell to insert on release, or nil when the finger has slid more
     /// than `cancelDistance` below the bottom of the key (the user backed out).
+    /// Until the finger has moved half a cell from `startX`, where it was when the strip opened, the
+    /// cell is `initialIndex`: a key wider than a cell (the ་ bar) is often held off its centre, and a
+    /// trembling finger must not pick the neighbour.
     public func selection(atX x: Double, belowKeyBottomBy distance: Double,
-                          cancelDistance: Double) -> Int? {
-        distance > cancelDistance ? nil : index(atX: x)
+                          cancelDistance: Double, startX: Double? = nil) -> Int? {
+        if distance > cancelDistance { return nil }
+        if let startX, abs(x - startX) < cellWidth / 2 { return initialIndex }
+        return index(atX: x)
     }
 
     private static func clampedIndex(x: Double, origin: Double, cell: Double, count: Int) -> Int {

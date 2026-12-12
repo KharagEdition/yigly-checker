@@ -38,6 +38,8 @@ class InputConnectionDocument(
     val selectedText: String?
         get() = connection()?.getSelectedText(0)?.toString()?.takeIf { it.isNotEmpty() }
 
+    override val hasSelection: Boolean get() = selectedText != null
+
     override fun moveCursor(offset: Int) {
         val ic = connection() ?: return
         val extracted = ic.getExtractedText(ExtractedTextRequest(), 0)

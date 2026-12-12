@@ -457,6 +457,10 @@ class KeyboardModel(private val engine: TypingEngine, private val settings: Keyb
         val words = if (numberPad != null) emptyList() else engine.suggestions
         if (suggestions != words) suggestions = words
         if (wylieBuffer != engine.wylieBuffer) wylieBuffer = engine.wylieBuffer
+        press.popup?.takeIf { !it.keyID.startsWith(SplitLayout.PAD_ID_PREFIX) }?.let { popup ->
+            // The held key is not on the page any more (its release will not come): no balloon left behind.
+            if (rows.none { row -> row.any { it.id == popup.keyID.substringBefore(":left").substringBefore(":right") } }) press.cancel()
+        }
     }
 
     private companion object {
@@ -499,8 +503,12 @@ class KeyPressState {
     private val handler = Handler(Looper.getMainLooper())
     private var longPress: Runnable? = null
 
+    /** Where the finger is while no strip is open; the strip starts from there. */
+    private var fingerX: Float? = null
+
     fun showPreview(keyID: String, label: String, keyFrame: Rect, containerWidth: Float, balloon: Boolean = true) {
         cancelLongPress()
+        fingerX = null
         popup = Popup(keyID, keyFrame, containerWidth, label, balloon = balloon)
     }
 
@@ -533,9 +541,9 @@ class KeyPressState {
     fun track(keyID: String, location: Offset) {
         val current = popup ?: return
         if (current.keyID != keyID) return
-        val strip = current.strip ?: return
+        val strip = current.strip ?: run { fingerX = location.x; return }
         val selected = strip.selection(location.x.toDouble(), (location.y - current.keyFrame.bottom).toDouble(),
-            current.keyFrame.height.toDouble())
+            current.keyFrame.height.toDouble(), startX = (fingerX ?: location.x.also { fingerX = it }).toDouble())
         if (selected != current.selected) popup = current.copy(selected = selected)
     }
 

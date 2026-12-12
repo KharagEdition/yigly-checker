@@ -30,13 +30,21 @@ enum TibetanLayout {
         }
     }
 
+    /// The same, with the place in the row as the id, so a key is the same key on the letters and the
+    /// upper letters: a finger that is on it while Shift goes off still types (two-thumb typing).
+    private static func placed(_ items: String, width: CGFloat = 1, prefix: String) -> [KeySpec] {
+        keys(items, width: width, prefix: prefix).enumerated().map { index, key in
+            KeySpec(key.label, key.action, width: width, id: prefix + String(index))
+        }
+    }
+
     static func rows(page: KeyboardPage, shifted: Bool, showGlobe: Bool, returnLabel: String) -> KeyRows {
         switch page {
         case .letters:
             return shifted
-                ? letterPage("྄ ཝ ཻ ྲ ཐ ྱ ྭ ྀ ཽ ཕ", "ཨ ཤ ཌ ཋ ཊ ཿ ཇ ཁ ླ", "ཞ ཥ ཆ ཚ བ ཎ ཾ", id: "u",
+                ? letterPage("྄ ཝ ཻ ྲ ཐ ྱ ྭ ྀ ཽ ཕ", "ཨ ཤ ཌ ཋ ཊ ཿ ཇ ཁ ླ", "ཞ ཥ ཆ ཚ བ ཎ ཾ",
                              showGlobe: showGlobe, returnLabel: returnLabel)
-                : letterPage("྄ ཉ ེ ར ཏ ཡ ུ ི ོ པ", "འ ས ད ང ག ཧ ཇ ཀ ལ", "ཟ ཛ ཅ ཙ བ ན མ", id: "l",
+                : letterPage("྄ ཉ ེ ར ཏ ཡ ུ ི ོ པ", "འ ས ད ང ག ཧ ཇ ཀ ལ", "ཟ ཛ ཅ ཙ བ ན མ",
                              showGlobe: showGlobe, returnLabel: returnLabel)
         case .numbers:
             return symbolPage("༡ ༢ ༣ ༤ ༥ ༦ ༧ ༨ ༩ ༠", "- / : ; ༼ ༽ $ ༕ @ ”",
@@ -49,13 +57,13 @@ enum TibetanLayout {
         }
     }
 
-    private static func letterPage(_ first: String, _ second: String, _ third: String, id: String,
+    private static func letterPage(_ first: String, _ second: String, _ third: String,
                                    showGlobe: Bool, returnLabel: String) -> KeyRows {
         [
-            keys(first, prefix: id + "1:"),
-            keys(second, prefix: id + "2:"),
+            placed(first, prefix: "t1:"),
+            placed(second, prefix: "t2:"),
             [KeySpec("⇧", .shift, width: edge, style: .function)]
-                + keys(third, width: letter, prefix: id + "3:")
+                + placed(third, width: letter, prefix: "t3:")
                 + [KeySpec("⌫", .backspace, width: edge, style: .function)],
             [KeySpec("༡༢༣", .page(.numbers), width: 1.35, style: .function)]
                 + switchKeys(showGlobe: showGlobe, width: 1)

@@ -93,4 +93,18 @@ class AlternatesFixtureTest {
             assertEquals(case.str("expect"), KeyboardTheme.resolve(host, case.bool("systemIsDark")!!).name.lowercase())
         }
     }
+
+    /** The ་ bar is three keys wide and its cell one: held near its end, it still types ་. */
+    @Test
+    fun holdingAWideKeyOffItsCentreKeepsItsOwnCharacter() {
+        val strip = AlternatesStrip(count = 5, keyMinX = 128.0, keyWidth = 156.0, preferredCellWidth = 48.0, containerWidth = 375.0)
+        for (start in listOf(130.0, 150.0, 206.0, 280.0)) {
+            for (tremble in listOf(-8.0, 0.0, 8.0)) {
+                assertEquals("$start $tremble", strip.initialIndex, strip.selection(start + tremble, -20.0, 45.0, startX = start))
+            }
+        }
+        // A real slide picks the cell under the finger, and sliding down still cancels.
+        assertEquals(strip.index(250.0), strip.selection(250.0, -20.0, 45.0, startX = 206.0))
+        assertEquals(null, strip.selection(206.0, 46.0, 45.0, startX = 206.0))
+    }
 }
