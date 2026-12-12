@@ -270,7 +270,10 @@ problems=$(
   # A re-run of an old Release run skips the guard: every job that ships code checks main itself.
   for jf in _ios.yml:build _mac.yml:build _extension.yml:build _extension.yml:publish; do
     f=${jf%%:*} j=${jf#*:}
-    awk -v j="  $j:" '$0 == j { inj = 1; next } inj && /^  [a-z_-]+:$/ { exit } inj' "$WF/$f" | grep -qF 'name: Still the newest commit on main' \
+    # Read into a variable first: with pipefail, `awk | grep -q` fails at random, when grep stops at
+    # the match and awk is still writing (it blocked release PR #584 on correct workflows).
+    block=$(awk -v j="  $j:" '$0 == j { inj = 1; next } inj && /^  [a-z_-]+:$/ { exit } inj' "$WF/$f")
+    grep -qF 'name: Still the newest commit on main' <<<"$block" \
       || echo "$f: job $j does not check it is still the newest commit on main (a re-run skips the guard)"
   done
   # Signing keys: compiled code never runs with them (Mac), and they cannot be exported (iOS and Mac).
@@ -380,7 +383,8 @@ result "PR Gate: every changed area is tested on Linux; Desktop is covered by th
 # 12 minutes on a slow Ubuntu mirror. Only the browser is downloaded, and a stall fails fast.
 extension_job=$(awk '$0 == "  extension:" { inj = 1; print; next } inj && /^  [a-z_-]+:$/ { exit } inj' "$gate")
 problems=$(
-  grep -v '^ *#' <<<"$extension_job" | grep -qF -- '--with-deps' && echo "pr-gate.yml: the extension job must not install system packages on every run"
+  steps=$(grep -v '^ *#' <<<"$extension_job")
+  grep -qF -- '--with-deps' <<<"$steps" && echo "pr-gate.yml: the extension job must not install system packages on every run"
   [ "$(grep -cE '^        timeout-minutes: [0-9]+$' <<<"$extension_job")" -ge 2 ] || echo "pr-gate.yml: the browser install and the e2e steps each need timeout-minutes"
 )
 result "Extension e2e: no apt-get on every run, and a stalled step fails fast" "$problems"
