@@ -61,11 +61,52 @@ our dictionary at all, such as names. Dictionary sources and how to rebuild it:
     Taken from Unicode character names and decompositions only; aspirated letters
     are typed decomposed (ག + ྷ), and after Stack the first letter is stacked.
     Wylie mode has none. The table is `YiglyCore/Typing/LongPressAlternates.swift`.
-- **Click and haptics** on key-down, following the app's switches (App Group
+- **Key sound and haptics** on key-down, following the app's switches (App Group
   `UserDefaults`, keys `soundEnabled` / `hapticsEnabled`, default on;
-  `KeyFeedbackSettings` in YiglyCore). iOS allows both only with *Allow Full
-  Access*, so without it the keyboard skips them. The click also needs
-  Keyboard Clicks on in Settings › Sounds & Haptics.
+  `KeyFeedbackSettings` in YiglyCore). Without *Allow Full Access* the keyboard
+  can't read the switches and iOS blocks haptics, so it skips both.
+  **Three sounds** (`keySoundChoice`, `KeySound` in YiglyCore), the same on the
+  English and Tibetan keys, each with a variant for delete and for
+  space/return/Shift: *Soft click* (the iPhone keyboard's own clicks, system
+  sounds 1104/1155/1156), *Typewriter* and *Pop* (our own ≤ 60 ms, ~5 KB WAV
+  samples in `Shared/KeySounds`, made by `Tools/KeySounds/generate_key_sounds.py`;
+  nothing recorded or downloaded). `Shared/KeySoundPlayer.swift` plays them with
+  System Sound Services: no audio session and no player object in the keyboard's
+  memory, the ring/silent switch and ringer volume are respected, music keeps
+  playing. `UIDevice.playInputClick()` is no longer used: it stays silent while
+  Keyboard Clicks is off in iOS Settings › Sounds & Haptics, even with the
+  app's Key sound switch on.
+- **Number pad** in number fields (`NumberPad` in YiglyCore, `Keyboard/Views/NumberPadView.swift`):
+  `.numberPad`, `.asciiCapableNumberPad` and `.decimalPad` (and `.phonePad`, which iOS keeps
+  for its own keyboard) show a phone-style pad in place of the bar and the keys, the same
+  four-column grid as Android's: `1 2 3 ⌫` / `4 5 6` / `7 8 9 🌐` (when iOS asks for it) /
+  `123⇄༡༢༣ 0 . return` ("." on the decimal pad only; the phone pad has `* 0 #` and `+ - , ;`).
+  It has the letters' height (Settings › Size, portrait and landscape) and the theme's colours.
+  The **123 ⇄ ༡༢༣** key switches the digits. The pad opens on the digits of the keyboard's
+  default language (Settings › Default script: Tibetan → ༠–༩ with the key showing 123,
+  English → 0–9 with the key showing ༡༢༣; on iOS that setting is also where the keyboard saves
+  the script used last), and a switch lasts for one field. The key is hidden and the digits
+  are always 0–9 on the phone pad, on `.asciiCapableNumberPad` and in password, PIN,
+  one-time-code and card fields. No
+  suggestions, ✨, 📋 or paste chip on the pad, and the field is not read for "Check while
+  typing". `.numbersAndPunctuation` fields keep the full keyboard and open on its 123 page.
+  iOS itself replaces every third-party keyboard with its own in secure text fields and for
+  phone pads, so those mostly never reach this code.
+- **Split keyboard in landscape** (`LandscapeLayout` and `SplitKeyboard` in YiglyCore,
+  `SplitKeysView` in `Keyboard/Views/KeyboardRootView.swift`; App Group key `landscapeLayout`):
+  Settings › Size › Landscape layout offers **Full width** (`full`), **Split** (`split`, the
+  default) and **Split with number pad** (`splitPad`). In landscape on an iPhone the keys are
+  two halves at the thumbs (38 % of the width each; 37 % with the pad) and the middle is empty
+  or holds a pad `1 2 3 / 4 5 6 / 7 8 9 / 123⇄༡༢༣ 0 .` (22 %) that opens on the digits of the
+  default language, as the number-field pad does. Portrait, iPad, the bar, the emoji and
+  clipboard pages, the ✨ panel and the number-field pad stay full width. Every page splits by
+  one rule: a row with a space bar splits at the space, which is on both halves; any other row
+  splits at its middle (a key whose centre is at or before the middle goes left). English:
+  `q w e r t | y u i o p`, `a s d f g | h j k l`, `⇧ z x c v | b n m ⌫`,
+  `123 བོད , space | space . return`. Tibetan: `ཨ ཙ ཚ ཛ | ཝ ཧ ཞ །`, `ཅ ཆ ེ ར ཏ | ཡ ུ ི ོ ཕ`,
+  `འ ས ད བ ང | མ ་ ག ལ`, `⇧ ཟ ཤ ཀ ཁ པ | ན ◌ྐ ཐ ཇ ཉ ⌫`, `༡༢༣ ABC wylie space | space return`.
+  The keys, heights, theme, key sound, previews and long-press strips are the full-width
+  keyboard's own.
 - **Dark mode**: follows the text field's `keyboardAppearance`, otherwise the
   system setting. Brand accent `#1155CC` (dark `#8AB4F8`), as on Android.
 - **Same options as Android** (App Group keys shared with Android's `KeyboardSettings`):
@@ -148,7 +189,8 @@ defaults, and the keyboard reads them: `TypingEngine` is built with
 (it also saves the last script used there), and `autocorrect` is checked on
 every space. The key sound and haptic switches use `soundEnabled` and
 `hapticsEnabled`, the keys of the keyboard's `KeyFeedbackSettings` (from the
-keyboard polish work). Without Full Access iOS gives the keyboard no shared
+keyboard polish work); the chosen key sound is `keySoundChoice` (`soft`,
+`typewriter` or `pop`). Without Full Access iOS gives the keyboard no shared
 container, so it then falls back to its own defaults.
 ## Sign in (app)
 
@@ -294,9 +336,41 @@ These behave differently per host app and can't be verified in code:
   - Hold delay (0.4 s) and the cancel distance (one key height below the key) feel right.
   - Fast typing with two thumbs: the preview of one key and the tap of the next.
   - Tibetan alternates render correctly in the key font (stacked གྷ, ཱྀ, ༀ, ◌ྃ).
-  - Click and haptic with Full Access on, nothing with it off; the app's switches
+  - Key sound and haptic with Full Access on, nothing with it off; the app's switches
     take effect the next time the keyboard appears.
+  - Key sound (never run on a device yet): Settings › Key sound shows three chips and each
+    tap plays that sound in the app; in the keyboard each of Soft click, Typewriter and Pop
+    is heard on letters, with a lower variant on ⌫ (also while it repeats) and on
+    space/return/⇧/123, on the English and the Tibetan layout; silent with the ring/silent
+    switch on silent and with Key sound off; plays with Keyboard Clicks off in iOS Settings;
+    music from another app keeps playing; no lag on the first key or in fast two-thumb
+    typing; the six `key_*.wav` files are in both the app and the `.appex` bundle
+    (otherwise Typewriter and Pop fall back to the soft click); keyboard memory in
+    Instruments is unchanged.
   - `KeyboardInputView` (a custom `UIInputView`) keeps the keyboard height and background.
+  - Split landscape keyboard (never run on a device yet): turn an iPhone on its side in Notes:
+    two halves with an empty middle, the bar full width; each row splits as listed above, on
+    the English, Tibetan, Wylie, 123 and symbol pages and with the number row on; both space
+    bars type a space and slide the cursor; ⇧, ⌫ repeat, the key preview and the long-press
+    strip work on both halves and nothing is clipped at the inner edges; keys are a
+    comfortable thumb size on a small and a large iPhone; Settings › Landscape layout: the
+    drawing and the three chips (they wrap in Tibetan), Full width brings the old keyboard
+    back, Split with number pad shows the pad in the middle, its digits follow Default script
+    and its 123 ⇄ ༡༢༣ key switches them, no toggle in a password field; portrait and iPad are
+    unchanged; rotating while the keyboard is up switches layout without a wrong height; the
+    emoji, clipboard and ✨ pages stay full width; themes, dark mode, "Use my photo", the
+    height slider for landscape and the key sound all apply.
+  - Number pad (never run on a device yet): a `.numberPad` field (e.g. Calculator-style apps,
+    a quantity field, Settings › a numeric field) shows the pad with no bar, big keys, the
+    theme's colours, light and dark; `.decimalPad` adds "."; ⌫ deletes and repeats; return and
+    🌐 work; the keyboard keeps the letters' height in portrait and landscape and with the
+    height slider at 80 % and 130 %; moving between a text field and a number field swaps
+    keys ⇄ pad without a jump; with Default script Tibetan the pad opens on ༠–༩ and the 123 key
+    switches to 0–9 (and back), with English it opens on 0–9 and ༡༢༣ switches; a new field
+    opens on the default again; no toggle and only 0–9 in a one-time-code field and on
+    `.asciiCapableNumberPad`; a `.numbersAndPunctuation` field opens
+    the full keyboard on 123; which keyboard iOS shows for `.phonePad` and secure fields
+    (expected: its own); VoiceOver reads each key.
   - Dark mode in a field with `keyboardAppearance = .dark` while the system is
     light (e.g. some password fields), and the reverse; the ✨ panel in both.
   - Number row, Keyboard height and Key preview from Settings take effect the next time the

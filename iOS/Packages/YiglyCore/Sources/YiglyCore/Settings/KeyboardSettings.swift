@@ -13,6 +13,8 @@ public struct KeyboardSettings: @unchecked Sendable {
         public static let autocorrect = "autocorrect"
         public static let keySound = "soundEnabled"
         public static let haptics = "hapticsEnabled"
+        /// Which of the three key sounds plays (`KeySound`).
+        public static let keySoundChoice = KeySound.key
         public static let saveHistory = "saveHistory"
         // Same keys as Android's KeyboardSettings (KeyValueStore.kt).
         public static let numberRow = "numberRow"
@@ -33,6 +35,8 @@ public struct KeyboardSettings: @unchecked Sendable {
         // "short", "normal" and "tall" are read as 88, 100 and 112 and rewritten as numbers.
         public static let keyboardHeightLandscape = "keyboardHeightLandscape"
         public static let keyTextSize = "keyTextSize"
+        /// Full width, split, or split with a number pad when the phone is on its side (`LandscapeLayout`).
+        public static let landscapeLayout = LandscapeLayout.key
         public static let borderlessKeys = "borderlessKeys"
         // Typing switches (K4), read by `TypingEngine`; all on by default, as on Android.
         public static let doubleSpacePeriod = "doubleSpacePeriod"
@@ -117,10 +121,16 @@ public struct KeyboardSettings: @unchecked Sendable {
         nonmutating set { defaults.set(newValue, forKey: Key.autocorrect) }
     }
 
-    /// Key click sound (the system click, which also follows the iPhone's own setting).
+    /// Key sound on or off; which sound is `keySoundChoice`.
     public var keySound: Bool {
         get { defaults.bool(forKey: Key.keySound) }
         nonmutating set { defaults.set(newValue, forKey: Key.keySound) }
+    }
+
+    /// The sound a key makes: soft click (the iPhone's own), typewriter or pop.
+    public var keySoundChoice: KeySound {
+        get { KeySound(raw: defaults.string(forKey: Key.keySoundChoice)) }
+        nonmutating set { defaults.set(newValue.rawValue, forKey: Key.keySoundChoice) }
     }
 
     /// A light haptic tap on each key (needs Full Access on iOS).
@@ -225,6 +235,13 @@ public struct KeyboardSettings: @unchecked Sendable {
             return KeyboardHeight.percent(from: stored)
         }
         nonmutating set { defaults.set(KeyboardHeight.clamp(newValue), forKey: Key.keyboardHeightLandscape) }
+    }
+
+    /// The keys in landscape: full width, split in two halves (the default), or split with a
+    /// number pad between them. Portrait is always full width.
+    public var landscapeLayout: LandscapeLayout {
+        get { LandscapeLayout(raw: defaults.string(forKey: Key.landscapeLayout)) }
+        nonmutating set { defaults.set(newValue.rawValue, forKey: Key.landscapeLayout) }
     }
 
     /// The height scale for the orientation on screen (1 = the default).

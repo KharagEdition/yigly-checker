@@ -12,9 +12,12 @@ protocol KeyboardHost: AnyObject {
     var returnKeyLabel: String { get }
     /// What the current field allows (password, PIN and no-autocorrect fields; see `FieldPrivacy`).
     var fieldPrivacy: FieldPrivacy { get }
+    /// The field's `UIKeyboardType` raw value, if the app reports one (number fields get `NumberPad`).
+    var fieldKeyboardType: Int? { get }
     func advanceToNextInputMode()
-    /// Key click and light haptic, if the user's switches and Full Access allow.
-    func playKeyFeedback()
+    /// Key sound (the variant for this kind of key) and light haptic, if the user's switches and
+    /// Full Access allow.
+    func playKeyFeedback(_ kind: KeySound.Kind)
     /// Haptic only (no click), e.g. when the long-press strip opens.
     func playHaptic()
     /// Opens the app on Settings, where the keyboard's options are (the bar's ⚙ button).
@@ -70,6 +73,10 @@ final class KeyboardModel: ObservableObject {
     @Published private(set) var landscapeHeight = KeyboardHeight.defaultPercent { didSet { sizingChanged() } }
     /// The screen is wider than tall; set by the view controller on layout.
     @Published var landscape = false { didSet { if landscape != oldValue { sizingChanged() } } }
+    /// Settings › Landscape layout: full width, split, or split with a number pad.
+    @Published private(set) var landscapeLayout = LandscapeLayout.default
+    /// An iPhone (set by the view controller): an iPad's keyboard is too wide for thumb halves.
+    @Published var isPhone = true
     /// Key label size (1 = the default) and letter keys without a key shape.
     @Published private(set) var keyTextScale: Double = 1
     @Published private(set) var borderlessKeys = false
@@ -81,6 +88,12 @@ final class KeyboardModel: ObservableObject {
     @Published private(set) var pasteChip: PasteOffer.Chip?
     private let pasteOffer = PasteOffer()
     private var pasteExpiryTask: Task<Void, Never>?
+    /// The field asks for a number pad (`NumberPad`): the pad shows instead of the bar and the keys.
+    @Published private(set) var numberPad: NumberPad.Kind?
+    /// The pad's 123 ⇄ ༡༢༣ key was tapped: the other digits than the keyboard's default language
+    /// gives. Back to the default for the next field.
+    @Published private(set) var padDigitsToggled = false
+    private var lastKeyboardType: Int?
     /// The 🎤 hint shows in the bar instead of the words (`VoiceHint`).
     @Published private(set) var showingVoiceHint = false
     private var voiceHintTask: Task<Void, Never>?
@@ -159,6 +172,7 @@ final class KeyboardModel: ObservableObject {
         numberRow = settings.numberRow
         keyboardHeight = settings.keyboardHeight
         landscapeHeight = settings.landscapeHeight
+        landscapeLayout = settings.landscapeLayout
         keyTextScale = Double(settings.keyTextSize) / 100
         borderlessKeys = settings.borderlessKeys
         press.previewVisible = settings.keyPreview
@@ -186,8 +200,11 @@ final class KeyboardModel: ObservableObject {
     /// only then). The field is checked separately (`mayOfferPasteHere`).
     var offersPaste: Bool { clipboard != nil }
 
-    /// The current field may show the chip (never password, code, card or number fields).
-    var mayOfferPasteHere: Bool { fieldPrivacy.mayOfferPaste }
+    /// The current field may show the chip (never password, code, card or number fields, and never
+    /// on the number pad, which has no bar: the pasteboard is not read there).
+    var mayOfferPasteHere: Bool {
+        NumberPad.kind(keyboardType: host?.fieldKeyboardType) == nil && fieldPrivacy.mayOfferPaste
+    }
 
     /// The view controller saw a copy and read it (see `PasteOffer.copied`). `copiedAt`: the
     /// earliest it can have been copied (`CopyWatch`).
@@ -208,7 +225,7 @@ final class KeyboardModel: ObservableObject {
         let text = pasteOffer.use(fieldPrivacy)
         updatePasteChip()
         guard let text else { return }
-        host?.playKeyFeedback()
+        host?.playKeyFeedback(.letter)
         engine.insertLiteral(text)
         sync()
     }
@@ -253,6 +270,108 @@ final class KeyboardModel: ObservableObject {
         voiceHintTask?.cancel()
         voiceHintTask = nil
         if showingVoiceHint { showingVoiceHint = false }
+    }
+
+    // MARK: - Number pad
+
+    /// Number fields show the pad; `.numbersAndPunctuation` fields open the full keyboard on 123.
+    /// Called from `refresh` (the keyboard appeared, or the field or its text changed).
+    private func updateNumberPad() {
+        let type = host?.fieldKeyboardType
+        let pad = NumberPad.kind(keyboardType: type)
+        if numberPad != pad {
+            numberPad = pad
+            padDigitsToggled = false
+            if pad != nil {
+                // The pad replaces the bar and every page: nothing of them stays open behind it.
+                if showingAssistant {
+                    showingAssistant = false
+                    assistant.panelClosed()
+                }
+                showingEmoji = false
+                showingClipboard = false
+                clearPasteChip()
+            }
+        }
+        if type != lastKeyboardType {
+            if NumberPad.opensOnNumbersPage(keyboardType: type) {
+                if engine.page == .letters { engine.handle(.page(.numbers)) }
+            } else if NumberPad.opensOnNumbersPage(keyboardType: lastKeyboardType), engine.page != .letters {
+                engine.handle(.page(.letters))
+            }
+            lastKeyboardType = type
+        }
+    }
+
+    /// The keyboard hid: the next number field opens on the default digits again.
+    func numberPadHidden() {
+        if padDigitsToggled { padDigitsToggled = false }
+    }
+
+    /// The 123 ⇄ ༡༢༣ key shows: a number or decimal field that does not need ASCII digits. With no
+    /// number field, this is the pad between the halves of the split landscape keyboard, whose
+    /// toggle shows everywhere but in password, code and card fields.
+    var padShowsDigitToggle: Bool {
+        guard let numberPad else { return NumberPad.gapShowsDigitToggle(privacy: fieldPrivacy) }
+        return NumberPad.showsDigitToggle(kind: numberPad, keyboardType: host?.fieldKeyboardType,
+                                          privacy: fieldPrivacy)
+    }
+
+    // MARK: - Split landscape keyboard
+
+    /// How the width is shared when the keys are split: only in landscape on an iPhone, and only
+    /// for the keys (the bar, the emoji and clipboard pages and the ✨ panel stay full width).
+    var splitColumns: SplitKeyboard.Columns? {
+        SplitKeyboard.columns(landscapeLayout.onScreen(landscape: landscape, phone: isPhone))
+    }
+
+    /// The pad between the halves ("Split with number pad").
+    var gapPadRows: [[NumberPad.Slot]] {
+        NumberPad.gapRows(showsDigitToggle: padShowsDigitToggle)
+    }
+
+    /// The pad types ༠–༩ now. It opens on the digits of the keyboard's default language: `script`
+    /// is Settings › Default script (the App Group value the keyboard opens with, which is also
+    /// where it saves the script used last).
+    var padTypesTibetan: Bool {
+        NumberPad.typesTibetanDigits(showsToggle: padShowsDigitToggle, defaultTibetan: script == .tibetan,
+                                     toggled: padDigitsToggled)
+    }
+
+    func numberPadRows(_ kind: NumberPad.Kind) -> [[NumberPad.Slot]] {
+        NumberPad.rows(kind: kind, showsDigitToggle: padShowsDigitToggle,
+                       showGlobe: host?.needsInputModeSwitchKey ?? true)
+    }
+
+    func padLabel(_ key: NumberPad.Key) -> String {
+        switch key {
+        case .digit, .symbol: return NumberPad.text(for: key, tibetan: padTypesTibetan) ?? ""
+        case .backspace: return "⌫"
+        case .toggleDigits: return NumberPad.toggleLabel(typingTibetan: padTypesTibetan)
+        case .nextKeyboard: return "🌐"
+        case .returnKey: return host?.returnKeyLabel ?? L("return")
+        case .blank: return ""
+        }
+    }
+
+    /// Touch-down on a pad key.
+    func padKeyDown(_ key: NumberPad.Key) {
+        host?.playKeyFeedback(NumberPad.soundKind(for: key))
+    }
+
+    /// A pad key was tapped. Digits and symbols are typed as they are (never through Wylie, the
+    /// stack key or autocorrect).
+    func padTap(_ key: NumberPad.Key) {
+        switch key {
+        case .digit, .symbol:
+            if let text = NumberPad.text(for: key, tibetan: padTypesTibetan) { engine.insertLiteral(text) }
+        case .backspace: engine.handle(.backspace)
+        case .returnKey: engine.handle(.returnKey)
+        case .nextKeyboard: engine.handle(.nextKeyboard)
+        case .toggleDigits: padDigitsToggled.toggle()
+        case .blank: return
+        }
+        sync()
     }
 
     // MARK: - Layout
@@ -342,9 +461,9 @@ final class KeyboardModel: ObservableObject {
 
     // MARK: - Input
 
-    /// Touch-down on any key.
-    func keyDown() {
-        host?.playKeyFeedback()
+    /// Touch-down on any key: delete, space/return/Shift and letters each have their own sound.
+    func keyDown(_ key: KeySpec) {
+        host?.playKeyFeedback(KeySound.Kind.of(key.action))
     }
 
     func tap(_ key: KeySpec) {
@@ -372,7 +491,7 @@ final class KeyboardModel: ObservableObject {
 
     /// An emoji from the emoji page: typed as is, and remembered as recent.
     func insertEmoji(_ emoji: String) {
-        host?.playKeyFeedback()
+        host?.playKeyFeedback(.letter)
         engine.insertLiteral(emoji)
         guard fieldPrivacy.mayRememberEmoji else { sync(); return }
         settings.useEmoji(emoji)
@@ -410,7 +529,7 @@ final class KeyboardModel: ObservableObject {
     /// A clipboard item, typed as is. Never into a private field.
     func pasteClip(_ text: String) {
         guard fieldPrivacy.mayUseClipboard else { return }
-        host?.playKeyFeedback()
+        host?.playKeyFeedback(.letter)
         engine.insertLiteral(text)
         sync()
     }
@@ -432,7 +551,7 @@ final class KeyboardModel: ObservableObject {
 
     /// Backspace on the emoji and clipboard pages.
     func backspace() {
-        host?.playKeyFeedback()
+        host?.playKeyFeedback(.delete)
         engine.handle(.backspace)
         sync()
     }
@@ -464,6 +583,7 @@ final class KeyboardModel: ObservableObject {
         let privacy = host?.fieldPrivacy ?? .normal
         engine.privacy = privacy
         if self.privacy != privacy { self.privacy = privacy }
+        updateNumberPad()
         // Moving into a private field hides the paste chip; leaving it shows it again (within the minute).
         updatePasteChip()
         if !privacy.maySend && showingAssistant {
@@ -486,7 +606,8 @@ final class KeyboardModel: ObservableObject {
 
     /// After every change the keyboard makes or sees: "Check while typing" (off by default).
     private func typingChanged() {
-        guard !showingAssistant else { return }
+        // Never on the number pad: a number field is not read for the rules.
+        guard !showingAssistant, numberPad == nil else { return }
         assistant.typingChanged()
     }
 
@@ -498,7 +619,7 @@ final class KeyboardModel: ObservableObject {
                 guard let self else { return }
                 self.repeatTimer = Timer.scheduledTimer(withTimeInterval: 0.08, repeats: true) { [weak self] _ in
                     Task { @MainActor in
-                        self?.host?.playKeyFeedback()
+                        self?.host?.playKeyFeedback(.delete)
                         self?.engine.handle(.backspace)
                         self?.sync()
                     }
