@@ -22,7 +22,14 @@ public final class TypingEngine {
     /// What the current field allows, set by the keyboard for each field (`FieldPrivacy`).
     /// In password, PIN and no-autocorrect fields nothing is learned; in password and
     /// no-autocorrect fields the suggestion bar and autocorrect are off.
-    public var privacy: FieldPrivacy = .normal
+    public var privacy: FieldPrivacy = .normal {
+        didSet {
+            // Another field: a capital meant for the last one's empty start is not for this one (a
+            // password, or an app that does not answer). `refresh` turns it on again where it belongs.
+            if shiftIsAuto && shift == .once { shift = .off }
+            shiftIsAuto = false
+        }
+    }
     /// Called for the 🌐 key.
     public var onNextKeyboard: (() -> Void)?
 
