@@ -200,6 +200,9 @@ class KeyboardModel(private val engine: TypingEngine, private val settings: Keyb
             return listOf(NumberRow.keys(tibetanDigits)) + base
         }
 
+    /** The key with this id as it is at this moment (a letter key's letter depends on Shift). */
+    fun keyNow(id: String): KeySpec? = rows.firstNotNullOfOrNull { row -> row.firstOrNull { it.id == id } }
+
     /**
      * Rows of the current script's letter page, the number row included when it is on. Every page
      * keeps that page's height, so the keyboard does not change shape on 123 (as on Samsung's).

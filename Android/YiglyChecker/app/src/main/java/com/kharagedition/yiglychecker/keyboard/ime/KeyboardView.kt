@@ -802,10 +802,12 @@ private fun KeyButton(key: KeySpec, model: KeyboardModel, rootCoordinates: Layou
                         val release = press.release(key.id)
                         // Typing with two thumbs: Shift goes off when the first key is lifted, so the
                         // second one types what its place means then, not the capital it showed.
+                        // Asked of the model: the keys on screen are redrawn a moment later.
+                        val released = model.keyNow(key.id) ?: currentKey
                         if (release.wasShowingAlternates) {
-                            release.text?.let { model.chooseAlternate(currentKey, it) }
+                            release.text?.let { model.chooseAlternate(released, it) }
                         } else {
-                            model.tap(currentKey)
+                            model.tap(released)
                         }
                     }
                 }
