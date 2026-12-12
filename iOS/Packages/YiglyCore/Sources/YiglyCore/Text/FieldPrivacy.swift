@@ -18,14 +18,20 @@ public struct FieldPrivacy: Equatable, Sendable {
     public let isPassword: Bool
     public let noLearning: Bool
     public let noSuggestions: Bool
+    /// An email or web address, where a capital first letter is wrong.
+    public let isAddress: Bool
 
-    public init(isPassword: Bool, noLearning: Bool, noSuggestions: Bool) {
+    public init(isPassword: Bool, noLearning: Bool, noSuggestions: Bool, isAddress: Bool = false) {
+        self.isAddress = isAddress
         self.isPassword = isPassword
         self.noLearning = noLearning
         self.noSuggestions = noSuggestions
     }
 
     public static let normal = FieldPrivacy(isPassword: false, noLearning: false, noSuggestions: false)
+
+    /// Shift may go on by itself at the start of a sentence: a hidden capital makes a wrong password.
+    public var mayCapitalize: Bool { !isPassword && !isAddress }
 
     /// Words typed here may be remembered (learned words, the Tibetan personal lexicon).
     public var mayLearn: Bool { !isPassword && !noLearning && !noSuggestions }
@@ -53,6 +59,10 @@ public struct FieldPrivacy: Equatable, Sendable {
     /// keyboard for the phone pads.
     static let pinKeyboardTypes: Set<Int> = [4, 11]
 
+    /// Email and web address fields: `.URL` (3) and `.emailAddress` (7) keyboards, or the content type.
+    static let addressKeyboardTypes: Set<Int> = [3, 7]
+    static let addressContentTypes: Set<String> = ["emailAddress", "email", "URL", "url", "username"]
+
     public static func of(isSecure: Bool, contentType: String?, keyboardType: Int?,
                           autocorrectionOff: Bool) -> FieldPrivacy {
         let secretType = contentType.map {
@@ -61,7 +71,9 @@ public struct FieldPrivacy: Equatable, Sendable {
         return FieldPrivacy(
             isPassword: isSecure || secretType,
             noLearning: keyboardType.map(pinKeyboardTypes.contains) ?? false,
-            noSuggestions: autocorrectionOff
+            noSuggestions: autocorrectionOff,
+            isAddress: (keyboardType.map(addressKeyboardTypes.contains) ?? false)
+                || (contentType.map(addressContentTypes.contains) ?? false)
         )
     }
 }

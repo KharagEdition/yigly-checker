@@ -144,4 +144,13 @@ class LayoutFixtureTest {
             assertEquals(page.name, ids.size, ids.toSet().size)
         }
     }
+
+    /** Shift changes what a letter key types, not which key it is: a finger on it keeps its press (two-thumb typing). */
+    @Test
+    fun lettersAndUpperLettersAreTheSameKeys() {
+        for (globe in listOf(true, false)) {
+            fun ids(shifted: Boolean) = TibetanLayout.rows(KeyboardPage.LETTERS, shifted, globe, "return").map { row -> row.map { it.id } }
+            assertEquals(ids(false), ids(true))
+        }
+    }
 }

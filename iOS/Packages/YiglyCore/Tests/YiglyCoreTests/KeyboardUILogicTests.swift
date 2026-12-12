@@ -104,6 +104,19 @@ final class KeyboardUILogicTests: XCTestCase {
         XCTAssertNil(strip.selection(atX: 115, belowKeyBottomBy: 31, cancelDistance: 30))
     }
 
+    /// The ་ bar is three keys wide and its cell one: held near its end, it still types ་.
+    func testHoldingAWideKeyOffItsCentreKeepsItsOwnCharacter() {
+        let strip = AlternatesStrip(count: 5, keyMinX: 128, keyWidth: 156, preferredCellWidth: 48, containerWidth: 375)
+        for start in [130.0, 150, 206, 280] {
+            for tremble in [-8.0, 0, 8] {
+                XCTAssertEqual(strip.selection(atX: start + tremble, belowKeyBottomBy: -20, cancelDistance: 45, startX: start),
+                               strip.initialIndex, "\(start) \(tremble)")
+            }
+        }
+        XCTAssertEqual(strip.selection(atX: 250, belowKeyBottomBy: -20, cancelDistance: 45, startX: 206), strip.index(atX: 250))
+        XCTAssertNil(strip.selection(atX: 206, belowKeyBottomBy: 46, cancelDistance: 45, startX: 206))
+    }
+
     // MARK: - Feedback and theme
 
     func testFeedbackSwitchesDefaultOnAndNeedFullAccess() {
