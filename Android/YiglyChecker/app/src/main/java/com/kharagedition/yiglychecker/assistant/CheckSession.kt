@@ -373,12 +373,16 @@ class CheckSession(
         instantJob?.cancel()
         val check = instant ?: return
         if (!instantRules || text.trim().length < minChars) return
+        // Read now, before the pause: the user may be in another field when the answer comes, and the
+        // field the text is from decides whether it may be uploaded.
+        val mayUpload = rulesUploadAllowed
+        val field = uploadFieldId
         instantJob = scope.launch {
             delay(instantDelayMillis)
             val words = dictionaryWords()
             val run = check.run(text, words) ?: return@launch
             setInstantShown(text, run.response)
-            run.upload?.let { reportRulesRun(text, it) }
+            if (mayUpload && field == uploadFieldId) run.upload?.let { reportRulesRun(text, it) }
         }
     }
 

@@ -79,6 +79,12 @@ final class KeyPressState: ObservableObject {
         return (true, popup.selected.map { popup.alternates[$0] })
     }
 
+    /// Drops whatever is showing (the keys under it are being replaced).
+    func cancel() {
+        cancelLongPress()
+        if popup != nil { popup = nil }
+    }
+
     private func cancelLongPress() {
         longPress?.cancel()
         longPress = nil

@@ -13,6 +13,14 @@ package com.kharagedition.yiglychecker.keyboard.core
 interface TextDocument {
     val textBeforeCursor: String
     val textAfterCursor: String
+    /**
+     * The app said that nothing is before the cursor. False when there is text, and when the app gave
+     * no answer (the field is not connected yet, or it did not answer in time): [textBeforeCursor] is
+     * then "" although the field may hold text. One question with one answer, never "did you answer?"
+     * next to an earlier "": an app that was busy for the first and quick for the second would pass
+     * for an empty field.
+     */
+    val isEmptyBeforeCursor: Boolean get() = textBeforeCursor.isEmpty()
     fun moveCursor(offset: Int)
     fun deleteBackward()
     fun insertText(text: String)

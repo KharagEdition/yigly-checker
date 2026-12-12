@@ -53,11 +53,20 @@ class TypingEngine(
      * fields nothing is learned; in password and no-suggestion fields the bar and autocorrect are off.
      */
     var privacy: FieldPrivacy = FieldPrivacy.NORMAL
+        set(value) {
+            field = value
+            // Another field: a capital meant for the last one's empty start is not for this one (a
+            // password, or an app that does not answer). `refresh` turns it on again where it belongs.
+            if (shiftIsAuto && shift == Shift.ONCE) shift = Shift.OFF
+            shiftIsAuto = false
+        }
     /** Called for the 🌐 key. */
     var onNextKeyboard: (() -> Unit)? = null
 
     private val doubleTapInterval = 0.35
     private var lastShiftTap = Double.NEGATIVE_INFINITY
+    /** Shift is on because a sentence starts here, not because the user pressed it ([autoShift]). */
+    private var shiftIsAuto = false
     private var lastStackTap = Double.NEGATIVE_INFINITY
     private var subjoinLocked = false
     /** The last space typed a tsheg (a second space turns it into a real space). */
@@ -89,6 +98,7 @@ class TypingEngine(
                 val time = now()
                 shift = if (shift == Shift.ONCE && time - lastShiftTap < doubleTapInterval) Shift.LOCKED
                 else if (shift == Shift.OFF) Shift.ONCE else Shift.OFF
+                shiftIsAuto = false
                 lastShiftTap = time
             }
             KeyAction.Space -> space()
@@ -137,6 +147,20 @@ class TypingEngine(
         }
         // Don't let auto-capitalization undo a Shift the user just turned off.
         refresh(autoCapitalize = action != KeyAction.Shift)
+    }
+
+    /**
+     * The keyboard opens (or goes away): whatever page and Shift it was left on, it shows the
+     * letters again, with Shift off until the text says a sentence starts here ([refresh]).
+     */
+    fun reopen() {
+        commitWylie()
+        resetStack()
+        page = KeyboardPage.LETTERS
+        shift = Shift.OFF
+        shiftIsAuto = false
+        undoableAutocorrect = null
+        spaceTypedTsheg = false
     }
 
     /**
@@ -315,7 +339,7 @@ class TypingEngine(
             if (previous.isLetter() || previous.isDigit()) {
                 doc.deleteBackward()
                 doc.insertText(". ")
-                if (switchOn(KeyboardSettings.Key.AUTO_CAPITALIZE)) shift = Shift.ONCE
+                // refresh() turns Shift on for the new sentence.
                 return
             }
         }
@@ -375,18 +399,35 @@ class TypingEngine(
 
     // MARK: - Refresh
 
+    /**
+     * English: Shift goes on by itself where a sentence starts, and off again when the cursor is no
+     * longer there (the full stop was deleted, the cursor moved into a word). It only takes back a
+     * Shift it turned on itself, never the user's. When the app does not say what is before the
+     * cursor, nothing changes: "no answer" is not an empty field (it put capitals inside a word when
+     * the keyboard was closed and opened again). Never in a password, email or web address field.
+     */
+    private fun autoShift(doc: TextDocument, before: String) {
+        if (script != Script.ENGLISH || page != KeyboardPage.LETTERS || shift == Shift.LOCKED) return
+        if (!privacy.mayCapitalize || !switchOn(KeyboardSettings.Key.AUTO_CAPITALIZE)) return
+        if (before.isEmpty() && !doc.isEmptyBeforeCursor) return
+        val last = before.trim { it == ' ' || it == '\t' || it == '\u00A0' }.lastOrNull()
+        val sentenceStart = before.isEmpty() || before.endsWith("\n") ||
+            (before.endsWith(" ") && (last == null || last == '\n' || last == '.' || last == '!' || last == '?'))
+        if (sentenceStart && shift == Shift.OFF) {
+            shift = Shift.ONCE
+            shiftIsAuto = true
+        } else if (!sentenceStart && shift == Shift.ONCE && shiftIsAuto) {
+            shift = Shift.OFF
+            shiftIsAuto = false
+        }
+    }
+
     /** Called after every key and when the host app's text changes. */
     fun refresh(autoCapitalize: Boolean = true) {
         val doc = document ?: return
         val before = doc.textBeforeCursor
 
-        if (autoCapitalize && switchOn(KeyboardSettings.Key.AUTO_CAPITALIZE) && script == Script.ENGLISH && page == KeyboardPage.LETTERS && shift != Shift.LOCKED) {
-            val trimmed = before.trim { it == ' ' || it == '\t' || it == ' ' }
-            val last = trimmed.lastOrNull()
-            val sentenceStart = before.isEmpty() || before.endsWith("\n") ||
-                (before.endsWith(" ") && (last == '.' || last == '!' || last == '?'))
-            if (sentenceStart) shift = Shift.ONCE
-        }
+        if (autoCapitalize) autoShift(doc, before)
 
         val found = when {
             !privacy.maySuggest -> emptyList()

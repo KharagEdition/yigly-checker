@@ -8,6 +8,11 @@ enum KeyboardMetrics {
     static let cursorStep: CGFloat = 12
     static let keySpacing: CGFloat = 6
     static let sidePadding: CGFloat = 3
+    /// The bar's buttons are small and start at the edge, so the words get the width (as Android).
+    static let barEdge: CGFloat = 4
+    static let barGap: CGFloat = 2
+    static let barButtonWidth: CGFloat = 28
+    static let barIconSize: CGFloat = 15
 }
 
 extension Color {
@@ -112,9 +117,9 @@ private struct TopBar: View {
                 }
             } label: {
                 Image(systemName: model.showingAssistant ? "keyboard" : "sparkles")
-                    .font(.system(size: 15, weight: .semibold))
+                    .font(.system(size: 13, weight: .semibold))
                     .foregroundColor(model.showingAssistant ? Palette.ink : Palette.paper)
-                    .frame(width: 34, height: 30)
+                    .frame(width: KeyboardMetrics.barButtonWidth, height: 26)
                     .background(RoundedRectangle(cornerRadius: 8)
                         .fill(model.showingAssistant ? Palette.panel : Palette.ink))
                     .overlay(RoundedRectangle(cornerRadius: 8)
@@ -136,7 +141,8 @@ private struct TopBar: View {
             .accessibilityLabel(model.showingAssistant ? "Back to keyboard" : "Yigly assistant")
             .accessibilityValue(!model.showingAssistant && assistant.typingCount > 0
                                 ? "\(assistant.typingCount) Tibetan fixes" : "")
-            .padding(.horizontal, 8)
+            .padding(.leading, KeyboardMetrics.barEdge)
+            .padding(.trailing, KeyboardMetrics.barGap)
 
             if model.showingAssistant {
                 FeatureTabs(assistant: assistant, order: AssistantModel.Feature.panelOrder(model.aiButtons))
@@ -174,14 +180,14 @@ private struct TopBar: View {
                     BarButton(systemImage: "mic", label: "Voice typing", action: model.showVoiceHint)
                 }
                 BarButton(systemImage: "gearshape", label: "Keyboard settings", action: model.openSettings)
-                Spacer().frame(width: 4)
+                Spacer().frame(width: KeyboardMetrics.barGap)
             }
         }
     }
 }
 
 /// The one-tap AI buttons at the start of the bar (K1, `AiBar`): icons in the muted bar colour,
-/// 40 pt targets; with nothing else in the bar and room for them, their names too. A tap opens the
+/// the whole bar high and `barButtonWidth` wide; with nothing else in the bar and room for them, their names too. A tap opens the
 /// ✨ panel on that tab; nothing is read or sent before the tap.
 private struct AiButtons: View {
     let buttons: [AiAction]
@@ -193,7 +199,7 @@ private struct AiButtons: View {
             ForEach(buttons, id: \.self) { action in
                 Button { onTap(action) } label: {
                     HStack(spacing: 4) {
-                        Image(systemName: action.systemImage).font(.system(size: 17))
+                        Image(systemName: action.systemImage).font(.system(size: KeyboardMetrics.barIconSize))
                         if showLabels {
                             Text(L(action.title)).font(.system(size: 13)).lineLimit(1)
                             // The bar wears the keyboard theme: the pill takes the bar's own colour.
@@ -202,7 +208,7 @@ private struct AiButtons: View {
                     }
                     .foregroundColor(.keySecondary)
                     .padding(.horizontal, showLabels ? 8 : 0)
-                    .frame(minWidth: 40, minHeight: 40)
+                    .frame(minWidth: KeyboardMetrics.barButtonWidth, minHeight: 40)
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
@@ -221,9 +227,9 @@ private struct BarButton: View {
     var body: some View {
         Button(action: action) {
             Image(systemName: systemImage)
-                .font(.system(size: 18))
+                .font(.system(size: KeyboardMetrics.barIconSize))
                 .foregroundColor(.keySecondary)
-                .frame(width: 36, height: 36)
+                .frame(width: KeyboardMetrics.barButtonWidth, height: 36)
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)

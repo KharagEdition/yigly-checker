@@ -266,6 +266,19 @@ fun KeyboardScreen(
 
 // MARK: - Top bar: Yigly button + suggestions / Wylie preview / feature tabs
 
+/**
+ * The bar's buttons are small and start at the edge, so the words get the width: on a 360 dp phone
+ * the buttons of a full bar take 236 dp (they took 314, which left the three words 46 dp together).
+ */
+private object BarMetrics {
+    val EDGE = 4.dp
+    val GAP = 2.dp
+    val ASSISTANT_WIDTH = 28.dp
+    val ASSISTANT_HEIGHT = 26.dp
+    val BUTTON_WIDTH = 28.dp
+    val ICON = 17.dp
+}
+
 @Composable
 private fun TopBar(model: KeyboardModel, assistant: KeyboardAssistant, modifier: Modifier, compact: Boolean) {
     val showing = model.showingAssistant
@@ -274,8 +287,8 @@ private fun TopBar(model: KeyboardModel, assistant: KeyboardAssistant, modifier:
         val assistantLabel = if (showing) stringResource(R.string.kb_cd_back_to_keyboard) else stringResource(R.string.kb_cd_assistant)
         Box(
             Modifier
-                .padding(horizontal = 8.dp)
-                .size(width = 34.dp, height = 30.dp)
+                .padding(start = BarMetrics.EDGE, end = BarMetrics.GAP)
+                .size(width = BarMetrics.ASSISTANT_WIDTH, height = BarMetrics.ASSISTANT_HEIGHT)
                 .clip(RoundedCornerShape(8.dp))
                 .background(if (showing) bwColors.panel else bwColors.ink)
                 .border(1.dp, if (showing) bwColors.line else bwColors.ink, RoundedCornerShape(8.dp))
@@ -295,7 +308,7 @@ private fun TopBar(model: KeyboardModel, assistant: KeyboardAssistant, modifier:
                 if (showing) Icons.Filled.Keyboard else Icons.Filled.AutoAwesome,
                 contentDescription = null,
                 tint = if (showing) bwColors.ink else bwColors.paper,
-                modifier = Modifier.size(16.dp)
+                modifier = Modifier.size(14.dp)
             )
         }
         Box(Modifier.weight(1f).fillMaxHeight()) {
@@ -345,14 +358,14 @@ private fun TopBar(model: KeyboardModel, assistant: KeyboardAssistant, modifier:
                 BarButton(Icons.Filled.Mic, stringResource(R.string.kb_cd_voice)) { model.host?.switchToVoiceInput() }
             }
             BarButton(Icons.Filled.Settings, stringResource(R.string.kb_settings_section)) { model.host?.openSettings() }
-            Spacer(Modifier.width(4.dp))
+            Spacer(Modifier.width(BarMetrics.GAP))
         }
     }
 }
 
 /**
- * The one-tap AI buttons at the start of the bar ([AiBar]): icons in the muted bar colour, 40 dp
- * targets; with nothing else in the bar and room for them, their names too. A tap opens the ✨
+ * The one-tap AI buttons at the start of the bar ([AiBar]): icons in the muted bar colour, the whole
+ * bar high and [BarMetrics.BUTTON_WIDTH] wide; with nothing else in the bar and room for them, their names too. A tap opens the ✨
  * panel on that action, which starts on the field's text; nothing is read or sent before the tap.
  */
 @Composable
@@ -371,15 +384,15 @@ private fun AiButtons(buttons: List<AiAction>, showLabels: Boolean, onTap: (AiAc
             Row(
                 Modifier
                     .height(40.dp)
-                    .widthIn(min = 40.dp)
-                    .clip(RoundedCornerShape(20.dp))
+                    .widthIn(min = BarMetrics.BUTTON_WIDTH)
+                    .clip(RoundedCornerShape(14.dp))
                     .clickable { onTap(action) }
                     .padding(horizontal = if (labels) 8.dp else 0.dp)
                     .semantics(mergeDescendants = true) { contentDescription = name; role = Role.Button },
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.Center
             ) {
-                Icon(action.icon, contentDescription = null, tint = colors.secondary, modifier = Modifier.size(20.dp))
+                Icon(action.icon, contentDescription = null, tint = colors.secondary, modifier = Modifier.size(BarMetrics.ICON))
                 if (labels) {
                     Spacer(Modifier.width(4.dp))
                     Text(label, fontSize = 13.sp, color = colors.secondary, maxLines = 1)
@@ -397,10 +410,10 @@ private fun AiButtons(buttons: List<AiAction>, showLabels: Boolean, onTap: (AiAc
 @Composable
 private fun BarButton(icon: androidx.compose.ui.graphics.vector.ImageVector, description: String, onClick: () -> Unit) {
     Box(
-        Modifier.size(36.dp).clip(RoundedCornerShape(18.dp)).clickable(onClick = onClick)
+        Modifier.size(width = BarMetrics.BUTTON_WIDTH, height = 36.dp).clip(RoundedCornerShape(14.dp)).clickable(onClick = onClick)
             .semantics { contentDescription = description; role = Role.Button },
         contentAlignment = Alignment.Center
-    ) { Icon(icon, contentDescription = null, tint = kb.secondary, modifier = Modifier.size(22.dp)) }
+    ) { Icon(icon, contentDescription = null, tint = kb.secondary, modifier = Modifier.size(BarMetrics.ICON)) }
 }
 
 /**

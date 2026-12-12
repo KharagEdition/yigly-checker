@@ -393,6 +393,13 @@ class KeyboardModel(private val engine: TypingEngine, private val settings: Keyb
         sync()
     }
 
+    /** The keyboard opens or goes away: back to the letters ([TypingEngine.reopen]). */
+    fun reopen() {
+        press.cancel()
+        engine.reopen()
+        sync()
+    }
+
     /** Called when the host app's text or selection changes. */
     fun refresh() {
         engine.refresh()

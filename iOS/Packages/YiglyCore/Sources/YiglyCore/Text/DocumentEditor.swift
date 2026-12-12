@@ -12,6 +12,9 @@ import Foundation
 public protocol TextDocument: AnyObject {
     var textBeforeCursor: String { get }
     var textAfterCursor: String { get }
+    /// The app said that nothing is before the cursor. False when there is text, and when the app
+    /// gave no answer: `textBeforeCursor` is then "" although the field may hold text.
+    var isEmptyBeforeCursor: Bool { get }
     func moveCursor(by offset: Int)
     func deleteBackward()
     func insertText(_ text: String)
@@ -23,6 +26,7 @@ public protocol TextDocument: AnyObject {
 }
 
 public extension TextDocument {
+    var isEmptyBeforeCursor: Bool { textBeforeCursor.isEmpty }
     func cursorUnits(_ text: String) -> Int { text.utf16.count }
     func deleteUnits(_ text: String) -> Int { text.count }
 }

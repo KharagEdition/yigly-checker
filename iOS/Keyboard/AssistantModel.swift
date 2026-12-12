@@ -252,10 +252,14 @@ final class AssistantModel: ObservableObject {
     /// "Check while typing" show them. The whole answer (sure fixes and unsure places) goes to the
     /// upload; `settle` sends it at once instead of after the idle time.
     private func rulesAnswer(_ text: String, settle trigger: RulesUpload.Trigger?) async -> GrammarCheckResponse? {
+        // The answer may come after the user moved to another field: the field the text is from
+        // decides whether it may be uploaded, not the one that has the keyboard by then.
+        let mayUpload = host?.fieldPrivacy.maySend == true
+        let field = fieldId
         guard let answer = await rules.quickCheck(text) else { return nil }
         let response = dictionary.filtered(TibetanRules.response(for: answer))
         // Never a private field (the callers already skip them; checked again here).
-        if host?.fieldPrivacy.maySend == true {
+        if mayUpload, field == fieldId, host?.fieldPrivacy.maySend == true {
             uploader.update(fieldId, text: text,
                             fixes: RulesUpload.fixes(corrections: response.corrections,
                                                      possibleIssues: answer.possibleIssues))
@@ -298,7 +302,7 @@ final class AssistantModel: ObservableObject {
     }
 
     private func currentRevert() -> AiUndo.Revert? {
-        guard let host, host.fieldPrivacy.maySend else { return nil }
+        guard let host, host.fieldPrivacy.maySendOnTap else { return nil }
         let hasSelection = !(host.selectedText ?? "").isEmpty
         return undo.revert(fieldText: DocumentEditor.snapshot(of: host.document).text,
                            textBeforeCursor: host.document.textBeforeCursor, hasSelection: hasSelection)
@@ -390,7 +394,7 @@ final class AssistantModel: ObservableObject {
         case .reply:
             // The selection is the message received; without one the user pastes it. Sends nothing.
             replyNotice = nil
-            reply.open(selection: host.flatMap { $0.fieldPrivacy.maySend ? $0.selectedText : nil })
+            reply.open(selection: host.flatMap { $0.fieldPrivacy.maySendOnTap ? $0.selectedText : nil })
         case .more:
             moreNotice = nil
             more.open(text: host.flatMap { currentSource($0) }?.text)
@@ -460,7 +464,7 @@ final class AssistantModel: ObservableObject {
     /// code, card or other private field (nothing is read from it).
     var blocker: String? {
         guard let host else { return nil }
-        if !host.fieldPrivacy.maySend {
+        if !host.fieldPrivacy.maySendOnTap {
             return "Yigly is off in password and private fields. Nothing here is read or sent."
         }
         if !host.hasFullAccess {
@@ -515,7 +519,8 @@ final class AssistantModel: ObservableObject {
     }
 
     func dismiss(_ correction: GrammarCorrection) {
-        dictionary.dismissed(correction)
+        // Counting dismissals remembers the word, so only where the field may be learned from.
+        if host?.fieldPrivacy.mayLearn == true { dictionary.dismissed(correction) }
         review.dismiss(correction)
     }
 
@@ -559,7 +564,7 @@ final class AssistantModel: ObservableObject {
     func answerOffer(_ correction: GrammarCorrection, _ answer: DictionaryDismissals.Answer) {
         if answer == .add {
             addToDictionary(correction)
-        } else {
+        } else if host?.fieldPrivacy.mayLearn == true {
             dictionary.answer(correction, answer)
             objectWillChange.send()
         }
@@ -698,7 +703,7 @@ final class AssistantModel: ObservableObject {
     /// Types the chosen reply: over the message if it was selected (and still is), else at the cursor.
     func useReply() {
         guard let text = reply.chosenText, let insertion = reply.insertion,
-              let host, host.fieldPrivacy.maySend else { return }
+              let host, host.fieldPrivacy.maySendOnTap else { return }
         switch insertion {
         case .replaceSelection(let expected):
             guard host.selectedText == expected else {
@@ -801,7 +806,7 @@ final class AssistantModel: ObservableObject {
     /// Summary and Honorific replace the text; Continue writing adds after it. Explain has no Use.
     func useMore() {
         guard let text = more.chosenText, let use = more.use, let source = sources[.more], let host,
-              host.fieldPrivacy.maySend else { return }
+              host.fieldPrivacy.maySendOnTap else { return }
         let done: Bool
         switch use {
         case .replace:
@@ -1189,7 +1194,7 @@ final class AssistantModel: ObservableObject {
     }
 
     private func currentSource(_ host: KeyboardHost) -> Source? {
-        guard host.fieldPrivacy.maySend else { return nil }
+        guard host.fieldPrivacy.maySendOnTap else { return nil }
         if let selected = host.selectedText, !selected.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
             return Source(text: selected, isSelection: true)
         }
@@ -1200,7 +1205,7 @@ final class AssistantModel: ObservableObject {
 
     /// Replaces the selection (typing over it) or the visible text. False if the text changed.
     private func replace(_ source: Source, with output: String) -> Bool {
-        guard let host, host.fieldPrivacy.maySend else { return false }
+        guard let host, host.fieldPrivacy.maySendOnTap else { return false }
         let doc = host.document
         let text = ModelText.clean(output, replacing: source.text)
         if source.isSelection {

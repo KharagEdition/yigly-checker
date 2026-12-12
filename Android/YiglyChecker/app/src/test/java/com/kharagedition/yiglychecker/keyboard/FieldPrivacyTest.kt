@@ -19,6 +19,9 @@ class FieldPrivacyTest {
         assertEquals(InputType.TYPE_TEXT_VARIATION_PASSWORD, FieldPrivacy.TYPE_TEXT_VARIATION_PASSWORD)
         assertEquals(InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD, FieldPrivacy.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD)
         assertEquals(InputType.TYPE_TEXT_VARIATION_WEB_PASSWORD, FieldPrivacy.TYPE_TEXT_VARIATION_WEB_PASSWORD)
+        assertEquals(InputType.TYPE_TEXT_VARIATION_URI, FieldPrivacy.TYPE_TEXT_VARIATION_URI)
+        assertEquals(InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS, FieldPrivacy.TYPE_TEXT_VARIATION_EMAIL_ADDRESS)
+        assertEquals(InputType.TYPE_TEXT_VARIATION_WEB_EMAIL_ADDRESS, FieldPrivacy.TYPE_TEXT_VARIATION_WEB_EMAIL_ADDRESS)
         assertEquals(InputType.TYPE_NUMBER_VARIATION_PASSWORD, FieldPrivacy.TYPE_NUMBER_VARIATION_PASSWORD)
         assertEquals(InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS, FieldPrivacy.TYPE_TEXT_FLAG_NO_SUGGESTIONS)
         assertEquals(EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING, FieldPrivacy.IME_FLAG_NO_PERSONALIZED_LEARNING)
@@ -33,7 +36,9 @@ class FieldPrivacyTest {
             InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_SHORT_MESSAGE
         )) {
             val p = FieldPrivacy.of(type, EditorInfo.IME_ACTION_SEND)
-            assertEquals(FieldPrivacy.NORMAL, p)
+            // Only the automatic capital is different in an email field.
+            val email = type and InputType.TYPE_MASK_VARIATION == InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS
+            assertEquals(FieldPrivacy.NORMAL.copy(isAddress = email), p)
             assertTrue(p.mayLearn && p.maySuggest && p.mayAutocorrect && p.maySend)
         }
     }
@@ -52,6 +57,7 @@ class FieldPrivacyTest {
             assertFalse(p.maySuggest)
             assertFalse(p.mayAutocorrect)
             assertFalse(p.maySend)
+            assertFalse(p.maySendOnTap)
         }
     }
 
@@ -72,10 +78,11 @@ class FieldPrivacyTest {
         assertTrue(p.maySuggest)
         assertTrue(p.mayAutocorrect)
         assertFalse(p.maySend)
+        assertFalse(p.maySendOnTap)
     }
 
     @Test
-    fun noSuggestionsFlagKeepsTheBarButTurnsOffAutocorrectLearningAndSending() {
+    fun noSuggestionsFlagKeepsTheBarAndSendsOnlyOnATap() {
         // Game chat boxes and some AI apps set the flag; the bar still shows (on-device words only).
         for (type in listOf(
             InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS,
@@ -86,13 +93,14 @@ class FieldPrivacyTest {
             assertTrue(p.maySuggest)
             assertFalse(p.mayAutocorrect)
             assertFalse(p.mayLearn)
-            assertFalse(p.maySend)
+            assertFalse("nothing is sent by itself", p.maySend)
+            assertTrue("the user tapped an AI action", p.maySendOnTap)
         }
     }
 
     @Test
     fun aPasswordWithTheNoSuggestionsFlagStillShowsNothing() {
         val p = FieldPrivacy.of(InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS)
-        assertFalse(p.maySuggest || p.mayAutocorrect || p.mayLearn || p.maySend)
+        assertFalse(p.maySuggest || p.mayAutocorrect || p.mayLearn || p.maySend || p.maySendOnTap)
     }
 }

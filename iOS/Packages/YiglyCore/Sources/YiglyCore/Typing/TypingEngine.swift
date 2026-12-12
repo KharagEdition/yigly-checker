@@ -22,7 +22,14 @@ public final class TypingEngine {
     /// What the current field allows, set by the keyboard for each field (`FieldPrivacy`).
     /// In password, PIN and no-autocorrect fields nothing is learned; in password and
     /// no-autocorrect fields the suggestion bar and autocorrect are off.
-    public var privacy: FieldPrivacy = .normal
+    public var privacy: FieldPrivacy = .normal {
+        didSet {
+            // Another field: a capital meant for the last one's empty start is not for this one (a
+            // password, or an app that does not answer). `refresh` turns it on again where it belongs.
+            if shiftIsAuto && shift == .once { shift = .off }
+            shiftIsAuto = false
+        }
+    }
     /// Called for the 🌐 key.
     public var onNextKeyboard: (() -> Void)?
 
@@ -34,6 +41,8 @@ public final class TypingEngine {
     private let doubleTapInterval: TimeInterval = 0.35
 
     private var lastShiftTap = Date.distantPast
+    /// Shift is on because a sentence starts here, not because the user pressed it (`autoShift`).
+    private var shiftIsAuto = false
     private var lastStackTap = Date.distantPast
     private var subjoinLocked = false
     /// The last space typed a tsheg (a second space turns it into a real space).
@@ -81,6 +90,7 @@ public final class TypingEngine {
             } else {
                 shift = shift == .off ? .once : .off
             }
+            shiftIsAuto = false
             lastShiftTap = time
         case .space:
             space()
@@ -121,6 +131,18 @@ public final class TypingEngine {
         }
         // Don't let auto-capitalization undo a Shift the user just turned off.
         refresh(autoCapitalize: action != .shift)
+    }
+
+    /// The keyboard opens (or goes away): whatever page and Shift it was left on, it shows the
+    /// letters again, with Shift off until the text says a sentence starts here (`refresh`).
+    public func reopen() {
+        commitWylie()
+        resetStack()
+        page = .letters
+        shift = .off
+        shiftIsAuto = false
+        undoableAutocorrect = nil
+        spaceTypedTsheg = false
     }
 
     /// Types `text` as is (an emoji or a clipboard item): no case, no stacking, no autocorrect.
@@ -306,7 +328,7 @@ public final class TypingEngine {
            let previous = before.dropLast().last, previous.isLetter || previous.isNumber {
             doc.deleteBackward()
             doc.insertText(". ")
-            if switchOn(KeyboardSettings.Key.autoCapitalize) { shift = .once }
+            // refresh() turns Shift on for the new sentence.
             return
         }
 
@@ -367,17 +389,33 @@ public final class TypingEngine {
 
     // MARK: - Refresh
 
+    /// English: Shift goes on by itself where a sentence starts, and off again when the cursor is
+    /// no longer there (the full stop was deleted, the cursor moved into a word). It only takes
+    /// back a Shift it turned on itself, never the user's. When the app does not say what is before
+    /// the cursor, nothing changes: "no answer" is not an empty field.
+    /// Never in a password, email or web address field.
+    private func autoShift(_ doc: TextDocument, before: String) {
+        guard script == .english, page == .letters, shift != .locked, privacy.mayCapitalize,
+              switchOn(KeyboardSettings.Key.autoCapitalize) else { return }
+        if before.isEmpty && !doc.isEmptyBeforeCursor { return }
+        let last = before.trimmingCharacters(in: .whitespaces).last
+        let sentenceStart = before.isEmpty || before.hasSuffix("\n")
+            || (before.hasSuffix(" ") && (last.map { $0.isNewline || ".!?".contains($0) } ?? true))
+        if sentenceStart && shift == .off {
+            shift = .once
+            shiftIsAuto = true
+        } else if !sentenceStart && shift == .once && shiftIsAuto {
+            shift = .off
+            shiftIsAuto = false
+        }
+    }
+
     /// Called after every key and when the host app's text changes.
     public func refresh(autoCapitalize: Bool = true) {
         guard let doc = document else { return }
         let before = doc.textBeforeCursor
 
-        if autoCapitalize && switchOn(KeyboardSettings.Key.autoCapitalize) && script == .english && page == .letters && shift != .locked {
-            let trimmed = before.trimmingCharacters(in: .whitespaces)
-            let sentenceStart = before.isEmpty || before.hasSuffix("\n")
-                || (before.hasSuffix(" ") && [".", "!", "?"].contains(trimmed.last.map(String.init) ?? ""))
-            if sentenceStart { shift = .once }
-        }
+        if autoCapitalize { autoShift(doc, before: before) }
 
         switch script {
         case _ where !privacy.maySuggest:

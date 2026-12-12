@@ -28,6 +28,9 @@ class InputConnectionDocument(
     override val textBeforeCursor: String
         get() = connection()?.getTextBeforeCursor(LOOKBACK, 0)?.toString() ?: ""
 
+    override val isEmptyBeforeCursor: Boolean
+        get() = connection()?.getTextBeforeCursor(1, 0)?.isEmpty() == true
+
     override val textAfterCursor: String
         get() = connection()?.getTextAfterCursor(LOOKAHEAD, 0)?.toString() ?: ""
 
