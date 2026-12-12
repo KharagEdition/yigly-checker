@@ -150,17 +150,9 @@ class AlternatesStrip(
     /** The cell under [x]; past either end, the end cell. */
     fun index(atX: Double): Int = clampedIndex(atX, originX, cellWidth, count)
 
-    /**
-     * The cell to insert on release, or null when the finger has slid more than [cancelDistance] below
-     * the key. Until the finger has moved half a cell from [startX], where it was when the strip
-     * opened, the cell is [initialIndex]: a key wider than a cell (the ་ bar) is often held off its
-     * centre, and a trembling finger must not pick the neighbour.
-     */
-    fun selection(atX: Double, belowKeyBottomBy: Double, cancelDistance: Double, startX: Double? = null): Int? = when {
-        belowKeyBottomBy > cancelDistance -> null
-        startX != null && Math.abs(atX - startX) < cellWidth / 2 -> initialIndex
-        else -> index(atX)
-    }
+    /** The cell to insert on release, or null when the finger has slid more than [cancelDistance] below the key. */
+    fun selection(atX: Double, belowKeyBottomBy: Double, cancelDistance: Double): Int? =
+        if (belowKeyBottomBy > cancelDistance) null else index(atX)
 
     private companion object {
         fun clampedIndex(x: Double, origin: Double, cell: Double, count: Int): Int {
@@ -168,5 +160,21 @@ class AlternatesStrip(
             val raw = Math.floor((x - origin) / cell).toInt()
             return minOf(maxOf(raw, 0), count - 1)
         }
+    }
+}
+
+/**
+ * One hold on a key with a strip: which cell is chosen as the finger moves. Until the finger has
+ * moved [slop] from [startX], where it went down, the key's own cell stays chosen: a key wider than a
+ * cell (the ་ bar) is often held off its centre, and a trembling finger must not pick the neighbour.
+ * From then on it is the cell under the finger, also when the finger comes back.
+ */
+class AlternatesHold(private val strip: AlternatesStrip, private val startX: Double, private val slop: Double = 9.0) {
+    private var moved = false
+
+    fun selection(atX: Double, belowKeyBottomBy: Double, cancelDistance: Double): Int? {
+        if (Math.abs(atX - startX) >= slop) moved = true
+        val under = strip.selection(atX, belowKeyBottomBy, cancelDistance) ?: return null
+        return if (moved) under else strip.initialIndex
     }
 }

@@ -759,7 +759,13 @@ private fun KeyButton(key: KeySpec, model: KeyboardModel, rootCoordinates: Layou
                         model.startRepeatingBackspace()
                     } else {
                         val alternates = model.alternates(key)
-                        if (showsPreview || alternates.isNotEmpty()) press.showPreview(key.id, title, frame, containerWidth, balloon = showsPreview)
+                        if (showsPreview || alternates.isNotEmpty()) {
+                            val root = rootCoordinates
+                            val local = keyCoordinates
+                            val downX = if (root != null && local != null && local.isAttached) root.localPositionOf(local, down.position).x else frame.center.x
+                            // The label of the key as it is now: `title` is from when this block started.
+                            press.showPreview(key.id, model.label(key), frame, containerWidth, balloon = showsPreview, fingerX = downX)
+                        }
                         if (alternates.isNotEmpty()) press.scheduleAlternates(key.id, alternates, model.stripBase(key)) { model.alternatesOpened() }
                     }
                     // Space-bar slide (as on Gboard and SwiftKey): each step of the finger moves the cursor by one.

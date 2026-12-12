@@ -104,17 +104,28 @@ final class KeyboardUILogicTests: XCTestCase {
         XCTAssertNil(strip.selection(atX: 115, belowKeyBottomBy: 31, cancelDistance: 30))
     }
 
-    /// The ་ bar is three keys wide and its cell one: held near its end, it still types ་.
-    func testHoldingAWideKeyOffItsCentreKeepsItsOwnCharacter() {
-        let strip = AlternatesStrip(count: 5, keyMinX: 128, keyWidth: 156, preferredCellWidth: 48, containerWidth: 375)
-        for start in [130.0, 150, 206, 280] {
-            for tremble in [-8.0, 0, 8] {
-                XCTAssertEqual(strip.selection(atX: start + tremble, belowKeyBottomBy: -20, cancelDistance: 45, startX: start),
-                               strip.initialIndex, "\(start) \(tremble)")
+    /// The ་ bar (5 cells), a letter, and ༄ near the edge (11 cells) on a 360 pt screen. Held anywhere
+    /// on the key, also with a trembling finger, it types the key's own character; and from every
+    /// place every cell can be chosen.
+    func testHoldingAKeyKeepsItsCharacterAndEveryCellIsReachable() {
+        for (count, x, width) in [(5, 120.0, 150.0), (4, 150, 33), (11, 260, 36)] {
+            let strip = AlternatesStrip(count: count, keyMinX: x, keyWidth: width,
+                                        preferredCellWidth: min(max(width, 30), 48), containerWidth: 360)
+            for start in [x + 1, x + width / 3, x + width / 2, x + width - 1] {
+                var still = AlternatesHold(strip: strip, startX: start)
+                for tremble in [0.0, -8, 8, 0] {
+                    XCTAssertEqual(still.selection(atX: start + tremble, belowKeyBottomBy: -20, cancelDistance: 45),
+                                   strip.initialIndex, "\(count) \(start) \(tremble)")
+                }
+                XCTAssertNil(still.selection(atX: start, belowKeyBottomBy: 46, cancelDistance: 45))
+                for cell in 0..<count {
+                    var hold = AlternatesHold(strip: strip, startX: start)
+                    _ = hold.selection(atX: start < 180 ? 350 : 10, belowKeyBottomBy: -20, cancelDistance: 45)
+                    XCTAssertEqual(hold.selection(atX: strip.cellMinX(cell) + strip.cellWidth / 2, belowKeyBottomBy: -20,
+                                                  cancelDistance: 45), cell, "\(count) \(start)")
+                }
             }
         }
-        XCTAssertEqual(strip.selection(atX: 250, belowKeyBottomBy: -20, cancelDistance: 45, startX: 206), strip.index(atX: 250))
-        XCTAssertNil(strip.selection(atX: 206, belowKeyBottomBy: 46, cancelDistance: 45, startX: 206))
     }
 
     // MARK: - Feedback and theme
