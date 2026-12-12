@@ -12,15 +12,14 @@ data class SplitKeyboard(val left: KeyRows, val right: KeyRows)
  * generated from it (SplitLayoutTest).
  *
  * **Where a row is cut.** One rule for every row of every page: a key goes left when its centre
- * is at or before the middle of its row, right otherwise; the space bar is cut in two and each
- * half keeps a space bar. That gives:
+ * is at or before the middle of its row, right otherwise; the page's wide bar (space, or ་ on the
+ * Tibetan letters) is cut in two and each half keeps one. That gives:
  *
  * ```
- * English   q w e r t | y u i o p        Tibetan   ཨ ཙ ཚ ཛ | ཝ ཧ ཞ །
- *           a s d f g | h j k l                    ཅ ཆ ེ ར ཏ | ཡ ུ ི ོ ཕ
- *           ⇧ z x c v | b n m ⌫                    འ ས ད བ ང | མ ་ ག ལ
- *    123 བོད , space  | space . ⏎                 ⇧ ཟ ཤ ཀ ཁ པ | ན ◌ྐ ཐ ཇ ཉ ⌫
- *                                          ༡༢༣ ABC wylie space | space ⏎
+ * English   q w e r t | y u i o p        Tibetan   ྄ ཉ ེ ར ཏ | ཡ ུ ི ོ པ
+ *           a s d f g | h j k l                    འ ས ད ང ག | ཧ ཇ ཀ ལ
+ *           ⇧ z x c v | b n m ⌫                    ⇧ ཟ ཛ ཅ ཙ | བ ན མ ⌫
+ *    123 བོད , space  | space . ⏎              ༡༢༣ 🌐 ␣ ་ | ་ ། ⏎
  * ```
  * The number row, the symbol pages, the Tibetan shift layer and Wylie are cut by the same rule
  * (a row of ten: five and five).
@@ -59,7 +58,7 @@ object SplitLayout {
         for (key in row) {
             val centre = x + key.width / 2
             when {
-                key.action == KeyAction.Space -> {
+                key.isBar -> {
                     left.add(key.copy(width = key.width / 2, id = key.id + ":left"))
                     right.add(key.copy(width = key.width / 2, id = key.id + ":right"))
                 }

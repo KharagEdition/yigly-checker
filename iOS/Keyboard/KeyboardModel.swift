@@ -38,7 +38,6 @@ final class KeyboardModel: ObservableObject {
     @Published private(set) var wylie: Bool
     @Published private(set) var page: KeyboardPage = .letters
     @Published private(set) var shift: TypingEngine.Shift = .off
-    @Published private(set) var subjoinArmed = false
     @Published private(set) var suggestions: [Suggestion] = []
     @Published private(set) var wylieBuffer = ""
     @Published var showingAssistant = false {
@@ -328,8 +327,13 @@ final class KeyboardModel: ObservableObject {
 
     var wyliePreview: String { engine.wyliePreview }
 
-    /// Characters offered when `key` is held (empty for most keys).
+    /// One of the Tibetan pages is showing (the Monlam arrangement), not Wylie's Latin letters.
+    var tibetanPage: Bool { script == .tibetan && !(wylie && page == .letters) }
+
+    /// Characters offered when `key` is held (empty for most keys); the key to English offers the
+    /// other ways to type.
     func alternates(for key: KeySpec) -> [String] {
+        if key.action == .switchScript, tibetanPage { return [Self.toEnglish, Self.toWylie] }
         guard case .text(let text) = key.action else { return [] }
         switch script {
         case .english:
@@ -342,6 +346,19 @@ final class KeyboardModel: ObservableObject {
 
     // MARK: - Input
 
+    /// The key with this id as it is at this moment (a letter key's letter depends on Shift).
+    func keyNow(_ id: String) -> KeySpec? { rows.joined().first { $0.id == id } }
+
+    /// The two choices of the Tibetan pages' key to English, as the key labels call them.
+    private static let toEnglish = "ABC"
+    private static let toWylie = "wylie"
+
+    /// The key's own character when its strip shows it too (`LongPressAlternates.showsBase`).
+    func stripBase(for key: KeySpec) -> String? {
+        guard tibetanPage, LongPressAlternates.showsBase(.tibetan), case .text(let text) = key.action else { return nil }
+        return text
+    }
+
     /// Touch-down on any key.
     func keyDown() {
         host?.playKeyFeedback()
@@ -352,9 +369,14 @@ final class KeyboardModel: ObservableObject {
         sync()
     }
 
-    /// A long-press alternate, typed like a text key.
-    func insert(_ text: String) {
-        engine.handle(.text(text))
+    /// What was chosen from `key`'s long-press strip: typed like a text key, or the way to type the
+    /// key to English offered.
+    func chooseAlternate(_ key: KeySpec, _ text: String) {
+        if key.action == .switchScript {
+            engine.handle(text == Self.toWylie ? .toggleWylie : .switchScript)
+        } else {
+            engine.handle(.text(text))
+        }
         sync()
     }
 
@@ -460,6 +482,7 @@ final class KeyboardModel: ObservableObject {
 
     /// The keyboard opens or goes away: back to the letters (`TypingEngine.reopen`).
     func reopen() {
+        stopRepeating()
         press.cancel()
         engine.reopen()
         sync()
@@ -520,6 +543,8 @@ final class KeyboardModel: ObservableObject {
     }
 
     private func sync() {
+        // Another page has another ⌫: a held one gets no finger-up, and would delete on and on.
+        if script != engine.script || wylie != engine.wylie || page != engine.page { stopRepeating() }
         typingChanged()
         undoChanged()
         hideVoiceHint()
@@ -531,9 +556,10 @@ final class KeyboardModel: ObservableObject {
         if wylie != engine.wylie { wylie = engine.wylie }
         if page != engine.page { page = engine.page }
         if shift != engine.shift { shift = engine.shift }
-        if subjoinArmed != engine.subjoinArmed { subjoinArmed = engine.subjoinArmed }
         if suggestions != engine.suggestions { suggestions = engine.suggestions }
         if wylieBuffer != engine.wylieBuffer { wylieBuffer = engine.wylieBuffer }
         sizingChanged()  // script, Wylie and page change the row count
+        // The held key is not on the page any more (its release will not come): no balloon left behind.
+        if let held = press.popup?.keyID, !rows.joined().contains(where: { $0.id == held }) { press.cancel() }
     }
 }

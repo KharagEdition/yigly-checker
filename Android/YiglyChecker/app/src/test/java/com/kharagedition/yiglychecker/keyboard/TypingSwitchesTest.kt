@@ -135,14 +135,17 @@ class TypingSwitchesTest {
     }
 
     @Test
-    fun tibetanSecondSpaceStillTurnsATshegIntoASpaceWithDoubleSpaceOff() {
+    fun wylieSecondSpaceStillTurnsATshegIntoASpaceWithDoubleSpaceOff() {
         val store = freshStore()
+        store.putString(KeyboardSettings.Key.SCRIPT, TypingEngine.Script.TIBETAN.raw)
+        store.putBoolean(KeyboardSettings.Key.WYLIE, true)
         KeyboardSettings(store).doubleSpacePeriod = false
         val engine = TypingEngine(FakeEnglish(), null, store)
         val doc = FakeDocument("")
         engine.document = doc
-        engine.handle(KeyAction.Text("ཀ"))
+        "ka".forEach { engine.handle(KeyAction.Text(it.toString())) }
         engine.handle(KeyAction.Space)
+        assertEquals("ཀ་", doc.text)
         engine.handle(KeyAction.Space)
         assertEquals("ཀ ", doc.text)
     }

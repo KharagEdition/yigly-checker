@@ -4,7 +4,8 @@ import YiglyCore
 // KeyAction and KeyboardPage live in YiglyCore (Typing/KeyAction.swift).
 
 struct KeySpec: Identifiable {
-    enum Style { case character, function, primary }
+    /// `spacer`: an empty slot (the Tibetan symbol pages); nothing is drawn, nothing can be pressed.
+    enum Style { case character, function, primary, spacer }
 
     let id: String
     let label: String
@@ -22,6 +23,12 @@ struct KeySpec: Identifiable {
     }
 
     static func char(_ c: String) -> KeySpec { KeySpec(c, .text(c), id: "c:" + c) }
+
+    /// An empty slot, `width` units wide.
+    static func spacer(_ id: String, width: CGFloat) -> KeySpec { KeySpec("", .text(""), width: width, style: .spacer, id: id) }
+
+    /// The page's wide bar: space, or the Tibetan letter page's tsheg. Sliding along it moves the cursor.
+    var isBar: Bool { width >= 2 && (action == .space || action == .text("་")) }
 }
 
 typealias KeyRows = [[KeySpec]]

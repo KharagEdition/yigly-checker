@@ -67,30 +67,44 @@ public enum LongPressAlternates {
         "%": ["‰"],
     ]
 
+    /// The lists of the Monlam keyboard, then the few characters its pages leave out, each on the
+    /// key it is related to. Digits offer their Latin digit. Same as Android.
     static let tibetan: [String: [String]] = [
-        // Retroflex and Sanskrit letters on their plain counterparts.
-        "\u{0F40}": ["\u{0F40}\u{0FB5}"],                                   // ཀ: ཀྵ KSSA
-        "\u{0F42}": ["\u{0F42}\u{0FB7}"],                                   // ག: གྷ GHA
-        "\u{0F4F}": ["\u{0F4A}"],                                           // ཏ: ཊ TTA
-        "\u{0F50}": ["\u{0F4B}"],                                           // ཐ: ཋ TTHA
-        "\u{0F51}": ["\u{0F4C}", "\u{0F51}\u{0FB7}", "\u{0F4C}\u{0FB7}"],   // ད: ཌ DDA, དྷ DHA, ཌྷ DDHA
-        "\u{0F53}": ["\u{0F4E}"],                                           // ན: ཎ NNA
-        "\u{0F56}": ["\u{0F56}\u{0FB7}"],                                   // བ: བྷ BHA
-        "\u{0F5B}": ["\u{0F5B}\u{0FB7}"],                                   // ཛ: ཛྷ DZHA
-        "\u{0F64}": ["\u{0F65}"],                                           // ཤ: ཥ SSA
-        "\u{0F67}": ["\u{0F7F}"],                                           // ཧ: ཿ visarga
-        "\u{0F58}": ["\u{0F7E}", "\u{0F83}", "\u{0F82}"],                   // མ: ཾ anusvara, ྃ sna ldan, ྂ nada
-        "\u{0F62}": ["\u{0F6A}", "\u{0F62}\u{0F80}", "\u{0F62}\u{0F71}\u{0F80}"],  // ར: ཪ fixed-form, vocalic r, rr
-        "\u{0F63}": ["\u{0F63}\u{0F80}", "\u{0F63}\u{0F71}\u{0F80}"],      // ལ: vocalic l, ll
-        "\u{0F68}": ["\u{0F00}"],                                           // ཨ: ༀ om
-        "\u{0F60}": ["\u{0F71}"],                                           // འ: ཱ a-chung
-        // Long and Sanskrit vowels on their short forms.
-        "\u{0F72}": ["\u{0F71}\u{0F72}", "\u{0F80}", "\u{0F71}\u{0F80}"],  // ི: ཱི, ྀ, ཱྀ
-        "\u{0F74}": ["\u{0F71}\u{0F74}"],                                   // ུ: ཱུ
-        "\u{0F7A}": ["\u{0F7B}"],                                           // ེ: ཻ
-        "\u{0F7C}": ["\u{0F7D}"],                                           // ོ: ཽ
-        // Punctuation: tsheg and shad variants, head marks.
-        "\u{0F0B}": ["\u{0F0C}", "\u{0F14}", "\u{0F84}"],                   // ་: ༌ non-breaking, ༔ gter tsheg, ྄ halanta
-        "\u{0F0D}": ["\u{0F0E}", "\u{0F11}", "\u{0F0F}", "\u{0F10}", "\u{0F08}", "\u{0F04}", "\u{0F05}"],
+        "ར": ["\u{0FBC}", "\u{0F6C}"],                             // fixed-form subjoined ra, RRA
+        "ད": ["\u{0F51}\u{0FB7}"],                                 // DHA
+        "ག": ["\u{0F42}\u{0FB7}"],                                 // GHA
+        "ཀ": ["\u{0F40}\u{0FB5}", "\u{0F6B}"],                       // KSSA, KKA
+        "ཛ": ["\u{0F5B}\u{0FB7}"],                                 // DZHA
+        "བ": ["\u{0F56}\u{0FB7}"],                                 // BHA
+        "ཌ": ["\u{0F4C}\u{0FB7}"],                                 // DDHA
+        "་": ["\u{0F0C}", "\u{0FD2}"],                             // non-breaking tsheg, nyis tsheg
+        "\u{0F7E}": ["\u{0F83}", "\u{0F82}", "\u{0F86}", "\u{0F87}", "\u{0F88}", "\u{0F89}", "\u{0F8A}", "\u{0F85}", "\u{0F8B}"],
+        "།": ["༎", "༏", "༐", "༑", "༒", "༓", "༔"],
+        "༄": ["༅", "༆", "\u{0FD3}", "\u{0FD4}", "༇", "\u{0FD1}", "༈", "༁", "༂", "༃"],
+        "༼": ["(", "༺"],
+        "༽": [")", "༻"],
+        "༕": ["༖", "༗", "\u{0F18}", "\u{0F19}", "\u{0F3E}", "\u{0F3F}"],
+        "࿂": ["\u{0FC0}", "\u{0FC1}", "\u{0FC3}", "\u{0FC4}", "\u{0FC5}", "\u{0FC6}", "\u{0FC7}", "\u{0FC8}"],
+        "༜": ["༛", "༚", "༟", "\u{0FCE}", "༝", "༞", "\u{0FCF}"],
+        "༴": ["\u{0F35}", "\u{0F37}", "\u{0FBE}", "༶", "༸"],
+        "”": ["\"", "“", "„", "«", "»"],
+        "-": ["–", "—", "•"],
+        "/": ["\\"],
+        "$": ["€", "£", "¥", "₩", "₽", "¢", "₹"],
+        "༡": ["1"], "༢": ["2"], "༣": ["3"], "༤": ["4"], "༥": ["5"],
+        "༦": ["6"], "༧": ["7"], "༨": ["8"], "༩": ["9"], "༠": ["0"],
+        // Not on Monlam's pages.
+        "ཨ": ["ༀ"],                                          // om
+        "འ": ["\u{0F71}"],                                     // a-chung sign
+        "ལ": ["\u{0F63}\u{0F80}", "\u{0F63}\u{0F71}\u{0F80}"],          // vocalic l, ll
+        "\u{0F72}": ["\u{0F71}\u{0F72}", "\u{0F71}\u{0F80}"],           // ii, long reversed i
+        "\u{0F74}": ["\u{0F71}\u{0F74}"],                          // uu
+        "\u{0F84}": ["\u{0F39}"],                                // tsa -phru
+        "\u{0FB1}": ["\u{0FBB}"],                                // fixed-form subjoined ya
+        "\u{0FB2}": ["\u{0F6A}", "\u{0F62}\u{0F80}", "\u{0F62}\u{0F71}\u{0F80}"], // fixed-form ra, vocalic r, rr
     ]
+
+    /// Tibetan strips show the key's own character too, under the finger when the strip opens, as
+    /// Monlam's do: holding a key and letting go types that key. English strips only show the others.
+    public static func showsBase(_ layout: Layout) -> Bool { layout == .tibetan }
 }

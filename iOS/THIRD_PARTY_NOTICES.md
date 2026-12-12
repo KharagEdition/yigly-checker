@@ -3,14 +3,14 @@
 Yigly Checker for iOS includes material from the projects below. These
 notices must also be shown in the app (Acknowledgements) before release.
 
-## 1. Tibetan keyboard layout data — Unicode CLDR
+## 1. Tibetan stacking data — Unicode CLDR
 
-The Tibetan letter page (`Keyboard/Layout/TibetanLayout.swift`) is adapted from
+Which form a letter takes under another (`TibetanScript.subjoined`) is adapted from
 the Windows "Tibetan (PRC) - Updated" layout in the Unicode CLDR repository,
 `keyboards/windows/bo-t-k0-windows-extended.xml` (tag `release-42`),
-https://github.com/unicode-org/cldr. Changes: rearranged for a phone screen,
-the `m` dead key replaced by a Stack key, stack of ཝ gives U+0FAD and stack of
-འ gives U+0F71.
+https://github.com/unicode-org/cldr. Changes: stack of ཝ gives U+0FAD and stack of
+འ gives U+0F71. (The key positions came from it too until 2026-12-12; they now follow
+the Monlam Tibetan keyboard's arrangement, with no Monlam code, data or artwork.)
 
 ```
 COPYRIGHT AND PERMISSION NOTICE

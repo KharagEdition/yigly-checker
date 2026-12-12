@@ -6,7 +6,7 @@ import com.kharagedition.yiglychecker.keyboard.core.KeyboardPage
 // Port of iOS/Keyboard/Layout/KeyLayout.swift and TibetanLayout.swift. The shared fixture
 // shared/keyboard-fixtures/layout.json is generated from these rows and checked on both platforms.
 
-/** SPACER: an empty slot of the number pad ([NumberPadLayout]); nothing is drawn and nothing can be pressed. */
+/** SPACER: an empty slot (the number pad, the Tibetan symbol pages); nothing is drawn and nothing can be pressed. */
 enum class KeyStyle { CHARACTER, FUNCTION, PRIMARY, SPACER }
 
 /** One key: what it shows, what it does, and its width in units (a full row is 10 units). */
@@ -19,7 +19,17 @@ data class KeySpec(
 ) {
     companion object {
         fun char(c: String) = KeySpec(c, KeyAction.Text(c), id = "c:$c")
+
+        /** An empty slot, [width] units wide. */
+        fun spacer(id: String, width: Double) = KeySpec("", KeyAction.Text(""), width, KeyStyle.SPACER, id = id)
     }
+
+    /**
+     * The page's wide bar: space, or the Tibetan letter page's tsheg. Sliding along it moves the
+     * cursor, and the split keyboard cuts it in two.
+     */
+    val isBar: Boolean
+        get() = width >= 2 && (action == KeyAction.Space || action == KeyAction.Text("་"))
 }
 
 typealias KeyRows = List<List<KeySpec>>
@@ -109,16 +119,21 @@ object EnglishLayout {
 }
 
 /**
- * Tibetan pages.
+ * Tibetan pages: the key positions of the Monlam Tibetan keyboard, which Tibetan typists already
+ * know (decision of 2026-12-12; it replaces the layout adapted from Windows' Tibetan keyboard).
+ * Only the arrangement of the keys follows Monlam; the code and the drawings are Yigly's own.
  *
- * The letter page is a phone-sized adaptation of the Windows "Tibetan (PRC) - Updated" layout
- * (CLDR keyboards/windows/bo-t-k0-windows-extended.xml, © Unicode, Inc., Unicode License V3). It
- * keeps that layout's relative key positions; keys from the outer columns move to a top row, and
- * the `m` stack dead key becomes a visible Stack key. Vowel signs are labelled on a dotted circle
- * (◌) but insert the bare sign.
+ * Four pages of four rows: the letters, the upper letters (Shift), numbers and Tibetan marks
+ * (༡༢༣), and Latin symbols (#+=). The ྄ key stacks: it is typed, and the next consonant takes its
+ * place in subjoined form (TypingEngine). Vowel signs and marks are labelled on a dotted circle
+ * (◌) but insert the bare sign. The wide bar types ་; ␣ beside it types a real space.
  */
 object TibetanLayout {
-    private fun vowel(sign: String) = KeySpec("◌$sign", KeyAction.Text(sign), id = "v:$sign")
+    /** Row 3 of the letter pages: Shift and ⌫ at the edges, seven letters between them (ten units). */
+    private const val EDGE = 1.395
+    private const val LETTER = 1.03
+    /** The keyboard switch key's label; drawn as a globe. */
+    const val SWITCH_LABEL = "🌐"
 
     private fun isMark(item: String): Boolean {
         if (item.isEmpty()) return false
@@ -129,50 +144,81 @@ object TibetanLayout {
     private fun keys(items: List<String>, width: Double = 1.0, prefix: String): List<KeySpec> =
         items.map { item -> KeySpec(if (isMark(item)) "◌$item" else item, KeyAction.Text(item), width, id = prefix + item) }
 
+    private fun keys(items: String, width: Double = 1.0, prefix: String) = keys(items.split(" "), width, prefix)
+
+    /**
+     * The same, with the place in the row as the id, so a key is the same key on the letters and the
+     * upper letters: a finger that is on it while Shift goes off still types (two-thumb typing).
+     */
+    private fun placed(items: String, width: Double = 1.0, prefix: String) =
+        keys(items, width, prefix).mapIndexed { i, key -> key.copy(id = "$prefix$i") }
+
     fun rows(page: KeyboardPage, shifted: Boolean, showGlobe: Boolean, returnLabel: String): KeyRows = when (page) {
-        KeyboardPage.LETTERS -> if (shifted) shiftedLetters(showGlobe, returnLabel) else letters(showGlobe, returnLabel)
-        KeyboardPage.NUMBERS, KeyboardPage.SYMBOLS -> listOf(
-            keys(listOf("༡", "༢", "༣", "༤", "༥", "༦", "༧", "༨", "༩", "༠"), prefix = "n:"),
-            keys(listOf("།", "༎", "༔", "༑", "༏", "༈", "༼", "༽", "༺", "༻"), prefix = "p:"),
-            keys(listOf("-", "/", ":", "(", ")", ".", ",", "?", "!"), 0.9, "l:") +
-                listOf(KeySpec("⌫", KeyAction.Backspace, 1.9, KeyStyle.FUNCTION)),
-            // A symbol row, so every Tibetan page has five rows and keys keep their height.
-            keys(listOf("@", "#", "&", "%", "*", "\"", "'", ";", "=", "~"), prefix = "q:"),
-            bottomRow(KeySpec("ཀཁག", KeyAction.Page(KeyboardPage.LETTERS), 1.25, KeyStyle.FUNCTION), showGlobe, returnLabel)
+        KeyboardPage.LETTERS ->
+            if (shifted) letterPage("྄ ཝ ཻ ྲ ཐ ྱ ྭ ྀ ཽ ཕ", "ཨ ཤ ཌ ཋ ཊ ཿ ཇ ཁ ླ", "ཞ ཥ ཆ ཚ བ ཎ ཾ", showGlobe, returnLabel)
+            else letterPage("྄ ཉ ེ ར ཏ ཡ ུ ི ོ པ", "འ ས ད ང ག ཧ ཇ ཀ ལ", "ཟ ཛ ཅ ཙ བ ན མ", showGlobe, returnLabel)
+        KeyboardPage.NUMBERS -> symbolPage(
+            "༡ ༢ ༣ ༤ ༥ ༦ ༧ ༨ ༩ ༠", "- / : ; ༼ ༽ $ ༕ @ ”",
+            KeySpec("#+=", KeyAction.Page(KeyboardPage.SYMBOLS), 1.44, KeyStyle.FUNCTION, id = "page:symbols"),
+            "࿂ ༜ ༴ ། ༄", "n", showGlobe, returnLabel
+        )
+        KeyboardPage.SYMBOLS -> symbolPage(
+            "[ ] { } # % ^ * + =", "_ \\ | ~ < > ( ) & •",
+            KeySpec("༡༢༣", KeyAction.Page(KeyboardPage.NUMBERS), 1.44, KeyStyle.FUNCTION, id = "page:numbers"),
+            ". , ? ! '", "s", showGlobe, returnLabel
         )
     }
 
-    private fun letters(showGlobe: Boolean, returnLabel: String): KeyRows = listOf(
-        keys(listOf("ཨ", "ཙ", "ཚ", "ཛ", "ཝ", "ཧ", "ཞ", "།"), 1.25, "r0:"),
-        listOf(KeySpec.char("ཅ"), KeySpec.char("ཆ"), vowel("ེ"), KeySpec.char("ར"), KeySpec.char("ཏ"),
-            KeySpec.char("ཡ"), vowel("ུ"), vowel("ི"), vowel("ོ"), KeySpec.char("ཕ")),
-        keys(listOf("འ", "ས", "ད", "བ", "ང", "མ", "་", "ག", "ལ"), prefix = "r2:"),
-        stackRow,
-        bottomRow(KeySpec("༡༢༣", KeyAction.Page(KeyboardPage.NUMBERS), 1.25, KeyStyle.FUNCTION), showGlobe, returnLabel)
+    private fun letterPage(
+        first: String, second: String, third: String, showGlobe: Boolean, returnLabel: String
+    ): KeyRows = listOf(
+        placed(first, prefix = "t1:"),
+        placed(second, prefix = "t2:"),
+        listOf(KeySpec("⇧", KeyAction.Shift, EDGE, KeyStyle.FUNCTION)) +
+            placed(third, LETTER, "t3:") +
+            listOf(KeySpec("⌫", KeyAction.Backspace, EDGE, KeyStyle.FUNCTION)),
+        listOf(KeySpec("༡༢༣", KeyAction.Page(KeyboardPage.NUMBERS), 1.35, KeyStyle.FUNCTION)) +
+            switchKeys(showGlobe, 1.0) +
+            listOf(
+                KeySpec("space", KeyAction.Space, 1.0, id = "space"),
+                KeySpec("་", KeyAction.Text("་"), if (showGlobe) 3.3 else 4.3, id = "tsheg"),
+                KeySpec("།", KeyAction.Text("།"), 1.0, id = "shad"),
+                KeySpec(returnLabel, KeyAction.Return, 1.35, KeyStyle.FUNCTION, id = "return")
+            )
     )
 
-    /** Shift layer (one-shot): Sanskrit letters, marks and ornaments. */
-    private fun shiftedLetters(showGlobe: Boolean, returnLabel: String): KeyRows = listOf(
-        keys(listOf("༄", "༅", "༔", "༑", "༈", "༎", "༼", "༽"), 1.25, "s0:"),
-        keys(listOf("ཊ", "ཋ", "ཌ", "ཎ", "ཥ"), prefix = "s1:") +
-            // KSSA as ཀ + subjoined ཥ: the precomposed U+0F69 is a composition exclusion.
-            listOf(KeySpec("ཀྵ", KeyAction.Text("\u0F40\u0FB5"), id = "s1:kssa")) +
-            keys(listOf("\u0F71", "\u0FBB", "\u0FBC", "\u0F7E"), prefix = "s1:"),
-        keys(listOf("\u0F7F", "\u0F83", "\u0F84", "\u0F80", "\u0F7B", "\u0F7D", "\u0F39", "ཪ", "༌"), prefix = "s2:"),
-        stackRow,
-        bottomRow(KeySpec("༡༢༣", KeyAction.Page(KeyboardPage.NUMBERS), 1.25, KeyStyle.FUNCTION), showGlobe, returnLabel)
+    private fun symbolPage(
+        first: String, second: String, pageKey: KeySpec, third: String, id: String,
+        showGlobe: Boolean, returnLabel: String
+    ): KeyRows = listOf(
+        keys(first, prefix = "${id}1:"),
+        keys(second, 0.91, "${id}2:"),
+        listOf(pageKey, KeySpec.spacer("${id}3:left", 0.885)) + keys(third, 1.07, "${id}3:") +
+            listOf(KeySpec.spacer("${id}3:right", 0.885), KeySpec("⌫", KeyAction.Backspace, 1.44, KeyStyle.FUNCTION)),
+        listOf(KeySpec("ཀཁག", KeyAction.Page(KeyboardPage.LETTERS), EDGE, KeyStyle.FUNCTION)) +
+            switchKeys(showGlobe, LETTER) +
+            listOf(
+                KeySpec("space", KeyAction.Space, if (showGlobe) 6.18 - LETTER else 6.18, id = "space"),
+                KeySpec(returnLabel, KeyAction.Return, EDGE, KeyStyle.FUNCTION, id = "return")
+            )
     )
 
-    private val stackRow: List<KeySpec>
-        get() = listOf(KeySpec("⇧", KeyAction.Shift, 1.0, KeyStyle.FUNCTION)) +
-            keys(listOf("ཟ", "ཤ", "ཀ", "ཁ", "པ", "ན"), 0.8, "r3:") +
-            listOf(KeySpec("◌ྐ", KeyAction.Subjoin, 0.8, KeyStyle.FUNCTION, id = "stack")) +
-            keys(listOf("ཐ", "ཇ", "ཉ"), 0.8, "r3:") +
-            listOf(KeySpec("⌫", KeyAction.Backspace, 1.0, KeyStyle.FUNCTION))
+    /**
+     * Where Monlam has its 🌐: the key to the English keyboard (held: English or Wylie). When the
+     * system needs its own 🌐 key in the row (iOS on some phones), that one takes the slot and
+     * English gets an ABC key beside it.
+     */
+    private fun switchKeys(showGlobe: Boolean, width: Double): List<KeySpec> =
+        if (showGlobe) listOf(
+            KeySpec("🌐", KeyAction.NextKeyboard, width, KeyStyle.FUNCTION, id = "next"),
+            KeySpec("ABC", KeyAction.SwitchScript, width, KeyStyle.FUNCTION, id = "script")
+        )
+        else listOf(KeySpec(SWITCH_LABEL, KeyAction.SwitchScript, width, KeyStyle.FUNCTION, id = "script"))
 
-    private fun bottomRow(pageKey: KeySpec, showGlobe: Boolean, returnLabel: String): List<KeySpec> {
+    /** The Wylie page's bottom row, with the key back to the Tibetan letters. */
+    private fun wylieBottomRow(showGlobe: Boolean, returnLabel: String): List<KeySpec> {
         val row = ArrayList<KeySpec>()
-        row.add(pageKey)
+        row.add(KeySpec("༡༢༣", KeyAction.Page(KeyboardPage.NUMBERS), 1.25, KeyStyle.FUNCTION))
         if (showGlobe) row.add(KeySpec("🌐", KeyAction.NextKeyboard, 1.25, KeyStyle.FUNCTION))
         row.add(KeySpec("ABC", KeyAction.SwitchScript, 1.25, KeyStyle.FUNCTION))
         row.add(KeySpec("wylie", KeyAction.ToggleWylie, 1.25, KeyStyle.FUNCTION))
@@ -189,6 +235,6 @@ object TibetanLayout {
             "zxcvbnm".map { KeySpec(it.toString(), KeyAction.Text(it.toString()), 0.85, id = "c:$it") } +
             listOf(KeySpec(".", KeyAction.Text("."), 0.85, id = "w:."), KeySpec("/", KeyAction.Text("/"), 0.85, id = "w:/")) +
             listOf(KeySpec("⌫", KeyAction.Backspace, 1.15, KeyStyle.FUNCTION)),
-        bottomRow(KeySpec("༡༢༣", KeyAction.Page(KeyboardPage.NUMBERS), 1.25, KeyStyle.FUNCTION), showGlobe, returnLabel)
+        wylieBottomRow(showGlobe, returnLabel)
     )
 }

@@ -17,8 +17,6 @@ sealed class KeyAction {
     object SwitchScript : KeyAction()
     /** Tibetan standard layout ⇄ Wylie (type Latin, get Tibetan). */
     object ToggleWylie : KeyAction()
-    /** Tibetan: the next consonant is typed in its subjoined (stacked) form. */
-    object Subjoin : KeyAction()
     /** The number pad's 123 ⇄ ༡༢༣ key ([NumberPad]). The keyboard model keeps the choice; the typing engine ignores it. */
     object ToggleDigits : KeyAction()
 }

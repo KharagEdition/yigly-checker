@@ -396,6 +396,8 @@ final class ProxyDocument: TextDocument {
         return !proxy.hasText || !textAfterCursor.isEmpty
     }
 
+    var hasSelection: Bool { !(proxy.selectedText ?? "").isEmpty }
+
     func moveCursor(by offset: Int) { proxy.adjustTextPosition(byCharacterOffset: offset) }
     func deleteBackward() { proxy.deleteBackward() }
     func insertText(_ text: String) { proxy.insertText(text) }

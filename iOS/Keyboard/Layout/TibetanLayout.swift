@@ -1,29 +1,40 @@
 import CoreGraphics
 import YiglyCore
 
-/// Tibetan pages.
+/// Tibetan pages: the key positions of the Monlam Tibetan keyboard, which Tibetan typists already
+/// know (decision of 2026-12-12; it replaces the layout adapted from Windows' Tibetan keyboard).
+/// Only the arrangement of the keys follows Monlam; the code and the drawings are Yigly's own.
+/// Same as Android: `shared/keyboard-fixtures/layout.json` lists every key.
 ///
-/// The letter page is a phone-sized adaptation of the Windows "Tibetan (PRC) -
-/// Updated" layout (CLDR keyboards/windows/bo-t-k0-windows-extended.xml,
-/// © Unicode, Inc., Unicode License V3 — see iOS/THIRD_PARTY_NOTICES.md). It
-/// keeps that layout's relative key positions; keys from the outer columns
-/// move to a top row, and the `m` stack dead key becomes a visible Stack key.
-/// Vowel signs are labelled on a dotted circle (◌) but insert the bare sign.
-///
-/// Apple's built-in iOS Tibetan layout is not published, so this is not a copy
-/// of it; check it against a device before claiming parity.
+/// Four pages of four rows: the letters, the upper letters (Shift), numbers and Tibetan marks
+/// (༡༢༣), and Latin symbols (#+=). The ྄ key stacks: it is typed, and the next consonant takes its
+/// place in subjoined form (`TypingEngine`). Vowel signs and marks are labelled on a dotted circle
+/// (◌) but insert the bare sign. The wide bar types ་; ␣ beside it types a real space.
 enum TibetanLayout {
+    /// Row 3 of the letter pages: Shift and ⌫ at the edges, seven letters between them (ten units).
+    private static let edge: CGFloat = 1.395
+    private static let letter: CGFloat = 1.03
+    /// The keyboard switch key's label; drawn as a globe.
+    static let switchLabel = "🌐"
 
-    private static func vowel(_ sign: String) -> KeySpec {
-        KeySpec("◌" + sign, .text(sign), id: "v:" + sign)
+    private static func isMark(_ item: String) -> Bool {
+        guard let value = item.unicodeScalars.first?.value else { return false }
+        return (0x0F71...0x0F87).contains(value) || (0x0F90...0x0FBC).contains(value) || value == 0x0F39
     }
 
-    private static func keys(_ items: [String], width: CGFloat = 1, prefix: String) -> [KeySpec] {
-        items.map { item in
-            // Combining marks get a dotted-circle label so they are visible.
-            let isMark = item.unicodeScalars.first.map { (0x0F71...0x0F87).contains($0.value)
-                || (0x0F90...0x0FBC).contains($0.value) || $0.value == 0x0F39 } ?? false
-            return KeySpec(isMark ? "◌" + item : item, .text(item), width: width, id: prefix + item)
+    /// Keys from a space-separated row. Split on scalars: a mark after a space is one character with it in Swift.
+    private static func keys(_ items: String, width: CGFloat = 1, prefix: String) -> [KeySpec] {
+        items.unicodeScalars.split(separator: " ").map { part in
+            let item = String(String.UnicodeScalarView(part))
+            return KeySpec(isMark(item) ? "◌" + item : item, .text(item), width: width, id: prefix + item)
+        }
+    }
+
+    /// The same, with the place in the row as the id, so a key is the same key on the letters and the
+    /// upper letters: a finger that is on it while Shift goes off still types (two-thumb typing).
+    private static func placed(_ items: String, width: CGFloat = 1, prefix: String) -> [KeySpec] {
+        keys(items, width: width, prefix: prefix).enumerated().map { index, key in
+            KeySpec(key.label, key.action, width: width, id: prefix + String(index))
         }
     }
 
@@ -31,60 +42,67 @@ enum TibetanLayout {
         switch page {
         case .letters:
             return shifted
-                ? shiftedLetters(showGlobe: showGlobe, returnLabel: returnLabel)
-                : letters(showGlobe: showGlobe, returnLabel: returnLabel)
-        case .numbers, .symbols:
-            return [
-                keys(["༡", "༢", "༣", "༤", "༥", "༦", "༧", "༨", "༩", "༠"], prefix: "n:"),
-                keys(["།", "༎", "༔", "༑", "༏", "༈", "༼", "༽", "༺", "༻"], prefix: "p:"),
-                keys(["-", "/", ":", "(", ")", ".", ",", "?", "!"], width: 0.9, prefix: "l:")
-                    + [KeySpec("⌫", .backspace, width: 1.9, style: .function)],
-                // A symbol row, so every Tibetan page has five rows and keys keep their height.
-                keys(["@", "#", "&", "%", "*", "\"", "'", ";", "=", "~"], prefix: "q:"),
-                bottomRow(pageKey: KeySpec("ཀཁག", .page(.letters), width: 1.25, style: .function),
-                          showGlobe: showGlobe, returnLabel: returnLabel),
-            ]
+                ? letterPage("྄ ཝ ཻ ྲ ཐ ྱ ྭ ྀ ཽ ཕ", "ཨ ཤ ཌ ཋ ཊ ཿ ཇ ཁ ླ", "ཞ ཥ ཆ ཚ བ ཎ ཾ",
+                             showGlobe: showGlobe, returnLabel: returnLabel)
+                : letterPage("྄ ཉ ེ ར ཏ ཡ ུ ི ོ པ", "འ ས ད ང ག ཧ ཇ ཀ ལ", "ཟ ཛ ཅ ཙ བ ན མ",
+                             showGlobe: showGlobe, returnLabel: returnLabel)
+        case .numbers:
+            return symbolPage("༡ ༢ ༣ ༤ ༥ ༦ ༧ ༨ ༩ ༠", "- / : ; ༼ ༽ $ ༕ @ ”",
+                              pageKey: KeySpec("#+=", .page(.symbols), width: 1.44, style: .function, id: "page:symbols"),
+                              "࿂ ༜ ༴ ། ༄", id: "n", showGlobe: showGlobe, returnLabel: returnLabel)
+        case .symbols:
+            return symbolPage("[ ] { } # % ^ * + =", "_ \\ | ~ < > ( ) & •",
+                              pageKey: KeySpec("༡༢༣", .page(.numbers), width: 1.44, style: .function, id: "page:numbers"),
+                              ". , ? ! '", id: "s", showGlobe: showGlobe, returnLabel: returnLabel)
         }
     }
 
-    private static func letters(showGlobe: Bool, returnLabel: String) -> KeyRows {
+    private static func letterPage(_ first: String, _ second: String, _ third: String,
+                                   showGlobe: Bool, returnLabel: String) -> KeyRows {
         [
-            keys(["ཨ", "ཙ", "ཚ", "ཛ", "ཝ", "ཧ", "ཞ", "།"], width: 1.25, prefix: "r0:"),
-            [KeySpec.char("ཅ"), KeySpec.char("ཆ"), vowel("ེ"), KeySpec.char("ར"), KeySpec.char("ཏ"),
-             KeySpec.char("ཡ"), vowel("ུ"), vowel("ི"), vowel("ོ"), KeySpec.char("ཕ")],
-            keys(["འ", "ས", "ད", "བ", "ང", "མ", "་", "ག", "ལ"], prefix: "r2:"),
-            stackRow,
-            bottomRow(pageKey: KeySpec("༡༢༣", .page(.numbers), width: 1.25, style: .function),
-                      showGlobe: showGlobe, returnLabel: returnLabel),
+            placed(first, prefix: "t1:"),
+            placed(second, prefix: "t2:"),
+            [KeySpec("⇧", .shift, width: edge, style: .function)]
+                + placed(third, width: letter, prefix: "t3:")
+                + [KeySpec("⌫", .backspace, width: edge, style: .function)],
+            [KeySpec("༡༢༣", .page(.numbers), width: 1.35, style: .function)]
+                + switchKeys(showGlobe: showGlobe, width: 1)
+                + [KeySpec(L("space"), .space, width: 1, id: "space"),
+                   KeySpec("་", .text("་"), width: showGlobe ? 3.3 : 4.3, id: "tsheg"),
+                   KeySpec("།", .text("།"), width: 1, id: "shad"),
+                   KeySpec(returnLabel, .returnKey, width: 1.35, style: .function, id: "return")],
         ]
     }
 
-    /// Shift layer (one-shot): Sanskrit letters, marks and ornaments.
-    private static func shiftedLetters(showGlobe: Bool, returnLabel: String) -> KeyRows {
+    private static func symbolPage(_ first: String, _ second: String, pageKey: KeySpec, _ third: String, id: String,
+                                   showGlobe: Bool, returnLabel: String) -> KeyRows {
         [
-            keys(["༄", "༅", "༔", "༑", "༈", "༎", "༼", "༽"], width: 1.25, prefix: "s0:"),
-            keys(["ཊ", "ཋ", "ཌ", "ཎ", "ཥ"], prefix: "s1:")
-                // KSSA as ཀ + subjoined ཥ: the precomposed U+0F69 is a composition exclusion.
-                + [KeySpec("ཀྵ", .text("\u{0F40}\u{0FB5}"), id: "s1:kssa")]
-                + keys(["\u{0F71}", "\u{0FBB}", "\u{0FBC}", "\u{0F7E}"], prefix: "s1:"),
-            keys(["\u{0F7F}", "\u{0F83}", "\u{0F84}", "\u{0F80}", "\u{0F7B}", "\u{0F7D}", "\u{0F39}", "ཪ", "༌"],
-                 prefix: "s2:"),
-            stackRow,
-            bottomRow(pageKey: KeySpec("༡༢༣", .page(.numbers), width: 1.25, style: .function),
-                      showGlobe: showGlobe, returnLabel: returnLabel),
+            keys(first, prefix: id + "1:"),
+            keys(second, width: 0.91, prefix: id + "2:"),
+            [pageKey, KeySpec.spacer(id + "3:left", width: 0.885)]
+                + keys(third, width: 1.07, prefix: id + "3:")
+                + [KeySpec.spacer(id + "3:right", width: 0.885),
+                   KeySpec("⌫", .backspace, width: 1.44, style: .function)],
+            [KeySpec("ཀཁག", .page(.letters), width: edge, style: .function)]
+                + switchKeys(showGlobe: showGlobe, width: letter)
+                + [KeySpec(L("space"), .space, width: showGlobe ? 6.18 - letter : 6.18, id: "space"),
+                   KeySpec(returnLabel, .returnKey, width: edge, style: .function, id: "return")],
         ]
     }
 
-    private static var stackRow: [KeySpec] {
-        [KeySpec("⇧", .shift, width: 1, style: .function)]
-            + keys(["ཟ", "ཤ", "ཀ", "ཁ", "པ", "ན"], width: 0.8, prefix: "r3:")
-            + [KeySpec("◌ྐ", .subjoin, width: 0.8, style: .function, id: "stack")]
-            + keys(["ཐ", "ཇ", "ཉ"], width: 0.8, prefix: "r3:")
-            + [KeySpec("⌫", .backspace, width: 1, style: .function)]
+    /// Where Monlam has its 🌐: the key to the English keyboard (held: English or Wylie). On phones
+    /// where iOS needs its own 🌐 key in the row, that one takes the slot and English gets an ABC
+    /// key beside it.
+    private static func switchKeys(showGlobe: Bool, width: CGFloat) -> [KeySpec] {
+        showGlobe
+            ? [KeySpec("🌐", .nextKeyboard, width: width, style: .function, id: "next"),
+               KeySpec("ABC", .switchScript, width: width, style: .function, id: "script")]
+            : [KeySpec(switchLabel, .switchScript, width: width, style: .function, id: "script")]
     }
 
-    private static func bottomRow(pageKey: KeySpec, showGlobe: Bool, returnLabel: String) -> [KeySpec] {
-        var row = [pageKey]
+    /// The Wylie page's bottom row, with the key back to the Tibetan letters.
+    private static func wylieBottomRow(showGlobe: Bool, returnLabel: String) -> [KeySpec] {
+        var row = [KeySpec("༡༢༣", .page(.numbers), width: 1.25, style: .function)]
         if showGlobe { row.append(KeySpec("🌐", .nextKeyboard, width: 1.25, style: .function)) }
         row.append(KeySpec("ABC", .switchScript, width: 1.25, style: .function))
         row.append(KeySpec("wylie", .toggleWylie, width: 1.25, style: .function))
@@ -103,8 +121,7 @@ enum TibetanLayout {
                 + "zxcvbnm".map { KeySpec(String($0), .text(String($0)), width: 0.85, id: "c:" + String($0)) }
                 + [KeySpec(".", .text("."), width: 0.85, id: "w:."), KeySpec("/", .text("/"), width: 0.85, id: "w:/")]
                 + [KeySpec("⌫", .backspace, width: 1.15, style: .function)],
-            bottomRow(pageKey: KeySpec("༡༢༣", .page(.numbers), width: 1.25, style: .function),
-                      showGlobe: showGlobe, returnLabel: returnLabel),
+            wylieBottomRow(showGlobe: showGlobe, returnLabel: returnLabel),
         ]
     }
 }

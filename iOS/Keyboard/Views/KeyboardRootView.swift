@@ -7,6 +7,11 @@ enum KeyboardMetrics {
     /// Points the finger moves along space for each character the cursor moves (Android: 12 dp).
     static let cursorStep: CGFloat = 12
     static let keySpacing: CGFloat = 6
+    static let keyCorner: CGFloat = 6
+    /// The Tibetan pages sit closer together, with wider keys (the Monlam keyboard's proportions; as Android).
+    static let tibetanKeySpacing: CGFloat = 2.6
+    static let tibetanVerticalInset: CGFloat = 2.3
+    static let tibetanKeyCorner: CGFloat = 4.6
     static let sidePadding: CGFloat = 3
     /// The bar's buttons are small and start at the edge, so the words get the width (as Android).
     static let barEdge: CGFloat = 4
@@ -387,8 +392,12 @@ private struct KeysView: View {
                     let height = numberRow && index == 0 ? rowHeight * CGFloat(KeyboardSizing.numberRowRatio) : rowHeight
                     HStack(spacing: 0) {
                         ForEach(row) { key in
-                            KeyButton(key: key, model: model, press: model.press, containerWidth: geo.size.width)
-                                .frame(width: unit * key.width, height: height)
+                            if key.style == .spacer {
+                                Color.clear.frame(width: unit * key.width, height: height)
+                            } else {
+                                KeyButton(key: key, model: model, press: model.press, containerWidth: geo.size.width)
+                                    .frame(width: unit * key.width, height: height)
+                            }
                         }
                     }
                     .frame(maxWidth: .infinity)
@@ -415,18 +424,18 @@ private struct KeyButton: View {
     @State private var frame: CGRect = .zero
 
     private var isBackspace: Bool { key.action == .backspace }
-    private var isSpace: Bool { key.action == .space }
+    /// Sliding along it moves the cursor: space, and the Tibetan letters' wide ་ bar.
+    private var slides: Bool { key.action == .space || key.isBar }
 
-    /// Character keys that type text get the enlarged preview (not space).
+    /// Character keys that type text get the enlarged preview (not space, not the ་ bar).
     private var showsPreview: Bool {
-        guard key.style == .character, case .text = key.action else { return false }
+        guard key.style == .character, !key.isBar, case .text = key.action else { return false }
         return true
     }
 
     private var isActive: Bool {
         switch key.action {
         case .shift: return model.shift != .off
-        case .subjoin: return model.subjoinArmed
         case .toggleWylie: return model.wylie
         default: return false
         }
@@ -435,6 +444,37 @@ private struct KeyButton: View {
     private var title: String {
         if key.action == .shift { return model.shift == .locked ? "⇪" : "⇧" }
         return model.label(for: key)
+    }
+
+    /// The drawings on the function keys; space and return are drawn on the Tibetan pages only.
+    private var icon: String? {
+        switch key.action {
+        case .shift:
+            switch model.shift {
+            case .off: return "shift"
+            case .once: return "shift.fill"
+            case .locked: return "capslock.fill"
+            }
+        case .backspace: return "delete.left"
+        case .space: return model.tibetanPage ? "space" : nil
+        case .returnKey: return model.tibetanPage ? "return" : nil
+        case .nextKeyboard: return "globe"
+        case .switchScript: return key.label == TibetanLayout.switchLabel ? "globe" : nil
+        default: return nil
+        }
+    }
+
+    private var corner: CGFloat { model.tibetanPage ? KeyboardMetrics.tibetanKeyCorner : KeyboardMetrics.keyCorner }
+
+    @ViewBuilder private var face: some View {
+        if let icon {
+            Image(systemName: icon).font(.system(size: 18 * model.keyTextScale))
+        } else {
+            Text(title)
+                .font(.system(size: (key.style == .character && key.label.unicodeScalars.count <= 2 ? 23 : 16) * model.keyTextScale))
+                .lineLimit(1)
+                .minimumScaleFactor(0.5)
+        }
     }
 
     /// "Borderless keys": letter keys have no key shape, only a press highlight (as Android).
@@ -451,18 +491,16 @@ private struct KeyButton: View {
         case .character: return pressed && (!showsPreview || !press.previewVisible) ? .pressedKey : .characterKey
         case .function: return pressed ? .characterKey : .functionKey
         case .primary: return pressed ? Color.yigly.opacity(0.7) : .yigly
+        case .spacer: return .clear
         }
     }
 
     var body: some View {
-        Text(title)
-            .font(.system(size: (key.style == .character && key.label.count <= 2 ? 23 : 16) * model.keyTextScale))
-            .lineLimit(1)
-            .minimumScaleFactor(0.5)
+        face
             .foregroundColor(key.style == .primary ? .onYigly : .keyText)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background(
-                RoundedRectangle(cornerRadius: 6)
+                RoundedRectangle(cornerRadius: corner)
                     .fill(fill)
                     .shadow(color: borderless ? .clear : .keyShadow, radius: 0, x: 0, y: 1)
             )
@@ -473,8 +511,8 @@ private struct KeyButton: View {
                         .onChange(of: geo.frame(in: .named(keyboardSpace))) { frame = $0 }
                 }
             )
-            .padding(.horizontal, KeyboardMetrics.keySpacing / 2)
-            .padding(.vertical, 5)
+            .padding(.horizontal, (model.tibetanPage ? KeyboardMetrics.tibetanKeySpacing : KeyboardMetrics.keySpacing) / 2)
+            .padding(.vertical, model.tibetanPage ? KeyboardMetrics.tibetanVerticalInset : 5)
             .contentShape(Rectangle())
             // Touch-down for feedback, the preview and backspace (so it can repeat);
             // touch-up for everything else, or for the chosen long-press alternate.
@@ -483,10 +521,12 @@ private struct KeyButton: View {
                     .onChanged { value in
                         guard !pressed else {
                             press.track(keyID: key.id, location: value.location)
-                            if isSpace {
+                            if slides, press.popup?.isShowingAlternates != true {
                                 // Space-bar slide (as on Android): each step of the finger moves the cursor.
                                 let steps = Int(value.translation.width / KeyboardMetrics.cursorStep)
                                 if steps != slid {
+                                    // The finger slides: no long-press strip any more.
+                                    _ = press.release(keyID: key.id)
                                     model.moveCursor(by: steps - slid)
                                     slid = steps
                                     didSlide = true
@@ -501,13 +541,16 @@ private struct KeyButton: View {
                         if isBackspace {
                             model.tap(key)
                             model.startRepeatingBackspace()
-                        } else if showsPreview {
-                            press.showPreview(keyID: key.id, label: title, keyFrame: frame,
-                                              containerWidth: containerWidth)
+                        } else {
                             let alternates = model.alternates(for: key)
+                            if showsPreview || !alternates.isEmpty {
+                                press.showPreview(keyID: key.id, label: title, keyFrame: frame,
+                                                  containerWidth: containerWidth, balloon: showsPreview,
+                                                  fingerX: value.location.x)
+                            }
                             if !alternates.isEmpty {
                                 press.scheduleAlternates(keyID: key.id, alternates: alternates,
-                                                         opened: model.alternatesOpened)
+                                                         base: model.stripBase(for: key), opened: model.alternatesOpened)
                             }
                         }
                     }
@@ -517,27 +560,39 @@ private struct KeyButton: View {
                             model.stopRepeating()
                             return
                         }
-                        if isSpace && didSlide {
-                            // The slide moved the cursor (even out and back): no space.
+                        if slides && didSlide {
+                            // The slide moved the cursor (even out and back): nothing is typed.
                             slid = 0
                             didSlide = false
                             return
                         }
                         let release = press.release(keyID: key.id)
+                        // Typing with two thumbs: Shift goes off when the first key is lifted, so the second
+                        // one types what its place means then, not the capital it showed.
+                        let released = model.keyNow(key.id) ?? key
                         if release.wasShowingAlternates {
-                            if let text = release.text { model.insert(text) }
+                            if let text = release.text { model.chooseAlternate(released, text) }
                         } else {
-                            model.tap(key)
+                            model.tap(released)
                         }
                     }
             )
+            // The key leaves the screen under the finger (another page, ✨, emoji or the clipboard opened
+            // with the other thumb): no finger-up comes, so a held ⌫ and the popup end here.
+            .onDisappear {
+                guard pressed else { return }
+                pressed = false
+                if isBackspace { model.stopRepeating() }
+                _ = press.release(keyID: key.id)
+            }
             .accessibilityElement()
-            .accessibilityLabel(title)
+            // The globe drawing of the key to English says nothing to VoiceOver; 🌐 alone is iOS's next keyboard.
+            .accessibilityLabel(key.label == TibetanLayout.switchLabel && key.action == .switchScript ? "ABC" : title)
             .accessibilityAddTraits(.isKeyboardKey)
             .accessibilityActions {
                 // VoiceOver can't hold and slide, so the alternates are actions.
                 ForEach(model.alternates(for: key), id: \.self) { alternate in
-                    Button(LongPressAlternates.label(for: alternate)) { model.insert(alternate) }
+                    Button(LongPressAlternates.label(for: alternate)) { model.chooseAlternate(key, alternate) }
                 }
             }
     }

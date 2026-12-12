@@ -127,7 +127,7 @@ final class TypingEnginePrivacyTests: XCTestCase {
         for privacy in [password, pin] {
             let (engine, doc, _, tibetan) = make(.tibetan, privacy: privacy)
             engine.handle(.text("ཀ"))
-            engine.handle(.space)
+            engine.handle(.text(TibetanScript.tsheg))
             engine.choose(Suggestion("ཁ", kind: .verbatim))
             XCTAssertEqual(doc.text, "ཀ་ཁ་", "\(privacy)")
             XCTAssertEqual(tibetan.committed, [], "\(privacy)")
@@ -143,7 +143,7 @@ final class TypingEnginePrivacyTests: XCTestCase {
 
         let (tEngine, tDoc, _, tibetan) = make(.tibetan, privacy: .normal)
         tEngine.handle(.text("ཀ"))
-        tEngine.handle(.space)
+        tEngine.handle(.text(TibetanScript.tsheg))
         XCTAssertEqual(tibetan.committed, ["ཀ"])
         XCTAssertEqual(tDoc.text, "ཀ་")
     }

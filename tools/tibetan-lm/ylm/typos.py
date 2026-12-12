@@ -23,16 +23,42 @@ SUBJOINED = [chr(ord(c) + 0x50) for c in CONSONANTS]
 VOWELS = ["ི", "ུ", "ེ", "ོ"]
 SILENT = set("གདབམའརལས") | {"ྱ", "ྲ", "ླ", "ྭ"}
 
-# Same key grid as YiglyCore TibetanKeyGrid (letter page of TibetanLayout).
+# Same key grid as YiglyCore TibetanKeyGrid (the letter pages of TibetanLayout, the Monlam
+# keyboard's arrangement).
 ROWS = [
-    (["ཨ", "ཙ", "ཚ", "ཛ", "ཝ", "ཧ", "ཞ", "།"], 1.25, 0.0),
-    (["ཅ", "ཆ", "ེ", "ར", "ཏ", "ཡ", "ུ", "ི", "ོ", "ཕ"], 1.0, 0.0),
-    (["འ", "ས", "ད", "བ", "ང", "མ", "་", "ག", "ལ"], 1.0, 0.5),
-    (["ཟ", "ཤ", "ཀ", "ཁ", "པ", "ན", None, "ཐ", "ཇ", "ཉ"], 0.8, 1.0),
+    ([None, "ཉ", "ེ", "ར", "ཏ", "ཡ", "ུ", "ི", "ོ", "པ"], 1.0, 0.0),
+    (["འ", "ས", "ད", "ང", "ག", "ཧ", "ཇ", "ཀ", "ལ"], 1.0, 0.5),
+    (["ཟ", "ཛ", "ཅ", "ཙ", "བ", "ན", "མ"], 1.03, 1.395),
 ]
-POS = {k: (x0 + (i + 0.5) * w, y) for y, (keys, w, x0) in enumerate(ROWS) for i, k in enumerate(keys) if k}
-NEIGHBOURS = {a: [b for b in POS if b != a and (POS[a][0] - POS[b][0]) ** 2 + (POS[a][1] - POS[b][1]) ** 2 <= 1.69]
-              for a in POS}
+# The Shift page's letters on the same keys (None: a vowel, a mark or the same letter).
+SHIFTED = [
+    [None, "ཝ", None, None, "ཐ", None, None, None, None, "ཕ"],
+    ["ཨ", "ཤ", "ཌ", "ཋ", "ཊ", None, None, "ཁ", None],
+    ["ཞ", "ཥ", "ཆ", "ཚ", None, "ཎ", None],
+]
+
+
+def _page(names):
+    return {k: (x0 + (i + 0.5) * w, y) for y, (_, w, x0) in enumerate(ROWS) for i, k in enumerate(names[y]) if k}
+
+
+def _neighbours():
+    """Keys around a letter on its own page, and the letter on the same key of the other page."""
+    letters, upper = _page([r[0] for r in ROWS]), _page(SHIFTED)
+    near = {}
+    for page in (letters, upper):
+        for a, (ax, ay) in page.items():
+            found = near.setdefault(a, [])
+            found += [b for b, (bx, by) in page.items() if b != a and b not in found and (ax - bx) ** 2 + (ay - by) ** 2 <= 1.69]
+    for a, pa in letters.items():
+        for b, pb in upper.items():
+            if pa == pb:
+                near[a].append(b)
+                near[b].append(a)
+    return near
+
+
+NEIGHBOURS = _neighbours()
 SOUND = [["ཁ", "ག"], ["ཆ", "ཇ"], ["ཐ", "ད"], ["ཕ", "བ"], ["ཚ", "ཛ"], ["ཤ", "ཞ"], ["ས", "ཟ"],
          ["ཀ", "ག"], ["ཅ", "ཇ"], ["ཏ", "ད"], ["པ", "བ"], ["ཙ", "ཛ"], ["ི", "ེ"], ["ུ", "ོ"]]
 SOUND_STACKS = [["ཀྱ", "ཅ"], ["ཁྱ", "ཆ"], ["གྱ", "ཇ"], ["བྱ", "ཇ"], ["ཕྱ", "ཆ"], ["གྲ", "ད"], ["དྲ", "ད"],

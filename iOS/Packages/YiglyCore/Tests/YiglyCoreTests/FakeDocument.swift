@@ -14,6 +14,7 @@ class FakeDocument: TextDocument {
     }
 
     var isEmptyBeforeCursor: Bool { textBeforeCursor.isEmpty }
+    var hasSelection: Bool { false }
     var textBeforeCursor: String { (text as NSString).substring(to: cursor) }
     var textAfterCursor: String { (text as NSString).substring(from: cursor) }
 

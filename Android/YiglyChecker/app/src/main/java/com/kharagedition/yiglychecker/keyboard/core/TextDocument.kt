@@ -21,6 +21,8 @@ interface TextDocument {
      * for an empty field.
      */
     val isEmptyBeforeCursor: Boolean get() = textBeforeCursor.isEmpty()
+    /** Text is selected: the next [deleteBackward] removes it and nothing before it. */
+    val hasSelection: Boolean get() = false
     fun moveCursor(offset: Int)
     fun deleteBackward()
     fun insertText(text: String)

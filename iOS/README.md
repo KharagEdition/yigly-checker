@@ -14,13 +14,17 @@ features live inside our keyboard, the same way Grammarly does it on iPhone.
 
 ## What the keyboard does
 
-**Tibetan, standard layout** — adapted from the Unicode CLDR "Tibetan (PRC) -
-Updated" layout (see `THIRD_PARTY_NOTICES.md`):
-- **Stack key** (`◌ྐ`): tap, then a consonant → subjoined form (སྒྲ = ས, Stack, ག, Stack, ར).
-  Double-tap keeps stacking until a vowel or tsheg. Ignored when there's nothing to stack under.
-- **Space** types a tsheg (་) after a syllable; a second space turns it into a real space.
+**Tibetan, standard layout** — the key positions of the Monlam Tibetan keyboard
+(own code and drawings; the same keys as Android, `shared/keyboard-fixtures/layout.json`):
+- **Stack key** (`◌྄`, top left): types ྄, and the next consonant takes its place under the letter
+  before it (སྒྲ = ས ྄ ག ྄ ར). With nothing to stack under, ྄ stays.
+- **The wide bar** types a tsheg (་) and ends the syllable; **␣** beside it types a real space.
+  Sliding along the bar moves the cursor.
 - **Shad** follows orthography: ང་། keeps the tsheg, ཀ་ + ། → ཀ།.
-- **Shift** (one-shot): Sanskrit letters and marks. **༡༢༣**: Tibetan digits and punctuation.
+- **Shift** (one letter; double-tap locks): ཁ ཆ ཐ ཕ ཚ ཞ ཤ ཨ…, Sanskrit letters and marks.
+  **༡༢༣**: Tibetan digits and marks, then **#+=**: Latin symbols.
+- **🌐** goes to English; held, it offers ABC or wylie. Where iOS needs its own 🌐 key, that takes
+  the place and an ABC key sits beside it.
 
 **Tibetan, Wylie mode** (`wylie` key): type Extended Wylie on Latin keys
 (`bkra shis` → བཀྲ་ཤིས). A live preview shows in the bar; space commits the
@@ -54,12 +58,10 @@ our dictionary at all, such as names. Dictionary sources and how to rebuild it:
   well below the key to cancel. VoiceOver gets the same characters as actions.
   - English: accents (e → è é ê ë ē ė ę, a, c, i, l, n, o, s, u, y, z) and
     punctuation (- → – — •, . → …, ' → ’ ‘, " → “ ” „ « », $ → € £ ¥ ₹ ¢ ₩, ? → ¿, ! → ¡).
-  - Tibetan (standard layout): Sanskrit letters on related keys (ཏ → ཊ, ཐ → ཋ,
-    ད → ཌ དྷ ཌྷ, ན → ཎ, ཤ → ཥ, ཀ → ཀྵ, ག → གྷ, བ → བྷ, ཛ → ཛྷ), marks (མ → ཾ ྃ ྂ,
-    ཧ → ཿ, ར → ཪ རྀ རཱྀ, ལ → ལྀ ལཱྀ, ཨ → ༀ, འ → ཱ), long vowels (ི → ཱི ྀ ཱྀ,
-    ུ → ཱུ, ེ → ཻ, ོ → ཽ), tsheg variants (་ → ༌ ༔ ྄) and shad forms (། → ༎ ༑ ༏ ༐ ༈ ༄ ༅).
-    Taken from Unicode character names and decompositions only; aspirated letters
-    are typed decomposed (ག + ྷ), and after Stack the first letter is stacked.
+  - Tibetan (standard layout): Monlam's lists (། → ༎ ༏ ༐ ༑ ༒ ༓ ༔, ༄ → ༅ ༆ …, ག → གྷ, ༡ → 1…)
+    and a few marks its pages leave out, on related keys (འ → ཱ, ི → ཱི ཱྀ, ུ → ཱུ, ཨ → ༀ). The
+    key's own letter is in the strip, under the finger, so holding and letting go types it.
+    Aspirated letters are typed decomposed (ག + ྷ), and after ྄ the first letter is stacked.
     Wylie mode has none. The table is `YiglyCore/Typing/LongPressAlternates.swift`.
 - **Click and haptics** on key-down, following the app's switches (App Group
   `UserDefaults`, keys `soundEnabled` / `hapticsEnabled`, default on;
@@ -287,7 +289,7 @@ These behave differently per host app and can't be verified in code:
 - English suggestions on the device: that `Bundle.module` finds `en_US.ygld`
   inside the keyboard extension (otherwise the `UITextChecker` fallback is used
   silently; a breakpoint in `EnglishEngineFactory.make` shows which one loaded).
-- Apple's own Tibetan layout, for comparison (screenshots of every layer).
+- The Tibetan pages beside the Monlam keyboard on the same phone (key positions, spacing, the strips).
 - Key polish:
   - The preview balloon and long-press strip on the top row: they rise into the
     suggestion bar and shrink to fit; check nothing is clipped.

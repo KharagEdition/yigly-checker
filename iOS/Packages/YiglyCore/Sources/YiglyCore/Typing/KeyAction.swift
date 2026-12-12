@@ -16,8 +16,6 @@ public enum KeyAction: Equatable, Sendable {
     case switchScript
     /// Tibetan standard layout ⇄ Wylie (type Latin, get Tibetan).
     case toggleWylie
-    /// Tibetan: the next consonant is typed in its subjoined (stacked) form.
-    case subjoin
 }
 
 public enum KeyboardPage: Equatable, Sendable {

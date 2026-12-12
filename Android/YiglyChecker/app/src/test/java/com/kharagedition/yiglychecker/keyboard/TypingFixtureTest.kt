@@ -44,7 +44,6 @@ class TypingFixtureTest {
         "space" -> KeyAction.Space
         "backspace" -> KeyAction.Backspace
         "shift" -> KeyAction.Shift
-        "subjoin" -> KeyAction.Subjoin
         "switchScript" -> KeyAction.SwitchScript
         "toggleWylie" -> KeyAction.ToggleWylie
         "return" -> KeyAction.Return
@@ -86,7 +85,6 @@ class TypingFixtureTest {
             expect.strOrNull("shift")?.let { assertEquals("$name: shift", it, run.engine.shift.name.lowercase()) }
             expect.strOrNull("script")?.let { assertEquals("$name: script", it, run.engine.script.raw) }
             expect.bool("wylie")?.let { assertEquals("$name: wylie", it, run.engine.wylie) }
-            expect.bool("subjoinArmed")?.let { assertEquals("$name: subjoinArmed", it, run.engine.subjoinArmed) }
             expect.strOrNull("wylieBuffer")?.let { assertEquals("$name: wylieBuffer", it, run.engine.wylieBuffer) }
             expect.strOrNull("wyliePreview")?.let { assertEquals("$name: wyliePreview", it, run.engine.wyliePreview) }
             expect.strings("learned")?.let { assertEquals("$name: learned", it, run.english.learned) }

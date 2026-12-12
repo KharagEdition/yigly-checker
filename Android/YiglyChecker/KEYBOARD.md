@@ -13,7 +13,7 @@ way in, sharing the API client, tokens, plan limits and events.
 | `core.tibetan` | `YiglyCore/Tibetan` | Script rules, syllable checks (eroux rules, CC0), `TibetanText` normalization/context, the EWTS `WylieConverter` (buda-base/ewts-converter, Apache-2.0) |
 | `core.predict` | `YiglyCore/Predict` | `.ylm` reader, error model + key grid, `TibetanSuggestionEngine`, `PersonalLexicon` |
 | `core.english` | `YiglyEnglish` | `.ygld` reader, `TrieBuilder`, key geometry, the LatinIME typing search, `LatinEnglishEngine`, `LearnedWords` |
-| `layout` | `Keyboard/Layout` | `EnglishLayout`, `TibetanLayout` (standard, Shift layer, numbers, Wylie) |
+| `layout` | `Keyboard/Layout` | `EnglishLayout`, `TibetanLayout` (the Monlam keyboard's key positions: letters, Shift, ༡༢༣, #+=; and Wylie) |
 | `ime` | `Keyboard/*.swift`, `Views` | `YiglyInputMethodService`, `InputConnectionDocument`, `KeyboardModel` + `KeyPressState`, the Compose keyboard, `KeyboardAssistant` (the ✨ panel) and `KeyboardEngines` (models and preferences) |
 
 The models are the iOS files, read as assets through Gradle (`app/build.gradle.kts`, `sourceSets`):
@@ -44,7 +44,7 @@ have these options yet.
 - **Keyboard height**: Short, Normal or Tall.
 - **Key preview**: the balloon over a pressed key can be turned off (long-press alternates still open).
 - **Emoji page**: 🙂 in the bar; Recent plus eight categories, only emoji the phone can draw.
-- **Space-bar slide**: slide a finger on space to move the cursor.
+- **Space-bar slide**: slide a finger on space (or the Tibetan letters' wide ་ bar) to move the cursor.
 - **⚙ in the bar**: opens these settings in the app (signed in or not).
 
 Not yet: clipboard history, one-handed mode, themes and key borders, glide typing, voice input.

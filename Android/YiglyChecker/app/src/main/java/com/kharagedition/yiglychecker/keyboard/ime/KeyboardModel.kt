@@ -9,6 +9,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import com.kharagedition.yiglychecker.keyboard.core.AiAction
 import com.kharagedition.yiglychecker.keyboard.core.AiBar
+import com.kharagedition.yiglychecker.keyboard.core.AlternatesHold
 import com.kharagedition.yiglychecker.keyboard.core.AlternatesStrip
 import com.kharagedition.yiglychecker.keyboard.core.FieldPrivacy
 import com.kharagedition.yiglychecker.keyboard.core.ClipboardHistory
@@ -62,7 +63,6 @@ class KeyboardModel(private val engine: TypingEngine, private val settings: Keyb
     var wylie by mutableStateOf(engine.wylie); private set
     var page by mutableStateOf(engine.page); private set
     var shift by mutableStateOf(engine.shift); private set
-    var subjoinArmed by mutableStateOf(engine.subjoinArmed); private set
     var suggestions by mutableStateOf(engine.suggestions); private set
     var wylieBuffer by mutableStateOf(engine.wylieBuffer); private set
     /**
@@ -154,7 +154,8 @@ class KeyboardModel(private val engine: TypingEngine, private val settings: Keyb
             padTibetanDigits = pad?.opensOnTibetanDigits(engine.script == TypingEngine.Script.TIBETAN) ?: false
         }
         if (pad != numberPad) {
-            // The keys under a key preview are being replaced.
+            // The keys under a key preview, and a held ⌫, are being replaced.
+            stopRepeating()
             press.cancel()
             numberPad = pad
         }
@@ -195,6 +196,9 @@ class KeyboardModel(private val engine: TypingEngine, private val settings: Keyb
             val tibetanDigits = script == TypingEngine.Script.TIBETAN && !wylie
             return listOf(NumberRow.keys(tibetanDigits)) + base
         }
+
+    /** The key with this id as it is at this moment (a letter key's letter depends on Shift). */
+    fun keyNow(id: String): KeySpec? = rows.firstNotNullOfOrNull { row -> row.firstOrNull { it.id == id } }
 
     /**
      * Rows of the current script's letter page, the number row included when it is on. Every page
@@ -239,10 +243,15 @@ class KeyboardModel(private val engine: TypingEngine, private val settings: Keyb
     val shownAiButtons: List<AiAction>
         get() = AiBar.shown(aiButtons, fieldPrivacy, typingWylie = wylieBuffer.isNotEmpty())
 
-    /** Characters offered when [key] is held (empty for most keys). */
+    /** One of the Tibetan pages is showing (the Monlam arrangement): not Wylie's Latin letters, not a number pad. */
+    val tibetanPage: Boolean
+        get() = numberPad == null && script == TypingEngine.Script.TIBETAN && !(wylie && page == KeyboardPage.LETTERS)
+
+    /** Characters offered when [key] is held (empty for most keys); the 🌐 key offers the other ways to type. */
     fun alternates(key: KeySpec): List<String> {
         // The number pads type exactly what their keys show.
         if (numberPad != null || key.id.startsWith(SplitLayout.PAD_ID_PREFIX)) return emptyList()
+        if (key.action == KeyAction.SwitchScript && tibetanPage) return listOf(TO_ENGLISH, TO_WYLIE)
         val action = key.action as? KeyAction.Text ?: return emptyList()
         return when (script) {
             TypingEngine.Script.ENGLISH -> LongPressAlternates.alternates(action.text, LongPressAlternates.Layout.ENGLISH,
@@ -253,10 +262,14 @@ class KeyboardModel(private val engine: TypingEngine, private val settings: Keyb
         }
     }
 
+    /** The key's own character when its strip shows it too ([LongPressAlternates.showsBase]). */
+    fun stripBase(key: KeySpec): String? =
+        (key.action as? KeyAction.Text)?.text?.takeIf { tibetanPage && LongPressAlternates.showsBase(LongPressAlternates.Layout.TIBETAN) }
+
     // MARK: - Input
 
     /** Touch-down on any key: space, delete and return have their own sound. */
-    fun keyDown(key: KeySpec) { host?.playKeyFeedback(KeySound.kind(key.action)) }
+    fun keyDown(key: KeySpec) { host?.playKeyFeedback(if (key.isBar) KeySoundKind.SPACE else KeySound.kind(key.action)) }
 
     fun tap(key: KeySpec) {
         val action = key.action
@@ -278,9 +291,15 @@ class KeyboardModel(private val engine: TypingEngine, private val settings: Keyb
         sync()
     }
 
-    /** A long-press alternate, typed like a text key. */
-    fun insert(text: String) {
-        engine.handle(KeyAction.Text(text))
+    /** What was chosen from [key]'s long-press strip: typed like a text key, or the way to type the 🌐 key offered. */
+    fun chooseAlternate(key: KeySpec, text: String) {
+        engine.handle(
+            when {
+                key.action != KeyAction.SwitchScript -> KeyAction.Text(text)
+                text == TO_WYLIE -> KeyAction.ToggleWylie
+                else -> KeyAction.SwitchScript
+            }
+        )
         sync()
     }
 
@@ -395,6 +414,7 @@ class KeyboardModel(private val engine: TypingEngine, private val settings: Keyb
 
     /** The keyboard opens or goes away: back to the letters ([TypingEngine.reopen]). */
     fun reopen() {
+        stopRepeating()
         press.cancel()
         engine.reopen()
         sync()
@@ -431,6 +451,8 @@ class KeyboardModel(private val engine: TypingEngine, private val settings: Keyb
     }
 
     private fun sync() {
+        // Another page has another ⌫: a held one gets no finger-up, and would delete on and on.
+        if (script != engine.script || wylie != engine.wylie || page != engine.page) stopRepeating()
         if (script != engine.script) {
             script = engine.script
             // The middle pad follows the new script's digits again.
@@ -439,11 +461,20 @@ class KeyboardModel(private val engine: TypingEngine, private val settings: Keyb
         if (wylie != engine.wylie) wylie = engine.wylie
         if (page != engine.page) page = engine.page
         if (shift != engine.shift) shift = engine.shift
-        if (subjoinArmed != engine.subjoinArmed) subjoinArmed = engine.subjoinArmed
         // A number pad has no words to offer: the bar stays empty in number, PIN, phone and date fields.
         val words = if (numberPad != null) emptyList() else engine.suggestions
         if (suggestions != words) suggestions = words
         if (wylieBuffer != engine.wylieBuffer) wylieBuffer = engine.wylieBuffer
+        press.popup?.takeIf { !it.keyID.startsWith(SplitLayout.PAD_ID_PREFIX) }?.let { popup ->
+            // The held key is not on the page any more (its release will not come): no balloon left behind.
+            if (rows.none { row -> row.any { it.id == popup.keyID.substringBefore(":left").substringBefore(":right") } }) press.cancel()
+        }
+    }
+
+    private companion object {
+        /** The two choices of the Tibetan pages' 🌐 key, as the key labels call them. */
+        const val TO_ENGLISH = "ABC"
+        const val TO_WYLIE = "wylie"
     }
 }
 
@@ -464,7 +495,9 @@ class KeyPressState {
         val alternateLabels: List<String> = emptyList(),
         val strip: AlternatesStrip? = null,
         /** null once the finger has slid away below the key (release cancels). */
-        val selected: Int? = null
+        val selected: Int? = null,
+        /** False for keys without the enlarged preview (the wide bar, 🌐): nothing shows until the strip opens. */
+        val balloon: Boolean = true
     ) {
         val isShowingAlternates: Boolean get() = strip != null
     }
@@ -478,21 +511,33 @@ class KeyPressState {
     private val handler = Handler(Looper.getMainLooper())
     private var longPress: Runnable? = null
 
-    fun showPreview(keyID: String, label: String, keyFrame: Rect, containerWidth: Float) {
+    /** Where the finger is, in keyboard coordinates, while no strip is open; the hold starts from there. */
+    private var fingerX = 0f
+    private var hold: AlternatesHold? = null
+
+    fun showPreview(keyID: String, label: String, keyFrame: Rect, containerWidth: Float, balloon: Boolean = true, fingerX: Float = keyFrame.center.x) {
         cancelLongPress()
-        popup = Popup(keyID, keyFrame, containerWidth, label)
+        this.fingerX = fingerX
+        hold = null
+        popup = Popup(keyID, keyFrame, containerWidth, label, balloon = balloon)
     }
 
-    /** Opens the strip after the hold delay, if [keyID] is still the key shown. */
-    fun scheduleAlternates(keyID: String, alternates: List<String>, delayMillis: Long = 400, opened: () -> Unit) {
+    /**
+     * Opens the strip after the hold delay, if [keyID] is still the key shown. [base], the key's own
+     * character, takes the cell over the key, the one chosen if the finger does not move.
+     */
+    fun scheduleAlternates(keyID: String, alternates: List<String>, base: String? = null, delayMillis: Long = 400, opened: () -> Unit) {
         cancelLongPress()
         val work = Runnable {
             val current = popup ?: return@Runnable
             if (current.keyID != keyID) return@Runnable
             val frame = current.keyFrame
-            val strip = AlternatesStrip(alternates.size, frame.left.toDouble(), frame.width.toDouble(),
-                maxOf(frame.width, 30f * density).toDouble(), current.containerWidth.toDouble(), 3.0 * density)
-            popup = current.copy(alternates = alternates, alternateLabels = alternates.map(LongPressAlternates::label),
+            // Words (the 🌐 key's ABC and wylie) need wider cells than letters.
+            val strip = AlternatesStrip(alternates.size + if (base == null) 0 else 1, frame.left.toDouble(), frame.width.toDouble(),
+                (if (alternates.any { it.length > 2 && it[0] < '\u0F00' }) 64f * density else frame.width.coerceIn(30f * density, 48f * density)).toDouble(), current.containerWidth.toDouble(), 3.0 * density)
+            val cells = if (base == null) alternates else alternates.toMutableList().apply { add(strip.initialIndex, base) }
+            hold = AlternatesHold(strip, fingerX.toDouble(), 9.0 * density)
+            popup = current.copy(alternates = cells, alternateLabels = cells.map(LongPressAlternates::label),
                 strip = strip, selected = strip.initialIndex)
             opened()
         }
@@ -507,8 +552,8 @@ class KeyPressState {
     fun track(keyID: String, location: Offset) {
         val current = popup ?: return
         if (current.keyID != keyID) return
-        val strip = current.strip ?: return
-        val selected = strip.selection(location.x.toDouble(), (location.y - current.keyFrame.bottom).toDouble(),
+        val hold = hold ?: run { fingerX = location.x; return }
+        val selected = hold.selection(location.x.toDouble(), (location.y - current.keyFrame.bottom).toDouble(),
             current.keyFrame.height.toDouble())
         if (selected != current.selected) popup = current.copy(selected = selected)
     }

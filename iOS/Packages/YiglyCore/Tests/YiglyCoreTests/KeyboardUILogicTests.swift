@@ -20,9 +20,9 @@ final class KeyboardUILogicTests: XCTestCase {
 
     func testTibetanAlternatesSitOnRelatedKeys() {
         XCTAssertEqual(LongPressAlternates.alternates(for: "ད", layout: .tibetan),
-                       ["\u{0F4C}", "\u{0F51}\u{0FB7}", "\u{0F4C}\u{0FB7}"])
+                       ["\u{0F51}\u{0FB7}"])
         XCTAssertEqual(LongPressAlternates.alternates(for: "།", layout: .tibetan).first, "༎")
-        XCTAssertEqual(LongPressAlternates.alternates(for: "ཀ", layout: .tibetan), ["\u{0F40}\u{0FB5}"])
+        XCTAssertEqual(LongPressAlternates.alternates(for: "ཀ", layout: .tibetan), ["\u{0F40}\u{0FB5}", "\u{0F6B}"])
         XCTAssertEqual(LongPressAlternates.alternates(for: "ཞ", layout: .tibetan), [])
         XCTAssertEqual(LongPressAlternates.alternates(for: "e", layout: .tibetan), [],
                        "Wylie's Latin keys never get English accents")
@@ -36,7 +36,10 @@ final class KeyboardUILogicTests: XCTestCase {
             XCTAssertEqual(Set(alternates).count, alternates.count, "\(key) has duplicates")
             for alternate in alternates {
                 for scalar in alternate.unicodeScalars {
-                    XCTAssertTrue((0x0F00...0x0FFF).contains(scalar.value), "\(alternate) under \(key)")
+                    // The letter pages type Tibetan only; signs and digits also offer their Latin form.
+                    if (0x0F40...0x0FBC).contains(key.unicodeScalars.first!.value) {
+                        XCTAssertTrue((0x0F00...0x0FFF).contains(scalar.value), "\(alternate) under \(key)")
+                    }
                     XCTAssertFalse(exclusions.contains(scalar.value), "\(alternate) is a discouraged precomposed form")
                 }
                 XCTAssertEqual(alternate, alternate.decomposedStringWithCanonicalMapping,
@@ -99,6 +102,30 @@ final class KeyboardUILogicTests: XCTestCase {
         XCTAssertEqual(strip.selection(atX: 115, belowKeyBottomBy: -20, cancelDistance: 30), strip.initialIndex)
         XCTAssertEqual(strip.selection(atX: 175, belowKeyBottomBy: 10, cancelDistance: 30), 2)
         XCTAssertNil(strip.selection(atX: 115, belowKeyBottomBy: 31, cancelDistance: 30))
+    }
+
+    /// The ་ bar (5 cells), a letter, and ༄ near the edge (11 cells) on a 360 pt screen. Held anywhere
+    /// on the key, also with a trembling finger, it types the key's own character; and from every
+    /// place every cell can be chosen.
+    func testHoldingAKeyKeepsItsCharacterAndEveryCellIsReachable() {
+        for (count, x, width) in [(5, 120.0, 150.0), (4, 150, 33), (11, 260, 36)] {
+            let strip = AlternatesStrip(count: count, keyMinX: x, keyWidth: width,
+                                        preferredCellWidth: min(max(width, 30), 48), containerWidth: 360)
+            for start in [x + 1, x + width / 3, x + width / 2, x + width - 1] {
+                var still = AlternatesHold(strip: strip, startX: start)
+                for tremble in [0.0, -8, 8, 0] {
+                    XCTAssertEqual(still.selection(atX: start + tremble, belowKeyBottomBy: -20, cancelDistance: 45),
+                                   strip.initialIndex, "\(count) \(start) \(tremble)")
+                }
+                XCTAssertNil(still.selection(atX: start, belowKeyBottomBy: 46, cancelDistance: 45))
+                for cell in 0..<count {
+                    var hold = AlternatesHold(strip: strip, startX: start)
+                    _ = hold.selection(atX: start < 180 ? 350 : 10, belowKeyBottomBy: -20, cancelDistance: 45)
+                    XCTAssertEqual(hold.selection(atX: strip.cellMinX(cell) + strip.cellWidth / 2, belowKeyBottomBy: -20,
+                                                  cancelDistance: 45), cell, "\(count) \(start)")
+                }
+            }
+        }
     }
 
     // MARK: - Feedback and theme

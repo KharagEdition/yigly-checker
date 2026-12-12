@@ -13,9 +13,10 @@ tags:
     commands:
       - tapOn: "བོད"
 - extendedWaitUntil:
-    visible: "wylie"
+    notVisible: "བོད"
     timeout: 10000
-# The wylie key switches between the Tibetan letter layout and Wylie (Latin letters): a q key means Wylie.
+# A q key means Wylie was left on: its wylie key goes back to the Tibetan letters. The letter page
+# itself has no wylie key (it follows the Monlam keyboard); there the 🌐 key is held.
 - runFlow:
     when:
       visible: "q"
