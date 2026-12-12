@@ -74,7 +74,7 @@ check "production, newest internal build, everyone: exit 0" "$([ $CODE = 0 ] && 
 check "  ...promotes versionCode 61, the newest" "$([ "$(put_body | jq -r '.releases[0].versionCodes[0]')" = 61 ] && echo true || echo false)" "$(put_body)"
 check "  ...as a completed release on the production track" "$([ "$(put_body | jq -r '[.track, .releases[0].status] | join(" ")')" = "production completed" ] && echo true || echo false)" "$(put_body)"
 check "  ...with no userFraction" "$([ "$(put_body | jq 'any(.releases[]; has("userFraction"))')" = false ] && echo true || echo false)" "$(put_body)"
-check "  ...and commits the edit" "$(requests | grep -q '^POST /edits/E1:commit$' && echo true || echo false)" "$(requests)"
+check "  ...and commits the edit" "$(grep -q '^POST /edits/E1:commit$' <<<"$(requests)" && echo true || echo false)" "$(requests)"
 check "  ...without changesNotSentForReview" "$(grep -q 'changesNotSentForReview' "$CASE_DIR/requests.log" && echo false || echo true)"
 
 new_case staged
